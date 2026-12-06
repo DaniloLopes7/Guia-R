@@ -108,7 +108,11 @@ LinkedIn. Os códigos de todos os capítulos podem ser copiados direto do PDF.
 cuidaram de etapas essenciais para que ele chegasse pronto ao leitor.}\par\vspace{18pt}
 
 \coautor{IW}{Isaac Cristopher Lona Wu}{Experimentação de layout}{Testou e comparou propostas de
-diagramação -- tipografia, caixas, blocos de código e capas -- até chegar à forma final do guia.}
+diagramação -- tipografia, caixas, blocos de código e capas -- até chegar à forma final do guia.\par\vspace{6pt}
+{\grot\small\begin{tabular}{@{}>{\color{ink3}}l l@{}}
+GitHub   & \href{https://github.com/Salveda67}{\color{leaf}github.com/Salveda67}\\
+LinkedIn & \href{https://www.linkedin.com/in/isaac-wu-51823a449/}{\color{leaf}linkedin.com/in/isaac-wu-51823a449}\\
+\end{tabular}}}
 
 \vspace{4pt}
 \coautor{VS}{Vitor Lisboa Durval Souza}{Teste dos códigos}{Executou e conferiu os códigos em R

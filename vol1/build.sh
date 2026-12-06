@@ -15,3 +15,9 @@ python3 capas_desloca.py > /dev/null
 grep -E "^!" -A3 volume1.log | head -16
 grep -A1 "Overfull" volume1.log | grep -oE "[0-9.]+pt too wide" | sort -n | tail -2
 pdfinfo volume1.pdf 2>/dev/null | grep Pages
+# cópia do PDF, com o número da revisão, na pasta pdf/ da raiz do repositório
+if [ -s volume1.pdf ]; then
+  mkdir -p ../pdf
+  destino="../pdf/Linguagem_R_Volume1_Primeiro_Ciclo_rev$(tr -d '[:space:]' < revisao.txt).pdf"
+  cp volume1.pdf "$destino" && echo "PDF copiado para $destino"
+fi

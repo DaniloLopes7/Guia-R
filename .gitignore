@@ -31,3 +31,6 @@ __pycache__/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Contexto para assistentes de IA (local)
+AGENTS.md
