@@ -25,7 +25,6 @@ Apêndice B.
 ## Estrutura do repositório
 
 ```
-.
 ├── pdf/       PDF compilado do Volume 1
 ├── vol1/      fontes do Volume 1 (arquivos .Rnw do knitr, scripts de build e verificadores)
 ```
