@@ -1,0 +1,172 @@
+\respcap{10}{Sistemas de equações I}
+\resp{10.1}
+<<r10_1, titulo="Um sistema 2 × 2 a partir dos coeficientes">>=
+sistema2 <- function(a1, b1, c1, a2, b2, c2) {
+  s <- solve(matrix(c(a1, a2, b1, b2), nrow = 2), c(c1, c2))   # colunas: x e y
+  c(x = s[1], y = s[2])
+}
+sistema2(1, -1, 1, 2, 1, 8)
+@
+Como \code{matrix} preenche por colunas, os coeficientes de $x$ vêm primeiro.
+
+\resp{10.2}
+<<r10_2, titulo="Conferir uma solução com tolerância">>=
+confere <- function(A, x, b) all(abs(A %*% x - b) < 1e-9)
+A <- matrix(c(3, 1, 2, -2), nrow = 2)       # 3x + 2y = 12 e x - 2y = 4
+b <- c(12, 4)
+c(confere(A, solve(A, b), b), confere(A, c(4, 1), b))
+@
+A tolerância evita que um resíduo de arredondamento reprove uma solução certa.
+
+\resp{10.3}
+<<r10_3, titulo="Carros e motos">>=
+veiculos <- function(total, rodas) {
+  s <- solve(matrix(c(1, 4, 1, 2), nrow = 2), c(total, rodas))   # c + m e 4c + 2m
+  ok <- all(s >= 0) & all(abs(s - round(s)) < 1e-9)   # inteiros e não negativos?
+  if (!ok) {
+    cat("dados impossíveis\n")
+    return(invisible(NULL))                  # devolve NULL sem mostrá-lo
+  }
+  c(carros = s[1], motos = s[2])
+}
+veiculos(30, 100)
+veiculos(30, 101)
+veiculos(30, 130)
+@
+Com 101 rodas a solução teria carros fracionários; com 130 rodas, motos negativas.
+
+\resp{10.4}
+<<r10_4, fig.show="hide", titulo="Duas retas e o ponto de encontro">>=
+s <- solve(matrix(c(1, 2, -1, 1), nrow = 2), c(1, 8))
+plot(NULL, xlim = c(0, 5), ylim = c(-1, 8), xlab = "x", ylab = "y")
+abline(a = -1, b = 1, col = 2, lwd = 2)              # x - y = 1:  y = x - 1
+abline(a = 8, b = -2, col = 3, lwd = 2)              # 2x + y = 8: y = 8 - 2x
+points(s[1], s[2], pch = 19)
+text(s[1], s[2], paste0("(", s[1], "; ", s[2], ")"), pos = 4)
+legend("topright", c("x - y = 1", "2x + y = 8"), col = 2:3, lwd = 2)
+@
+O gráfico não é mostrado aqui. Cada reta foi escrita como $y=a+bx$ para o \code{abline}.
+
+\resp{10.5}
+<<r10_5, titulo="Uma operação nas linhas como função">>=
+soma_mult <- function(M, i, j, k) {
+  M[i, ] <- M[i, ] + k * M[j, ]               # Li <- Li + k Lj
+  M
+}
+M <- unname(cbind(c(1, 1, 2), c(1, -1, 1), c(1, 1, -1), c(6, 2, 1)))
+M <- soma_mult(M, 2, 1, -1)                   # L2 <- L2 - L1
+M <- soma_mult(M, 3, 1, -2)                   # L3 <- L3 - 2 L1
+M <- soma_mult(M, 3, 2, -0.5)                 # L3 <- L3 - L2 / 2
+M[3, ]
+@
+A função devolve uma cópia alterada, gravada de volta com \code{M <- ...}; o \code{M} de fora só
+muda com essa atribuição.
+
+\resp{10.6}
+<<r10_6, titulo="Substituição regressiva com um laço">>=
+regressiva <- function(E) {
+  n <- nrow(E)
+  x <- numeric(n)                             # começa com zeros
+  for (i in n:1) {
+    x[i] <- (E[i, n + 1] - sum(E[i, 1:n] * x)) / E[i, i]
+  }
+  x
+}
+c(regressiva(escalona(M)), solve(M[, 1:3], M[, 4]))   # M do Exercício 10.5
+@
+Quando a linha \code{i} é processada, \code{x[i]} e as posições acima ainda valem 0, e o
+\code{sum} soma só os termos das incógnitas já conhecidas.
+
+\resp{10.7}
+<<r10_7, titulo="Classificação conforme o parâmetro k">>=
+classe_k <- function(k, d) classifica(matrix(c(1, 2, 1, k), nrow = 2), c(2, d))
+tabela_k <- function(d) sapply(0:3, function(k) classe_k(k, d))
+tabela_k(4)
+tabela_k(5)
+sapply(0:3, function(k) det(matrix(c(1, 2, 1, k), nrow = 2)))
+@
+O determinante é $k-2$ e só zera em $k=2$. Nesse caso, $2x+2y=4$ é a 1ª equação vezes 2
+(indeterminado), e $2x+2y=5$ a contradiz (impossível).
+
+\resp{10.8}
+<<r10_8, titulo="Quantas incógnitas ficam livres">>=
+livres <- function(A, b) {
+  if (classifica(A, b) == "impossível") return(NA)
+  E <- escalona(unname(cbind(A, b)))
+  pivos <- sapply(1:nrow(E), function(i) any(abs(E[i, 1:ncol(A)]) > 1e-10))
+  ncol(A) - sum(pivos)
+}
+A <- cbind(c(1, 2, 1), c(1, -1, 2), c(1, 1, -1))
+A3 <- cbind(c(1, 2, 3), c(1, 1, 2), c(1, -1, 0))
+c(livres(A, c(6, 3, 2)), livres(A3, c(3, 1, 4)),
+  livres(matrix(c(1, 1, 1), nrow = 1), 3), livres(A3, c(3, 1, 5)))
+@
+Uma equação só com três incógnitas tem um pivô e deixa duas livres: as soluções formam um plano.
+
+\resp{10.9}
+<<r10_9, titulo="Relatório de um sistema e sorteio de sistemas">>=
+relatorio <- function(A, b) {
+  cl <- classifica(A, b)
+  cat(cl, "| det =", round(det(A), 10), "\n")
+  if (cl != "possível e determinado") return(invisible(NULL))
+  x <- regressiva(escalona(unname(cbind(A, b))))
+  cat("confere:", confere(A, x, b), "\n")
+  x
+}
+relatorio(A, c(6, 3, 2))            # A e A3: as matrizes do Exercício 10.8
+relatorio(A3, c(3, 1, 5))
+set.seed(10)
+cl <- sapply(1:300, function(i) {
+  A_ <- matrix(round(runif(9, -1, 1)), nrow = 3)   # primeiro a matriz
+  b_ <- round(runif(3, -1, 1))                      # depois o vetor b
+  classifica(A_, b_)
+})
+n_det <- sum(cl == "possível e determinado")
+n_imp <- sum(cl == "impossível")
+c(det = n_det, ind = 300 - n_det - n_imp, imp = n_imp)
+@
+Com coeficientes só entre $-1$ e 1, há muitos zeros e linhas repetidas, e por isso tantos
+sorteios não caem no caso determinado.
+
+\resp{10.10}
+<<r10_10, fig.show="hide", titulo="Três retas e os encontros dois a dois">>=
+A <- cbind(c(1, 1, 2), c(1, -1, 1))           # x + y, x - y, 2x + y
+tres_retas <- function(A, b) {
+  plot(NULL, xlim = c(-1, 5), ylim = c(-2, 5), xlab = "x", ylab = "y")
+  for (i in 1:3) abline(a = b[i] / A[i, 2], b = -A[i, 1] / A[i, 2], col = i + 1)
+  pares <- combn(3, 2)                        # uma coluna por par de retas
+  for (p in 1:3) {
+    l <- pares[, p]
+    if (abs(det(A[l, ])) > 1e-10) {
+      e <- solve(A[l, ], b[l])
+      points(e[1], e[2], pch = 19)
+    }
+  }
+}
+tres_retas(A, c(3, 1, 5))
+tres_retas(A, c(3, 1, 6))
+c(classifica(A, c(3, 1, 5)), classifica(A, c(3, 1, 6)))
+@
+O gráfico não é mostrado aqui. Com $2x+y=5$, os três pares se encontram no mesmo ponto;
+com $2x+y=6$, o sistema é impossível e os três encontros formam um triângulo.
+
+\resp{10.11}
+<<r10_11, titulo="Interpolação polinomial">>=
+interpola <- function(x, y) {
+  V <- x^0                                    # a coluna de 1
+  for (k in seq_len(length(x) - 1)) V <- cbind(V, x^k)
+  solve(unname(V), y)
+}
+co <- interpola(c(1, 2, 3), c(2, 3, 6))
+co
+avalia_pol(co, c(1, 2, 3))                    # devolve os y
+co <- interpola(c(0, 1, 2, 4), c(1, 3, 2, 5))
+round(co, 4)
+avalia_pol(co, c(0, 1, 2, 4))
+x <- c(1, 1, 2)                               # dois pontos com o mesmo x
+V <- cbind(x^0, x, x^2)
+c(classifica(V, c(2, 2, 3)), classifica(V, c(2, 4, 3)))
+@
+Sem o \code{unname}, o nome \code{V} da 1ª coluna iria para a
+solução. Pontos repetidos dão equações repetidas (indeterminado); mesmo $x$ com $y$ diferentes
+dá uma contradição (impossível).

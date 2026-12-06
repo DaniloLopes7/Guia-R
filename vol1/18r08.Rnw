@@ -1,0 +1,157 @@
+\respcap{8}{Proporção, MDC, MMC e inequações}
+\resp{8.1}
+<<r08_1, titulo="Prazo com quatro grandezas">>=
+prazo <- function(costureiras, camisas, horas) {   # costureiras e horas: inversas
+  regra3_composta(5, c(8, 120, 6), c(costureiras, camisas, horas),
+                  c(TRUE, FALSE, TRUE))
+}
+prazo(10, 300, 8)
+n <- 4:16
+n[sapply(n, function(k) prazo(k, 300, 8)) <= 6][1]   # o primeiro que cabe em 6 dias
+@
+Como \code{n} está em ordem crescente, o primeiro valor que passa no filtro é o menor.
+
+\resp{8.2}
+<<r08_2, titulo="Quantas divisões faz Euclides">>=
+passos <- function(a, b) {
+  if (b == 0) return(0)            # caso base: nenhuma divisão a mais
+  1 + passos(b, a %% b)            # uma divisão agora, mais as seguintes
+}
+c(passos(48, 18), passos(89, 55))
+p <- sapply(1:100, function(b) passos(100, b))
+c(max(p), which(p == max(p)))      # a posição é o próprio b
+@
+Cada chamada soma 1 à contagem das seguintes. Com 89 e 55, o resto diminui o mínimo possível a
+cada passo, por isso saem 9 passos.
+
+\resp{8.3}
+<<r08_3, titulo="O menor múltiplo de 1 a n">>=
+mmc_ate <- function(n) Reduce(mmc, 1:n)    # mmc(mmc(mmc(1, 2), 3), ...)
+c(mmc_ate(10), mmc_ate(20))
+all(mmc_ate(20) %% 1:20 == 0)              # resto zero em todas as divisões
+@
+
+\resp{8.4}
+<<r08_4, titulo="Soma de frações com o mmc">>=
+soma_frac <- function(a, b, c, d) {       # a/b + c/d, como no Capítulo 4
+  m <- mmc(b, d)                           # denominador comum
+  simplifica(a * m / b + c * m / d, m)
+}
+soma_frac(1, 6, 3, 10)
+soma_frac(1, 4, 3, 4)
+@
+As frações viram 5/30 e 9/30; a \code{simplifica} reduz 14/30 a 7/15.
+
+\resp{8.5}
+<<r08_5, titulo="Qual corrida é mais barata">>=
+k <- seq(0, 20, by = 0.1)
+range(k[5 + 2.5*k < 9 + 1.8*k])
+uniroot(function(k) (5 + 2.5*k) - (9 + 1.8*k), c(0, 20))$root
+@
+O empate é o zero da diferença entre os preços.
+
+\resp{8.6}
+<<r08_6, titulo="Temperaturas numa faixa">>=
+temp <- c(22.5, 25.1, 31.8, 19.4, 27.3, 35.2, 24.0, 28.6, 17.9, 26.4)
+ok <- temp >= 20 & temp < 30               # o sistema 20 <= t < 30
+which(ok)                                  # os dias (posições) na faixa
+temp[ok]
+c(sum(ok), mean(ok))
+m <- mean(temp)
+s <- sd(temp)
+which(temp < m - s | temp > m + s)         # fora da faixa média ± dp
+@
+O \code{which} dá os dias, e \code{temp[ok]}, as temperaturas desses dias. Ficar dentro de uma faixa é um
+``e'' (\code{\&}); ficar fora é um ``ou'' (\code{|}). A média de um vetor lógico é a proporção
+de \code{TRUE}.
+
+\resp{8.7}
+<<r08_7, titulo="Solução de f(x) > 0 sem os pontos proibidos">>=
+solucao <- function(f, x) {
+  v <- f(x)
+  i <- which(v > 0 & abs(v) < Inf)         # descarta Inf e -Inf
+  q <- which(diff(i) > 1)                  # onde as posições pulam
+  paste0("[", round(x[i[c(1, q + 1)]], 4), ", ", round(x[i[c(q, length(i))]], 4), "]")
+}
+solucao(function(x) (x + 1)/(x - 2), seq(-5, 5, by = 0.01))
+@
+Em $x=2$, o quociente é $3/0$, que o R calcula como \code{Inf}; como \code{Inf > 0} é
+\code{TRUE}, o ponto entraria sem a condição \code{abs(v) < Inf}.
+
+\resp{8.8}
+<<r08_8, fig.height=2.2, out.width="0.68\\linewidth", titulo="Fronteiras e gráfico da parábola">>=
+f <- function(x) x^2 - x - 6
+r <- round(c(uniroot(f, c(-4, 0.5))$root, uniroot(f, c(0.5, 5))$root), 4)
+cat("x <=", r[1], "ou x >=", r[2], "\n")
+curve(x^2 - x - 6, from = -4, to = 5)
+abline(h = 0)
+abline(v = r)
+@
+Os intervalos do \code{uniroot} separam as raízes (o vértice está em $x=0{,}5$). As fronteiras
+entram na solução porque a inequação é $\ge$.
+
+\resp{8.9}
+<<r08_9, titulo="Desafio: qualquer inequação polinomial">>=
+resolve_pol <- function(p) {
+  z <- polyroot(p)
+  r <- sort(unique(round(Re(z)[abs(Im(z)) < 1e-6], 6)))   # raízes reais
+  n <- length(r)
+  pt <- if (n == 0) 0 else c(r[1] - 1, (r[-n] + r[-1]) / 2, r[n] + 1)  # testes
+  pos <- avalia_pol(p, pt) > 0                            # sinal em cada pedaço
+  if (!any(pos)) return("vazio")
+  paste0("(", c(-Inf, r)[pos], ", ", c(r, Inf)[pos], ")")
+}
+pedacos <- function(p) {                                  # a conferência na grade
+  x <- seq(-10, 10, by = 0.01)
+  i <- which(avalia_pol(p, x) > 0)
+  if (length(i) == 0) 0 else sum(diff(i) > 1) + 1
+}
+resolve_pol(c(0, -4, 0, 1))                  # x^3 - 4x
+resolve_pol(c(1, -2, 1))                     # x^2 - 2x + 1
+c(resolve_pol(c(1, 0, 1)), resolve_pol(c(-1, 0, -1)))
+c(pedacos(c(0, -4, 0, 1)), pedacos(c(1, -2, 1)), pedacos(c(1, 0, 1)),
+  pedacos(c(-1, 0, -1)))
+@
+Entre raízes vizinhas o sinal não muda: um ponto de teste basta para cada pedaço. A raiz dupla
+de $x^2-2x+1$ sai duas vezes do \code{polyroot}, e o \code{unique} a deixa uma vez só.
+
+\resp{8.10}
+<<r08_10, titulo="Desafio: quadro de horários">>=
+per <- c(12, 18, 30)
+tt <- seq(0, 960, by = Reduce(mmc, per))        # minutos depois das 6h00
+sprintf("%02d:%02d", 6 + tt %/% 60, tt %% 60)
+m <- combn(per, 2, FUN = function(v) mmc(v[1], v[2]))   # 36, 60 e 90
+960 %/% m + 1                                   # inclui a saída das 6h00
+minutos <- 0:960
+bruta <- minutos[sapply(minutos, function(k) all(k %% per == 0))]
+length(bruta) == length(tt) & setequal(bruta, tt)   # mesmo tamanho e mesmos valores
+@
+O \code{\%/\%} dá as horas e o \code{\%\%}, os minutos; \code{\%02d} escreve o número com dois
+dígitos. O \code{combn} com \code{FUN} calcula o MMC de cada par.
+
+\resp{8.11}
+<<r08_11, titulo="Desafio: valores atípicos escondidos">>=
+atipicos <- function(x, k = 2) {
+  fora <- numeric(0)
+  volta <- 0
+  while (TRUE) {
+    m <- mean(x)
+    s <- sd(x)
+    novo <- abs(x - m) / s > k                  # |z| > k
+    if (!any(novo)) break                       # nada novo: para
+    volta <- volta + 1
+    cat("volta", volta, "média", round(m, 2), "dp", round(s, 2), "->", x[novo], "\n")
+    fora <- c(fora, x[novo])
+    x <- x[!novo]                               # segue só com os que restam
+  }
+  fora
+}
+set.seed(3)
+x <- c(round(runif(20, 45, 55), 1), 68, 90, 15)
+f <- atipicos(x)
+limpo <- x[!(x %in% f)]
+round(c(mean(x), sd(x), mean(limpo), sd(limpo)), 2)
+x[abs(x - mean(x)) / sd(x) > 2]                 # uma volta só
+@
+Na primeira volta, o 90 e o 15 inflam o desvio-padrão (12,12), e o 68 fica com $|z|<2$. Sem eles,
+o desvio cai para 4,56, e o 68 aparece. Uma só volta teria deixado passar um valor atípico.

@@ -1,0 +1,448 @@
+% =====================================================================
+\parte{I}{Fundamentos}
+\capitulo{Primeiros passos no R}{Instalação, operações, divisão inteira e resto, funções prontas, variáveis, vetores, valores lógicos e funções próprias}
+
+Este volume ensina a programar em R a partir dos temas do primeiro ciclo: conjuntos, números,
+álgebra, funções e sistemas. Cada capítulo parte de um tema e mostra os recursos do R que servem
+para resolver problemas com ele. Neste primeiro capítulo instalamos o R e aprendemos os comandos
+básicos: fazer contas, obter o quociente e o resto de uma divisão, usar funções prontas, guardar
+valores em variáveis, trabalhar com vetores e escrever as próprias funções. Tudo o que vem depois
+é construído sobre isso.
+
+\subsection{O ambiente de trabalho}
+Todo o trabalho deste guia é feito em \textbf{R}, uma linguagem de programação voltada à
+estatística e à Ciência de Dados. No Windows, o R pode ser instalado pelo PowerShell com o
+gerenciador \code{winget}:
+
+\def\cbtitle{PowerShell: instalando o R e um editor}\def\cbmodo{unbreakable}
+\begin{codecard}[unbreakable]\footnotesize
+\begin{verbatim}
+PS> winget install -e --id RProject.R                    # instala o R
+PS> R --version                                          # confere a instalação
+PS> winget install -e --id Posit.RStudio                  # editor RStudio
+PS> winget install -e --id Microsoft.VisualStudioCode    # editor VS Code (opcional)
+\end{verbatim}
+\end{codecard}
+
+\begin{observacao}
+O instalador não adiciona o R ao \code{PATH} automaticamente: para o comando \code{R --version}
+funcionar no PowerShell, pode ser preciso incluir a pasta \code{bin} do R no \code{PATH} (ou usar
+o caminho completo do \code{Rscript}). Dentro do RStudio isso não é necessário.
+\end{observacao}
+
+Um editor (IDE) deixa a escrita de código mais produtiva. O \textbf{RStudio} é focado em R; o
+\textbf{VS Code} é leve, gratuito e tem extensões para R, Python e \LaTeX.
+
+\subsubsection{O console e o script}
+O \textbf{console} executa um comando assim que você aperta \emph{Enter}; o \textbf{script} (um
+arquivo \code{.R}) guarda os comandos para executá-los de novo quando quiser. No RStudio, coloque
+o cursor numa linha do script e use \emph{Ctrl + Enter} para executá-la. Tudo o que vem depois de
+\code{\#} é um \textbf{comentário}: o R ignora, mas quem lê o código agradece.
+
+\begin{observacao}
+Nos blocos de código deste guia, as linhas que começam com \code{\#\#} mostram a \textbf{saída}
+do R. O \code{[1]} indica que aquele é o primeiro elemento do resultado.
+\end{observacao}
+
+\subsection{O R como calculadora}
+As quatro operações e a potência usam os símbolos de sempre:
+
+<<c1_ops, titulo="As operações básicas">>=
+7 + 3        # soma
+7 - 3        # subtração
+7 * 3        # multiplicação
+7 / 3        # divisão
+7 ^ 3        # potência (7 elevado a 3)
+@
+
+\subsubsection{Ordem das operações}
+O R faz primeiro as potências, depois as multiplicações e divisões e, por último, as somas e
+subtrações; operações de mesma prioridade são feitas da esquerda para a direita, exceto a
+potência, que vai da direita para a esquerda (\code{2\^{}3\^{}2} dá 512). Os
+\textbf{parênteses} mudam essa ordem:
+
+<<c1_ordem, titulo="Precedência e parênteses">>=
+2 + 3 * 4          # a multiplicação vem antes: 2 + 12
+(2 + 3) * 4        # os parênteses vêm primeiro: 5 * 4
+-2^2               # a potência vem antes do sinal: -(2^2)
+(-2)^2
+10 / 2 * 5         # mesma prioridade: da esquerda para a direita
+2^3^2              # potência: da direita para a esquerda, 2^(3^2) = 512
+@
+
+\begin{atento}
+\code{-2\^{}2} dá $-4$, e não 4: o R calcula a potência antes de aplicar o sinal de menos, ou
+seja, faz $-(2^2)$. Na dúvida, use parênteses: eles deixam a intenção clara para o R e para quem
+lê o código.
+\end{atento}
+
+\subsection{Divisão inteira e resto}
+Na divisão de 17 por 5, o \textbf{quociente} é 3 e o \textbf{resto} é 2, porque $17=5\cdot3+2$. O
+R tem um operador para cada um:
+
+<<c1_resto, titulo="Quociente e resto da divisão">>=
+17 %/% 5     # quociente inteiro
+17 %% 5      # resto da divisão
+5 * (17 %/% 5) + 17 %% 5     # conferindo: divisor * quociente + resto = 17
+@
+
+O operador \code{\%/\%} devolve só a parte inteira da divisão, e \code{\%\%} devolve o que sobra.
+A última linha confere a conta: divisor vezes quociente mais resto devolve o número original. O
+resto responde a perguntas muito comuns:
+
+<<c1_resto_usos, titulo="Para que serve o resto">>=
+10 %% 2 == 0     # 10 é par? (resto 0 na divisão por 2)
+7 %% 2 == 0      # 7 é par?
+91 %% 7 == 0     # 91 é divisível por 7?
+125 %% 60        # 125 minutos: sobram 5 minutos além das horas cheias
+125 %/% 60       # ... e são 2 horas cheias
+@
+
+O sinal \code{==} pergunta ``é igual?'' e responde \code{TRUE} (verdadeiro) ou \code{FALSE}
+(falso). O R calcula o resto primeiro e só depois compara; as comparações voltam na seção
+``Comparações e valores lógicos''.
+
+\begin{conexao}
+O resto aparece em toda parte: para saber se um número é par, se um ano é bissexto ou em que dia
+da semana cai uma data. Ele também serve para dividir dados em grupos. Numa tabela de dados, para
+distribuir as linhas em rodízio entre 3 grupos, a linha de número $i$ vai para o grupo
+\code{i \%\% 3}: as linhas 1, 4, 7,~\ldots{} ficam no grupo 1; as linhas 2, 5, 8,~\ldots{} no
+grupo 2; e as linhas 3, 6, 9,~\ldots{} no grupo 0. No Capítulo 4, o resto é a peça central da
+função \code{mdc}, que calcula o MDC pelo algoritmo de Euclides.
+\end{conexao}
+
+\subsection{Raízes, potências e logaritmos}
+A raiz quadrada tem função própria, \code{sqrt} (de \emph{square root}); as outras raízes são
+potências com expoente fracionário, como \code{27\^{}(1/3)} para a raiz cúbica de 27:
+
+<<c1_raizes, titulo="Raízes e potências fracionárias">>=
+sqrt(49)       # raiz quadrada
+27^(1/3)       # raiz cúbica: expoente 1/3
+27^1/3         # sem parênteses: (27^1) / 3
+16^(1/4)       # raiz quarta
+2^0.5          # outra forma de escrever a raiz quadrada de 2
+sqrt(-4)       # não há raiz real de número negativo: NaN
+@
+
+Os parênteses em \code{27\^{}(1/3)} são obrigatórios: sem eles, a potência vem antes da divisão
+e o R calcula $27^1/3=9$.
+
+\begin{observacao}
+\code{NaN} significa \emph{Not a Number} (``não é um número''): o resultado não existe nos reais.
+O R mostra um aviso (\emph{Warning}), mas não interrompe a execução: os comandos seguintes
+continuam rodando.
+\end{observacao}
+
+A função \code{exp(x)} calcula $e^x$, e \code{log(x)} é o logaritmo natural (base $e$). Para
+outras bases, há \code{log10}, \code{log2} e o argumento \code{base} de \code{log}:
+
+<<c1_explog, titulo="Exponencial e logaritmos">>=
+exp(1)          # o número e
+exp(2)          # e ao quadrado
+log(100)        # logaritmo natural (base e)
+log10(100)      # logaritmo na base 10
+log2(8)         # logaritmo na base 2
+log(8, base = 2)
+@
+
+Em \code{log(8, base = 2)}, o trecho \code{base = 2} é um \textbf{argumento com nome}: ele diz a
+qual argumento da função o valor se refere. Argumentos com nome podem vir em qualquer ordem e
+deixam o código mais fácil de ler.
+
+\subsection{Funções prontas do dia a dia}
+Uma \textbf{função} recebe valores entre parênteses (os \textbf{argumentos}) e devolve um
+resultado. Já usamos \code{sqrt}, \code{exp} e \code{log}; o R vem com centenas de outras:
+
+<<c1_funcoes, titulo="Arredondamento, módulo e outras funções básicas">>=
+abs(-7.5)              # módulo (valor absoluto)
+round(3.14159, 2)      # arredonda com 2 casas decimais
+round(2.5)             # empate: vai para o número par mais próximo (2)
+ceiling(4.1)           # teto: o menor inteiro >= 4,1
+floor(4.9)             # piso: o maior inteiro <= 4,9
+floor(-4.7)            # com negativos, o piso desce: -5
+trunc(-4.7)            # corta a parte decimal: -4
+factorial(5)           # 5! = 5 * 4 * 3 * 2 * 1
+pi                     # a constante pi
+@
+
+Com números negativos, \code{floor} e \code{trunc} dão resultados diferentes: \code{floor} vai
+sempre para o inteiro de baixo, e \code{trunc} só descarta as casas decimais.
+
+\begin{observacao}
+Repare que \code{round(2.5)} dá 2: no empate, o R arredonda para o número par mais próximo, o que
+evita favorecer sempre o arredondamento para cima. Para ver a ajuda de qualquer função, digite
+\code{?} seguido do nome, como \code{?round}. A ajuda mostra os argumentos e traz exemplos no
+final.
+\end{observacao}
+
+\subsection{Variáveis}
+Uma \textbf{variável} guarda um valor com um nome. A atribuição usa a seta \code{<-}:
+
+<<c1_variaveis, titulo="Guardando valores em variáveis">>=
+preco <- 49.90
+quantidade <- 3
+total <- preco * quantidade
+total
+desconto <- 0.10
+total * (1 - desconto)         # total com 10% de desconto
+quantidade <- quantidade + 2   # o novo valor é calculado com o antigo
+quantidade
+@
+
+A atribuição não mostra nada; para ver o valor guardado, digite o nome da variável. Na penúltima
+linha, o R calcula primeiro \code{quantidade + 2} com o valor antigo (3) e só depois guarda o
+resultado (5) na mesma variável. Esse jeito de atualizar uma variável aparece o tempo todo em
+programação.
+
+\begin{atento}
+O R diferencia maiúsculas de minúsculas: \code{total} e \code{Total} são variáveis diferentes.
+Nomes não podem começar com número nem ter espaços; use \code{\_} para separar palavras, como em
+\code{preco\_final}.
+\end{atento}
+
+\subsection{Vetores}
+\begin{definicao}[\ -- vetor]
+Um \textbf{vetor} guarda vários valores em sequência. Ele é criado com \code{c()} (de
+``combinar''), e as operações agem em \textbf{todos os elementos de uma vez}.
+\end{definicao}
+
+<<c1_vetores, titulo="Criando vetores e operando com eles">>=
+notas <- c(7.5, 6.0, 9.2, 4.8, 8.0)
+notas + 1            # soma 1 a cada nota
+notas * 10           # multiplica cada nota por 10
+1:10                 # sequência de 1 a 10
+seq(0, 1, by = 0.25) # sequência com passo 0,25
+@
+
+<<c1_resumos, titulo="Funções que resumem um vetor">>=
+length(notas)    # quantos elementos
+sum(notas)       # soma
+mean(notas)      # média
+max(notas); min(notas)     # o ; separa dois comandos na mesma linha
+sort(notas)      # em ordem crescente
+notas[2]         # o 2º elemento
+@
+
+Os colchetes pegam elementos pela posição, que começa em 1. Dentro deles pode ir um vetor de
+posições, inclusive um montado com contas:
+
+<<c1_indices, titulo="Escolhendo elementos pela posição">>=
+notas[c(1, 3)]                       # o 1º e o 3º elementos
+notas[2:4]                           # do 2º ao 4º
+notas[length(notas)]                 # o último, qualquer que seja o tamanho
+sort(notas, decreasing = TRUE)       # em ordem decrescente
+sort(notas, decreasing = TRUE)[1:2]  # as duas maiores notas
+n <- 5
+1:n - 1                              # cuidado: é (1:n) - 1
+1:(n - 1)                            # de 1 até n - 1
+@
+
+\begin{atento}
+O \code{:} tem prioridade sobre \code{+} e \code{-}: \code{1:n - 1} subtrai 1 de cada elemento
+de \code{1:n}, e não vai de 1 até $n-1$. Para montar posições com contas, use parênteses, como
+em \code{1:(n - 1)}.
+\end{atento}
+
+Dois vetores do mesmo tamanho também podem ser operados entre si: a conta é feita
+\textbf{elemento a elemento}, o 1º com o 1º, o 2º com o 2º e assim por diante:
+
+<<c1_vetor2, titulo="Operações entre dois vetores">>=
+precos <- c(12.90, 5.50, 3.00)   # preço de cada produto
+qtd <- c(2, 4, 10)               # quantidade comprada de cada um
+precos * qtd                     # subtotal de cada produto
+sum(precos * qtd)                # total da compra
+(1:9) %% 3                       # o rodízio em 3 grupos da seção de resto
+@
+
+Já em \code{notas + 1}, no começo da seção, o vetor foi operado com um único número, e esse
+número foi usado com todos os elementos. A última linha aplica o resto a cada número de 1 a 9 e mostra o rodízio em grupos
+da seção ``Divisão inteira e resto'': \code{1 2 0 1 2 0 1 2 0}.
+
+\subsection{Comparações e valores lógicos}
+Comparações devolvem \code{TRUE} (verdadeiro) ou \code{FALSE} (falso). Feitas com um vetor, elas
+devolvem um valor lógico para cada elemento:
+
+<<c1_logicos, titulo="Comparações e operadores lógicos">>=
+5 > 3
+5 == 3                   # igual? (dois sinais de igual)
+5 != 3                   # diferente?
+notas >= 7               # compara cada nota com 7
+sum(notas >= 7)          # quantas notas são >= 7 (TRUE conta como 1)
+mean(notas >= 7)         # que fração das notas é >= 7
+(5 > 3) & (2 > 4)        # E: as duas precisam ser verdadeiras
+(5 > 3) | (2 > 4)        # OU: basta uma ser verdadeira
+notas >= 6 & notas < 8   # nota a nota: de 6 até 8, sem incluir o 8?
+@
+
+Nas contas, o R trata \code{TRUE} como 1 e \code{FALSE} como 0. Por isso \code{sum} de um vetor
+lógico conta quantos elementos são verdadeiros, e \code{mean} dá a fração de verdadeiros: aqui,
+3 das 5 notas são maiores ou iguais a 7, ou seja, $0{,}6$ delas. Os operadores \code{\&} e
+\code{|} também agem elemento a elemento, e o R faz as comparações antes deles, como na última
+linha.
+
+\begin{atento}
+Um sinal de igual, \code{=}, também atribui; dois sinais, \code{==}, comparam. Confundir os dois é
+um dos erros mais comuns de quem começa.
+\end{atento}
+
+\subsection{Criando as próprias funções}
+Quando um cálculo se repete, vale a pena transformá-lo numa função com \code{function}:
+
+<<c1_function, titulo="Uma função para a média de duas provas">>=
+media_final <- function(p1, p2) {
+  (p1 + p2) / 2
+}
+media_final(7, 8)
+media_final(5.5, 9)
+media_final(c(7, 5.5, 4), c(8, 9, 6))   # três alunos de uma vez
+@
+
+\begin{definicao}[\ -- função]
+\code{nome <- function(argumentos) \{ corpo \}} cria uma função. Na chamada, cada argumento
+recebe o valor informado, o corpo é executado e a função devolve o valor da última linha do
+corpo.
+\end{definicao}
+
+Como o corpo de \code{media\_final} só usa operações vetorizadas, a função também aceita vetores:
+na última chamada, cada aluno teve a sua média calculada ($7{,}5$; $7{,}25$ e $5$). Um argumento
+pode ter um \textbf{valor padrão}, usado quando a chamada não o informa, e o corpo pode ter
+várias linhas, com variáveis próprias:
+
+<<c1_padrao, titulo="Valor padrão e corpo com várias linhas">>=
+preco_final <- function(preco, desconto = 0.10) {
+  valor <- preco * (1 - desconto)   # variável que só existe dentro da função
+  round(valor, 2)                   # a última linha é o resultado
+}
+preco_final(49.90)                  # usa o desconto padrão, de 10%
+preco_final(49.90, desconto = 0.20)
+preco_final(c(49.90, 120, 15))
+@
+
+A variável \code{valor} é criada a cada chamada e some quando a função termina: ela não aparece
+fora da função. O mesmo vale para os argumentos: o \code{preco} de \code{preco\_final} não mexe
+na variável \code{preco} criada antes. Para devolver mais de um resultado, basta juntá-los com
+\code{c()} na última linha:
+
+<<c1_divide, titulo="Uma função com dois resultados">>=
+divide <- function(a, b) {
+  c(a %/% b, a %% b)                # quociente e resto, nessa ordem
+}
+divide(17, 5)
+divide(125, 60)                     # 125 minutos: 2 horas e 5 minutos
+@
+
+\begin{conexao}
+Funções dão nome a uma ideia e permitem reutilizá-la. Em Ciência de Dados, o mesmo cálculo é
+aplicado a milhares de valores, e uma função vetorizada como \code{preco\_final} faz isso numa
+chamada só. No guia, vamos escrever funções para o MDC (Capítulo 4), para testar se um número é
+primo (Capítulo 7) e para representar funções como $f(x)=2x+1$ e seus gráficos (Capítulo 9).
+\end{conexao}
+
+\subsection{Exercícios}
+\begin{desafio}
+Escreva \code{fahrenheit(celsius)}, que converte graus Celsius em graus Fahrenheit pela fórmula
+$F=9C/5+32$. Chamada com \code{c(-10, 0, 25, 37, 100)}, ela deve devolver
+\code{14.0 32.0 77.0 98.6 212.0}. Por que a função aceita um vetor sem nenhuma mudança?
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{divisivel(n, d)}, que devolve \code{TRUE} quando \code{n} é divisível por \code{d}
+e \code{FALSE} quando não é. Use-a para: (a) testar se 91 é divisível por 7; (b) obter, numa só
+chamada, o teste de divisibilidade por 3 de cada número de 1 a 12; (c) contar quantos números de
+1 a 1000 são múltiplos de 7 (esperado: 142).
+\end{desafio}
+
+\begin{desafio}
+As máximas de uma semana estão em \code{temp <- c(22.5, 25.1, 19.8, 28.3, 26.8, 23.3, 24.7)}.
+Escreva o código que mostra: (a) a amplitude (maior menos menor); (b) a média, com uma casa
+decimal; (c) quantos dias passaram de 25 graus; (d) as três maiores, da maior para a menor;
+(e) a do último dia, usando \code{length} em vez de digitar a posição.
+\end{desafio}
+
+\begin{desafio}
+Um site mostra os resultados de uma busca em páginas. Escreva duas funções:
+\code{paginas(itens, por\_pagina)}, que devolve quantas páginas são precisas para mostrar
+\code{itens} resultados, e \code{pagina\_do\_item(i, por\_pagina)}, que devolve a página em que
+aparece o resultado de número \code{i}. Teste com 20 resultados por página: para 45, 60 e 61
+resultados, o esperado é 3, 3 e 4 páginas; os resultados de número 1, 20, 21 e 45 ficam nas
+páginas 1, 1, 2 e 3.
+\end{desafio}
+
+\begin{desafio}
+Um ano é bissexto quando é divisível por 4 e não é divisível por 100, ou quando é divisível por
+400. Escreva \code{bissexto(ano)} com \code{\%\%}, \code{\&} e \code{|}. (a) Teste-a com
+\code{c(1900, 2000, 2024, 2026)}; o esperado é \code{FALSE TRUE TRUE FALSE}. (b) Conte os anos
+bissextos de 1901 a 2000 e os de 2001 a 2100.
+\end{desafio}
+
+\begin{desafio}
+Uma compra tem os preços \code{c(12.50, 8.90, 31.00, 4.75)} e as quantidades
+\code{c(2, 5, 1, 12)}, na mesma ordem. Sem fazer contas produto por produto, escreva o código que
+mostra: (a) o subtotal de cada produto; (b) o total da compra; (c) o maior subtotal; (d) quanto
+cada produto representa do total, em porcentagem com uma casa decimal; (e) quantos produtos têm
+subtotal acima de R\$ 30,00.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{ultimos(x, k)}, que devolve os \code{k} últimos elementos do vetor \code{x}, na
+ordem original, montando as posições com \code{length} e \code{:}. (a) Esperado:
+\code{ultimos(c(4, 8, 15, 16, 23, 42), 2)} dá \code{23 42} e \code{ultimos(1:10, 3)} dá
+\code{8 9 10}. (b) Combine \code{ultimos} com \code{sort} para obter os três maiores valores de
+\code{c(31, 8, 27, 15, 42, 4)}, em ordem crescente.
+\end{desafio}
+
+\begin{desafio}
+A média final é dada por \code{media\_final(p1, p2)}. Escreva \code{nota\_p2(p1, meta = 6)}, que
+devolve a nota que é preciso tirar na segunda prova para a média final ser exatamente
+\code{meta}. (Lembrete: se a média de $p_1$ e $p_2$ é $m$, então $p_2=2m-p_1$.) (a) Teste com as
+notas \code{c(4, 6.5, 9)} na primeira prova; o esperado é \code{8.0 5.5 3.0}. (b) Que nota é
+preciso tirar para chegar à média 7 depois de um 5 na primeira prova? (c) Confira o resultado
+de (a) passando as notas encontradas para \code{media\_final}.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{soma\_algarismos(n)}, que devolve a soma dos algarismos de um número de três
+algarismos (de 100 a 999), separando centena, dezena e unidade com \code{\%/\%} e \code{\%\%}.
+(a) \code{soma\_algarismos(352)} deve dar 10. (b) Quantos números de 100 a 999 têm soma dos
+algarismos igual a 10? (c) Que fração dos números de 100 a 999 tem soma dos algarismos par?
+\end{desafio}
+
+\subsection{Desafios}
+Cada desafio tem várias etapas: escreva e teste uma função de cada vez antes de passar à
+seguinte.
+
+\begin{desafio}[\ -- Um milhão de segundos]
+(a) Escreva \code{tempo(seg)}, que recebe um número de segundos e devolve o vetor
+\code{c(dias, horas, minutos, segundos)}, com as horas de 0 a 23 e os minutos e segundos de 0 a
+59. Quanto tempo dura um milhão de segundos? (b) Escreva a conversão inversa,
+\code{em\_segundos(d, h, m, s)}, e confira com \code{==} que ela devolve 1000000 para a resposta
+de (a). (c) Uma \emph{playlist} tem quatro faixas: 3 min 45 s, 12 min 8 s, 1 h 2 min 30 s e 21 min 52 s.
+Com uma única chamada de \code{em\_segundos}, guarde as quatro durações em segundos num vetor;
+depois use \code{tempo} para mostrar a duração total e a duração média, arredondada para segundos
+inteiros. Dica: um dia tem 86400 segundos; tire primeiro os dias, depois as horas e por fim os
+minutos, guardando numa variável o que sobra a cada passo.
+\end{desafio}
+
+\begin{desafio}[\ -- Cédulas e moedas]
+Um caixa entrega valores inteiros em reais com cédulas de 100, 50, 20, 10, 5 e 2 reais e moedas
+de 1 real, usando sempre a maior cédula possível. (a) Escreva \code{cedulas(valor)}, que devolve
+um vetor com a quantidade de cada peça, da cédula de 100 à moeda de 1. Esperado:
+\code{cedulas(388)} dá \code{3 1 1 1 1 1 1}. (b) Mostre o total de peças e confira, com uma
+multiplicação de vetores e \code{sum}, que as peças somam o valor pedido. (c) Para um pagamento
+de 1999 reais, quantas peças saem e que porcentagem do valor sai em cédulas de 100, com duas casas
+decimais?
+\end{desafio}
+
+\begin{desafio}[\ -- Boletim da turma]
+As notas das duas provas de uma turma de dez alunos estão nos vetores abaixo; o aluno de número
+$k$ tem as notas \code{p1[k]} e \code{p2[k]}.\par
+\code{p1 <- c(5.5, 8.0, 3.5, 7.0, 9.5, 6.0, 4.0, 7.5, 4.5, 6.5)}\par
+\code{p2 <- c(7.0, 9.0, 5.0, 4.5, 10.0, 6.5, 3.0, 8.5, 6.0, 5.0)}\par
+(a) Calcule as médias finais de todos com \code{media\_final}, sem mudar a função. (b) Escreva
+\code{resumo\_notas(notas, corte = 6)}, que devolve o vetor com a média (uma casa decimal), a
+maior nota, a menor nota, o número de aprovados e a porcentagem de aprovados, nessa ordem;
+aprovado é quem tem nota maior ou igual a \code{corte}. Aplique-a às médias finais com o corte
+padrão e com corte 7. (c) Quantos alunos foram melhor na segunda prova, e qual foi a variação
+média da primeira para a segunda? (d) Mostre as três maiores médias, da maior para a menor, e
+conte os alunos de recuperação (média de 4 até 6, sem incluir o 6).
+\end{desafio}

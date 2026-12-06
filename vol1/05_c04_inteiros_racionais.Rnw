@@ -1,0 +1,453 @@
+% =====================================================================
+\capitulo{Números inteiros e racionais}{Decisões e laços (if, while, for), algarismos, mdc() pelo algoritmo de Euclides, razões, frações e dízimas}
+
+Até aqui, o código rodava de cima para baixo, uma linha de cada vez. Neste capítulo o R passa a
+\textbf{tomar decisões}, com \code{if} e \code{else}, e a \textbf{repetir passos}, com
+\code{while} e \code{for}. Com essas construções você vai separar os algarismos de um número,
+calcular o MDC pelo algoritmo de Euclides, simplificar frações e gerar a forma decimal de uma
+fração, descobrindo onde a dízima começa a se repetir.
+
+\subsection{Algarismos de um número}
+No sistema decimal, o último algarismo de um número natural é o resto da divisão por 10, e a
+divisão inteira por 10 apaga esse algarismo. São os operadores \code{\%\%} e \code{\%/\%} do
+Capítulo 1:
+
+<<c4_algarismo, titulo="Último algarismo e o que sobra">>=
+n <- 2538
+n %% 10            # o último algarismo
+n %/% 10           # o número sem o último algarismo
+n %/% 10 %% 10     # o penúltimo: apaga o último e pega o novo último
+@
+
+Para separar todos os algarismos, basta repetir os dois passos até o número acabar. Antes, porém,
+o código precisa saber decidir o que fazer.
+
+\subsubsection{Decisões com if e else}
+\begin{definicao}[\ -- \code{if} e \code{else}]
+\code{if (condição) \{ ... \} else \{ ... \}} roda o primeiro bloco quando a condição dá
+\code{TRUE} e o segundo quando dá \code{FALSE}; a condição tem de ser um único \code{TRUE} ou
+\code{FALSE}. O \code{else} é opcional; fora de chaves (no console ou no nível de cima de um
+script), ele tem de vir na mesma linha em que o bloco do \code{if} fecha, como em
+\code{\} else \{}; dentro de chaves, por exemplo no corpo de uma função, pode começar uma linha
+nova. Para três ou mais casos, encadeie
+\code{if (...) \{ ... \} else if (...) \{ ... \} else \{ ... \}}. O \code{if} devolve o valor do
+bloco que rodou, e um bloco de uma linha só dispensa as chaves:
+\code{s <- if (n > 0) "positivo" else "negativo"}.
+\end{definicao}
+
+A função abaixo usa um \code{if} para dizer se um número é par ou ímpar:
+
+<<c4_if, titulo="Par ou ímpar">>=
+paridade <- function(n) {
+  if (n %% 2 == 0) {
+    "par"                  # roda só quando a condição dá TRUE
+  } else {
+    "ímpar"                # roda só quando a condição dá FALSE
+  }
+}
+c(paridade(10), paridade(7), paridade(-3))
+@
+
+\subsubsection{Repetições com while}
+<<c4_while, titulo="Um laço while passo a passo">>=
+n <- 253
+while (n > 0) {
+  cat("n =", n, "  algarismo =", n %% 10, "\n")
+  n <- n %/% 10            # sem esta linha, o laço nunca pararia
+}
+n
+@
+
+\begin{definicao}[\ -- \code{while} e \code{cat}]
+\code{while (condição) \{ corpo \}} testa a condição; se ela der \code{TRUE}, roda o corpo e
+testa de novo. O laço para na primeira vez em que a condição dá \code{FALSE}. \code{cat(...)}
+escreve os argumentos separados por um espaço, sem aspas e sem o \code{[1]}; o \code{"\textbackslash n"}
+muda de linha.
+\end{definicao}
+
+A cada volta, \code{n} perde o último algarismo: 253, 25, 2 e, por fim, 0, quando a condição
+\code{n > 0} falha.
+
+\begin{atento}
+Se nada no corpo aproxima a condição de \code{FALSE}, o laço roda para sempre. Esquecer a linha
+\code{n <- n \%/\% 10} trava o R; para interromper, aperte \textsf{Esc} no RStudio ou
+\textsf{Ctrl+C} no terminal.
+\end{atento}
+
+Juntando as duas ideias, a função \code{digitos} guarda cada algarismo num vetor. Como o último
+algarismo sai primeiro, cada novo algarismo entra na \textbf{frente} dos anteriores:
+
+<<c4_digitos, titulo="A função digitos()">>=
+digitos <- function(n) {
+  n <- abs(n)              # o sinal não tem algarismos
+  if (n == 0) {
+    return(0)
+  }
+  d <- numeric(0)          # vetor numérico vazio
+  while (n > 0) {
+    d <- c(n %% 10, d)     # o algarismo entra na frente dos anteriores
+    n <- n %/% 10
+  }
+  d
+}
+digitos(2538)
+digitos(0)
+sum(digitos(2538))         # a soma dos algarismos
+length(digitos(2^20))      # quantos algarismos tem 2^20 = 1048576
+@
+
+Sem o \code{if}, \code{digitos(0)} seria vazio, porque o \code{while} nem começaria; o
+\code{return} devolve o valor e encerra a função na hora. \code{numeric(0)} é um vetor numérico
+vazio, que cresce com o \code{c}.
+
+\subsection{Divisores e coprimos}
+Dois inteiros são \textbf{coprimos} (ou primos entre si) quando o único divisor positivo comum aos
+dois é o 1. Os divisores de $n$ saem de um filtro, e os comuns, de um \code{intersect}:
+
+<<c4_divisores, titulo="Divisores e coprimos">>=
+divisores <- function(n) {
+  d <- 1:n
+  d[n %% d == 0]           # fica com quem divide n sem deixar resto
+}
+divisores(12)
+intersect(divisores(12), divisores(35))   # só o 1: 12 e 35 são coprimos
+coprimos <- function(a, b) {
+  length(intersect(divisores(a), divisores(b))) == 1
+}
+c(coprimos(12, 35), coprimos(12, 18))
+@
+
+A função \code{coprimos} recebe um par de números de cada vez. Para saber quais números de 1 a 12
+são coprimos com 12, testamos um por um com um laço \code{for}.
+
+\begin{definicao}[\ -- \code{for}, \code{logical} e \code{numeric}]
+\code{for (var in vetor) \{ corpo \}} roda o corpo uma vez para cada elemento do vetor, com
+\code{var} valendo esse elemento. \code{logical(n)} e \code{numeric(n)} criam vetores com \code{n}
+posições (\code{FALSE} ou \code{0}) para o laço preencher com \code{x[k] <- valor}.
+\end{definicao}
+
+<<c4_for, titulo="Testando um por um com for">>=
+n <- 12
+teste <- logical(n)        # n posições, todas FALSE
+for (k in 1:n) {
+  teste[k] <- coprimos(k, n)   # guarda o resultado na posição k
+}
+teste
+(1:n)[teste]               # os coprimos com 12
+@
+
+Use \code{while} quando não se sabe de antemão quantas voltas serão dadas (os algarismos de um
+número) e \code{for} quando se percorre um vetor conhecido. Para percorrer as posições de um
+vetor, prefira \code{seq\_along}:
+
+<<c4_seq_along, titulo="Posições de um vetor com seq_along">>=
+x <- c(8, 3, 5)
+for (i in seq_along(x)) cat("posição", i, "vale", x[i], "\n")
+vazio <- numeric(0)
+1:length(vazio)            # 1 0: um laço daria duas voltas num vetor vazio!
+seq_along(vazio)           # nenhuma posição: o laço não roda
+@
+
+\begin{atento}
+\code{1:length(x)} parece dar as posições de \code{x}, mas, com \code{x} vazio, vira \code{1:0},
+que é \code{c(1, 0)}: o laço roda duas vezes e acessa posições que não existem. \code{seq\_along(x)}
+devolve um vetor vazio nesse caso, e o laço não roda. Para repetir \code{n} vezes, use
+\code{seq\_len(n)}, que é \code{1:n} quando \code{n} $\ge1$ e vazio quando \code{n} é 0.
+\end{atento}
+
+\subsection{As operações com os inteiros}
+Com inteiros negativos, a soma e o produto seguem a regra dos sinais, e o R a aplica sozinho. A
+divisão com resto pede mais atenção: o R arredonda o quociente \textbf{para baixo}, e o resto fica
+sempre com o sinal do divisor.
+
+<<c4_negativos, titulo="Sinais, quociente e resto">>=
+c(-3 + (-4), 3 * (-4), (-3) * (-4))
+a <- c(7, -7, 7, -7)
+b <- c(2, 2, -2, -2)
+q <- a %/% b               # quociente
+r <- a %% b                # resto
+q
+r
+all(a == b * q + r)        # dividendo = divisor * quociente + resto
+@
+
+Em $-7$ dividido por 2, o quociente é $-4$ (o inteiro abaixo de $-3{,}5$) e o resto é 1, porque
+$2\cdot(-4)+1=-7$. Seja qual for o sinal, a igualdade da última linha vale sempre. Por isso, no R,
+\code{n \%\% 2} é sempre 0 ou 1 (a \code{paridade} acertou que $-3$ é ímpar), enquanto outras
+linguagens dariam resto $-1$.
+
+\subsection{O algoritmo de Euclides: a função mdc()}
+O MDC de dois números é o maior número que divide os dois. O algoritmo de Euclides usa um fato
+simples: o MDC de $a$ e $b$ é igual ao MDC de $b$ e do resto de $a$ por $b$. Trocando o par
+$(a;\,b)$ por $(b;\,\text{resto})$ até o resto zerar, o último divisor é o MDC. Primeiro, o passo
+a passo:
+
+<<c4_euclides, titulo="Euclides passo a passo">>=
+a <- 252
+b <- 198
+while (b != 0) {
+  r <- a %% b
+  cat(a, "=", b, "*", a %/% b, "+", r, "\n")
+  a <- b                   # o divisor vira o dividendo
+  b <- r                   # o resto vira o divisor
+}
+a                          # o último divisor é o MDC
+@
+
+Foram quatro divisões, e o resto zerou na última: o MDC de 252 e 198 é 18. Guardar esse laço numa
+função dá a \code{mdc}, que o guia usa daqui em diante:
+
+<<c4_mdc, titulo="A função mdc()">>=
+mdc <- function(a, b) {
+  a <- abs(a)              # o MDC não depende dos sinais
+  b <- abs(b)
+  while (b != 0) {
+    r <- a %% b
+    a <- b
+    b <- r
+  }
+  a
+}
+c(mdc(252, 198), mdc(8, 5), mdc(-12, 18), mdc(7, 0))
+coprimos <- function(a, b) mdc(a, b) == 1   # substitui a versão com divisores()
+c(coprimos(12, 35), coprimos(1000003, 999999))
+@
+
+Se \code{b} já começa em 0, o laço não roda e a função devolve \code{a}: o MDC de 7 e 0 é 7. O
+novo \code{coprimos} faz quatro divisões no último par, onde o antigo montaria um vetor de um milhão
+de números.
+
+\begin{atento}
+A \code{mdc} trabalha com um par de cada vez: o \code{while (b != 0)} precisa de um único
+\code{TRUE} ou \code{FALSE}, e \code{mdc(c(12, 20), 8)} para com erro. Para vários pares, use um
+\code{for}, como no teste dos coprimos com 12.
+\end{atento}
+
+\subsection{Razões e porcentagens}
+Uma razão compara duas grandezas pela divisão. Escrita como $a:b$, ela costuma vir simplificada:
+uma tela de 1920 por 1080 pixels tem proporção 16:9. Dividindo os dois termos pelo MDC, a função
+\code{razao} monta o texto; as porcentagens também viram funções:
+
+<<c4_razao, titulo="Razões e porcentagens como funções">>=
+razao <- function(a, b) {
+  m <- mdc(a, b)
+  paste0(a / m, ":", b / m)
+}
+c(razao(1920, 1080), razao(1080, 1350))
+porcentagem <- function(parte, todo, casas = 1) {
+  round(100 * parte / todo, casas)
+}
+porcentagem(37, 120)
+variacao <- function(antes, depois) {
+  porcentagem(depois - antes, antes)   # em relação ao valor de antes
+}
+c(variacao(80, 92), variacao(92, 80))
+@
+
+O argumento \code{casas = 1} tem um \textbf{valor padrão}: quem chama pode omiti-lo, e então ele
+vale 1. As porcentagens não se desfazem: subir de 80 para 92 é um aumento de 15\%, mas voltar de 92
+para 80 é uma queda de apenas cerca de 13\%, porque a base mudou.
+
+\begin{conexao}
+Razões e porcentagens resumem contagens: a taxa de conversão de um site (compras por visita), a
+proporção de valores faltantes de uma variável, a variação das vendas de um mês para o outro.
+As \textbf{chances} (\emph{odds}) também são uma razão: com probabilidade $\frac14$, um evento
+tem chances $1:3$, um caso a favor para três contra. Elas são a base da regressão logística.
+\end{conexao}
+
+\subsection{Regra de três simples}
+Na regra de três, supomos que duas grandezas são diretamente proporcionais (a razão entre elas é
+constante) ou inversamente proporcionais (o produto é constante). Se $a$ corresponde a $b$, o valor
+que corresponde a $c$ é $bc/a$ no caso direto e $ab/c$ no inverso. Um argumento lógico escolhe o
+caso:
+
+<<c4_regra3, titulo="Regra de três como função">>=
+regra3 <- function(a, b, c, inversa = FALSE) {
+  if (inversa) a * b / c else b * c / a     # produto ou razão constante
+}
+regra3(4, 10, 6)                    # 4 canetas custam R$ 10; quanto custam 6?
+regra3(6, 10, 4, inversa = TRUE)    # 6 operários levam 10 dias; quanto levam 4?
+@
+
+A função não descobre se as grandezas são proporcionais: isso é uma suposição de quem a usa. O
+Capítulo 6 volta à regra de três, com a direta, a inversa e a composta.
+
+\subsection{Frações: simplificar e operar}
+Uma fração está na forma irredutível quando o numerador e o denominador são coprimos; para
+chegar a ela, dividimos os dois pelo MDC. A função \code{simplifica} devolve um \textbf{vetor
+nomeado}, em que cada posição tem um nome:
+
+<<c4_simplifica, titulo="A função simplifica()">>=
+simplifica <- function(num, den) {
+  if (den < 0) {           # o sinal fica no numerador
+    num <- -num
+    den <- -den
+  }
+  m <- mdc(num, den)
+  c(num = num / m, den = den / m)
+}
+f <- simplifica(70, 49)
+f
+f["den"]                   # uma posição pelo nome
+simplifica(6, -8)
+@
+
+Em \code{c(num = 10, den = 7)}, cada elemento recebe um nome, que aparece acima do valor na
+saída; o nome entre aspas serve de índice, e \code{f["den"]} é o mesmo que \code{f[2]}. O
+denominador tem de ser diferente de 0.
+
+Para somar $\frac ab+\frac cd$, o numerador é $ad+bc$ e o denominador é $bd$; a
+\code{simplifica} cuida do resto:
+
+<<c4_soma_frac, titulo="Somando frações">>=
+soma_frac <- function(a, b, c, d) {    # a/b + c/d
+  simplifica(a * d + b * c, b * d)
+}
+soma_frac(1, 2, 2, 3)
+soma_frac(1, 6, 1, 3)
+@
+
+A soma $\frac16+\frac13$ dá $\frac9{18}$, reduzida a $\frac12$. Os quatro números entram
+separados: se você passasse \code{f["num"]} como argumento, o resultado ganharia nomes
+duplicados, como \code{num.num}.
+
+\subsection{Representação decimal e dízimas}
+Na divisão longa de \code{num} por \code{den}, cada passo multiplica o resto por 10, anota o
+quociente por \code{den} como o próximo algarismo e guarda o novo resto. Um laço \code{for} gera
+quantos algarismos quisermos:
+
+<<c4_expansao, titulo="Divisão longa com for">>=
+expansao <- function(num, den, k) {
+  alg <- numeric(k)        # k posições para os algarismos
+  r <- num %% den          # o resto depois da parte inteira
+  for (i in seq_len(k)) {
+    r <- r * 10
+    alg[i] <- r %/% den    # o próximo algarismo
+    r <- r %% den          # o novo resto
+  }
+  alg
+}
+70 %/% 49                  # a parte inteira de 70/49
+expansao(70, 49, 14)
+@
+
+Como o resto é sempre menor que \code{den}, uma de duas coisas acontece: ou ele zera, e a
+dízima é \textbf{finita} ($\frac9{20}=0{,}45$), ou ele repete um valor que
+já apareceu, e daí em diante os algarismos se repetem: a dízima é \textbf{periódica}
+($\frac{70}{49}=1{,}428571428571\ldots$). Guardando os restos, um \code{while} descobre o tamanho
+do período:
+
+<<c4_periodo, titulo="Detectando a dízima">>=
+periodo <- function(num, den) {
+  r <- num %% den
+  restos <- numeric(0)     # os restos já vistos, em ordem
+  while (r != 0 & !(r %in% restos)) {
+    restos <- c(restos, r)
+    r <- (r * 10) %% den   # parênteses: %% vem antes de *
+  }
+  if (r == 0) {
+    return(0)              # dízima finita
+  }
+  inicio <- seq_along(restos)[restos == r]   # onde o resto apareceu antes
+  length(restos) - inicio + 1
+}
+c(periodo(9, 20), periodo(1, 3), periodo(1, 6), periodo(1, 7), periodo(70, 49))
+@
+
+O laço para quando o resto zera ou se repete. Em $\frac16$, os restos são 1 e 4, e o 4 volta:
+o período começa no segundo algarismo e tem tamanho 1 ($0{,}1666\ldots$). Os parênteses em
+\code{(r * 10) \%\% den} são necessários: sem eles, o R calcularia \code{r * (10 \%\% den)}.
+
+\subsection{Exercícios}
+\begin{desafio}
+Escreva \code{descreve\_inteiro(n)}, que devolve \code{"zero"} para 0 e, nos outros casos, um
+texto como \code{"par negativo"} ou \code{"ímpar positivo"}, usando \code{if}, \code{else} e
+\code{paste}. Depois, com um \code{for} e \code{cat}, escreva uma linha para cada valor de
+\code{c(-7, 0, 12, 5)}, como \code{-7 é ímpar negativo}.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{soma\_digitos(n)} usando \code{digitos} (esperado: \code{soma\_digitos(9875)} dá
+29). Com um \code{for} e \code{logical(100)}, filtre de \code{1:100} os números cuja soma dos
+algarismos é 10 (esperado: \code{19 28 37 46 55 64 73 82 91}).
+\end{desafio}
+
+\begin{desafio}
+Um número é \textbf{palíndromo} quando se lê igual nos dois sentidos, como 12321. Escreva
+\code{eh\_palindromo(n)}, que compara \code{d <- digitos(n)} com \code{d[length(d):1]} (esperado:
+\code{TRUE} para 12321 e \code{FALSE} para 1231), e conte com um \code{for} os palíndromos de três
+algarismos (esperado: 90).
+\end{desafio}
+
+\begin{desafio}
+A \textbf{raiz digital} de \code{n} sai somando os algarismos até sobrar um só:
+$9875\to29\to11\to2$. (a) Escreva \code{raiz\_digital(n)} com \code{while} e \code{soma\_digitos},
+devolvendo \code{c(raiz = , passos = )} (esperado: raiz 2 e passos 3 para 9875). (b) Com um
+\code{for} sobre \code{1:200}, confira que a raiz é sempre \code{1 + (n - 1) \%\% 9}.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{coprimos\_ate(n)}, que devolve os números de 1 a \code{n} coprimos com \code{n},
+usando \code{mdc} e um \code{for} (esperado: \code{coprimos\_ate(10)} dá \code{1 3 7 9}). Quantos
+são para \code{n = 36}? (esperado: 12).
+\end{desafio}
+
+\begin{desafio}
+(a) Escreva \code{mdc\_varios(v)}, o MDC de todos os elementos de \code{v}: comece com
+\code{m <- v[1]} e, num \code{for} com \code{seq\_along}, troque \code{m} por \code{mdc(m, v[i])}
+(esperado: 42 para \code{c(84, 126, 210)}). (b) Tábuas de 84, 126 e 210 cm serão cortadas em
+pedaços iguais, do maior tamanho possível, sem sobras: ache o tamanho e o total de pedaços
+(esperado: 42\,cm e 10 pedaços).
+\end{desafio}
+
+\begin{desafio}
+No estilo de \code{soma\_frac}, escreva \code{mult\_frac(a, b, c, d)} e \code{div\_frac(a, b, c, d)}
+com \code{simplifica}. Esperado: \code{mult\_frac(43, 12, 9, 28)} dá $\frac{129}{112}$ e
+\code{div\_frac(92, 8, 14, 22)} dá $\frac{253}{14}$. Confira que \code{soma\_frac(21, 13, 7, 9)}
+dá $\frac{280}{117}$.
+\end{desafio}
+
+\begin{desafio}
+(a) Com \code{periodo} e um \code{for}, liste os denominadores de 2 a 30 em que $\frac1{\text{den}}$
+é dízima finita (esperado: \code{2 4 5 8 10 16 20 25}). (b) Escreva \code{frac\_decimal(x, casas)},
+que transforma um decimal finito numa fração irredutível com
+\code{simplifica(round(x * 10\^{}casas), 10\^{}casas)}. Esperado:
+\code{frac\_decimal(0.3332, 4)} dá $\frac{833}{2500}$ e \code{frac\_decimal(22.17, 2)} dá
+$\frac{2217}{100}$.
+\end{desafio}
+
+\precisa{20\baselineskip}
+\subsection{Desafios}
+Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
+
+\begin{desafio}[\ -- Dízima com período]
+Escreva \code{decimal\_texto(num, den)}, com \code{num} $\ge0$ e \code{den} $>0$, que devolve a
+forma decimal como texto, com vírgula e o período entre parênteses. (a) Separe a parte inteira.
+(b) Num \code{while}, gere os algarismos e guarde os restos até o resto zerar ou se repetir.
+(c) Se ele se repetiu, ache em que algarismo o período começa. (d) Monte o texto com
+\code{paste0} num \code{for}. Esperado: 1/7 dá \code{"0,(142857)"}, 1/6 dá \code{"0,1(6)"}, 70/49
+dá \code{"1,(428571)"}, 9/20 dá \code{"0,45"} e 6/2 dá \code{"3"}.
+\end{desafio}
+
+\begin{desafio}[\ -- Dígito verificador]
+Um sistema inventado de códigos de 6 algarismos (100000 a 999999) acrescenta um dígito
+verificador (DV): multiplique os algarismos pelos pesos 7, 6, 5, 4, 3 e 2, some e calcule
+$v=11-(\text{soma}\bmod 11)$; o DV é $v$, ou 0 se $v\ge10$. (a) Escreva \code{dv(d)}, que recebe os
+6 algarismos (esperado: 4 para \code{digitos(314159)} e 0 para \code{digitos(123456)}). (b) Escreva
+\code{valida(d7)}, que confere o último dos 7 algarismos do código completo. (c) No código
+3141594, troque cada algarismo por cada um dos outros 9 valores e conte quantos dos 63 códigos
+errados a \code{valida} aceita (esperado: 0). (d) Conte quantas das 6 trocas de dois algarismos
+vizinhos são detectadas (esperado: 6).
+\end{desafio}
+
+\begin{desafio}[\ -- Euclides em tabela]
+(a) Escreva \code{mdc\_tabela(a, b)}, que mostra cada divisão numa linha, como
+\code{1071 =   462 x   2 +   147}, com
+\code{cat(sprintf("\%5d = \%5d x \%3d + \%5d\textbackslash n", a, b, q, r))}: cada \code{\%5d}
+escreve o número correspondente em 5 posições, alinhado à direita. Ela devolve
+\code{c(mdc = , passos = )} com \code{invisible}, que não mostra o resultado na tela (esperado
+para 1071 e 462: MDC 21 em 3 passos). (b) Com o argumento \code{mostra = TRUE}, faça a tabela
+opcional. Com dois \code{for} e \code{mostra = FALSE}, ache o maior número de passos entre os
+pares com $1\le b<a\le50$ e escreva os pares que o atingem (esperado: 7 passos, a começar por
+34 e 21).
+\end{desafio}

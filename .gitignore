@@ -1,0 +1,33 @@
+# Arquivos gerados pelo build (refeitos por build.sh)
+*.aux
+*.log
+*.out
+*.toc
+*.ptc
+vol1/volume1.Rnw
+vol1/volume1.tex
+vol1/volume1.pdf
+vol1/figure/
+vol1/parabola.png
+vol1/Rplots.pdf
+vol1/ortografia_lista.txt
+livro/livro.Rnw
+livro/livro.tex
+livro/livro.pdf
+livro/livro.txt
+livro/figure/
+livro/Rplots.pdf
+livro/ortografia_lista.txt
+
+# Imagens de depuração e de teste
+livro/pg-*.png
+livro/dbg.*
+**/arte/teste*.png
+**/arte/zoom.png
+
+# Python
+__pycache__/
+
+# Sistema
+.DS_Store
+Thumbs.db

@@ -1,0 +1,1 @@
+[{"saida": "../capa_full.png", "params": {"mode": "capa", "seed": 3, "topMin": 0.42}}, {"saida": "../contra_full.png", "params": {"mode": "capa", "seed": 3, "topMin": 0.42, "dark": true}}]

@@ -1,0 +1,334 @@
+% =====================================================================
+\capitulo{Proporção, MDC, MMC e inequações}{Regra de três composta com regra3\_composta() e quatro grandezas, mdc\_rec() recursivo, mmc(), Reduce, inequações numa grade com which, range, diff e uniroot, curve e abline}
+
+Neste capítulo você vai usar a \code{regra3\_composta} num problema com quatro grandezas,
+escrever o MDC como uma função que chama a si mesma, criar a \code{mmc} e estender as duas para
+vários números com \code{Reduce}. Depois, vai resolver inequações sem fazer contas à mão: o R testa
+a desigualdade numa grade de valores, \code{which} e \code{diff} mostram os intervalos, o
+\code{uniroot} acha as fronteiras e \code{curve} desenha o resultado. No fim, as inequações viram
+filtros de dados e detectores de valores atípicos.
+
+\subsection{Regra de três composta com quatro grandezas}
+Numa regra de três composta, cada grandeza é comparada com a da incógnita: se as duas crescem
+juntas, a relação é direta; se uma cresce e a outra diminui, é inversa. A \code{regra3\_composta}
+do Capítulo 6 recebe o valor conhecido, os valores \code{antes} e \code{depois} de cada grandeza e
+um vetor lógico que diz quais relações são inversas.
+
+\begin{exemplo}
+20 operários constroem 300 m de muro em 15 dias, trabalhando 8 h por dia. Quantos dias levam 25
+operários para construir 500 m, trabalhando 10 h por dia? Mais operários e mais horas por dia
+diminuem os dias (inversas); mais muro aumenta os dias (direta).
+\end{exemplo}
+
+<<c8_composta, titulo="Quatro grandezas com regra3_composta()">>=
+# grandezas: operários, metros de muro, horas por dia
+regra3_composta(15, antes = c(20, 300, 8), depois = c(25, 500, 10),
+                inversa = c(TRUE, FALSE, TRUE))
+# e se as horas por dia mudarem?
+h <- c(6, 8, 10, 12)
+round(sapply(h, function(k) regra3_composta(15, c(20, 300, 8), c(25, 500, k),
+                                           c(TRUE, FALSE, TRUE))), 2)
+@
+
+A obra leva 16 dias. Os três vetores andam juntos, posição a posição: a segunda grandeza (o muro)
+tem \code{antes = 300}, \code{depois = 500} e \code{inversa = FALSE}. O \code{sapply} repete a
+conta para várias jornadas: com 6 h por dia são cerca de 26,67 dias, e com 12 h, 13,33.
+
+\subsection{MDC recursivo e MMC}
+O MDC de dois números é o maior número que divide os dois; o algoritmo de Euclides (Capítulo 4)
+troca o par $(a;\,b)$ por $(b;\,a \bmod b)$ até o resto zerar. Essa troca pode ser escrita como uma
+função que chama a si mesma.
+
+\begin{definicao}[\ -- função recursiva]
+Uma função é \textbf{recursiva} quando chama a si mesma com um problema menor. Ela precisa de um
+\textbf{caso base}, que devolve a resposta sem nova chamada; sem ele, as chamadas não acabam e o R
+para com um erro.
+\end{definicao}
+
+<<c8_mdc_rec, titulo="A função mdc_rec() e a função mmc()">>=
+mdc_rec <- function(a, b) {
+  if (b == 0) return(a)          # caso base: o resto zerou
+  mdc_rec(b, a %% b)             # a função chama a si mesma com o par menor
+}
+mdc_rastro <- function(a, b) {   # a mesma ideia, mostrando cada chamada
+  cat("mdc_rec(", a, ", ", b, ")\n", sep = "")
+  if (b == 0) return(a)
+  mdc_rastro(b, a %% b)
+}
+mdc_rastro(48, 18)
+mdc_rec(48, 18) == mdc(48, 18)  # concorda com a versão com while
+mmc <- function(a, b) a / mdc(a, b) * b
+mmc(12, 18)
+mdc(12, 18) * mmc(12, 18) == 12 * 18
+@
+
+A \code{mdc\_rastro} mostra as quatro chamadas: o par diminui até \code{(6, 0)}, o caso base, e o 6
+volta como resposta de todas. A \code{mmc} usa a relação $\mathrm{mdc}(a,b)\cdot\mathrm{mmc}(a,b)=
+a\cdot b$; dividir antes de multiplicar mantém os números menores. O MMC de 12 e 18 é 36.
+
+\begin{atento}
+A \code{mdc\_rec} não substitui a \code{mdc} do Capítulo 4: as duas existem e dão o mesmo resultado
+para números naturais.
+Dar a uma função nova o nome de uma que já existe apaga a antiga e pode quebrar o código que
+dependia dela.
+\end{atento}
+
+\subsection{MDC e MMC de vários números com Reduce}
+A \code{mdc} e a \code{mmc} recebem dois números. Para um vetor, basta aplicá-las em cadeia: o MDC
+dos dois primeiros, depois o MDC desse resultado com o terceiro, e assim por diante.
+
+\begin{definicao}[\ -- \code{Reduce}]
+\code{Reduce(f, v)} aplica a função de dois argumentos \code{f} aos dois primeiros elementos de
+\code{v}, depois ao resultado e ao terceiro, e segue até o fim, devolvendo um só valor. Com
+\code{accumulate = TRUE}, devolve também os resultados intermediários.
+\end{definicao}
+
+<<c8_reduce, titulo="Reduce com mdc() e mmc()">>=
+Reduce(mdc, c(48, 60, 84))              # mdc(mdc(48, 60), 84)
+Reduce(mmc, c(12, 18, 30))
+Reduce(mmc, 1:10, accumulate = TRUE)    # mmc de 1..k, para cada k
+barras <- c(48, 60, 84)                 # cortar em pedaços iguais, sem sobra
+g <- Reduce(mdc, barras)
+c(tamanho = g, pedacos = sum(barras / g))
+@
+
+O MDC de 48, 60 e 84 é 12: barras desses tamanhos dão 16 pedaços de 12 cm, sem sobra. Três ônibus
+que saem juntos e partem a cada 12, 18 e 30 minutos voltam a sair juntos depois de 180 minutos.
+Com \code{accumulate = TRUE}, o último valor, 2520, é o menor número divisível por todos de 1 a 10.
+
+\begin{conexao}
+O MMC alinha ciclos: dados medidos a cada 12 e a cada 18 minutos só caem no mesmo instante a cada
+36 minutos, e é nesses instantes que as duas séries podem ser comparadas sem interpolar. O MDC dá
+o maior tamanho de lote que divide dois volumes de dados sem sobra.
+\end{conexao}
+
+\subsection{Inequações numa grade}
+A solução de uma inequação, como $3x-5<7$, é um conjunto de valores. O R não precisa isolar o
+$x$: ele testa a desigualdade em muitos valores de uma vez, numa \textbf{grade} feita com
+\code{seq}, e o filtro lógico guarda os que a satisfazem. Com \code{sum}, \code{range} e
+\code{uniroot} (Capítulo 7), o R conta os valores, mostra as pontas do conjunto e confirma a fronteira,
+sem nenhuma conta feita à mão.
+
+<<c8_grade, titulo="Uma inequação do 1º grau numa grade">>=
+x <- seq(-10, 10, by = 0.01)           # grade com 2001 valores
+ok <- 3*x - 5 < 7                      # a inequação testada em cada valor
+sum(ok)                                # quantos satisfazem
+range(x[ok])                           # o menor e o maior que satisfazem
+uniroot(function(x) 3*x - 5 - 7, c(0, 10))$root   # a fronteira: 3x - 5 = 7
+range(x[-2*x + 1 >= 5])                # o coeficiente negativo não muda nada
+@
+
+\code{range} devolve o menor e o maior valor de um vetor. O $-10$ é só a ponta da grade: a solução
+continua para a esquerda. O 3,99 é o último ponto da grade antes da fronteira, que o
+\code{uniroot} acha em 4: $S=(-\infty,4)$. Na segunda inequação, o R testa $-2x+1\ge5$ ponto a
+ponto, sem inverter sinal nenhum, e a grade dá $S=(-\infty,-2]$. A grade só enxerga a
+solução com a precisão do passo ($\pm0{,}01$ aqui): um pedaço da solução mais estreito que o
+passo pode passar entre dois pontos sem ser visto.
+
+\begin{atento}
+A grade não distingue intervalo aberto de fechado. Teste a fronteira direto:
+\code{3*4 - 5 < 7} dá \code{FALSE} (o 4 fica de fora) e \code{-2*(-2) + 1 >= 5} dá \code{TRUE}
+(o $-2$ entra). Uma inequação dupla, como $-1<2x+3\le7$, vira duas condições ligadas por
+\code{\&}: \code{-1 < 2*x + 3 \& 2*x + 3 <= 7}. Escrever \code{-1 < 2*x + 3 <= 7} dá erro de
+sintaxe.
+\end{atento}
+
+\subsection{Inequações do 2º grau: intervalos com diff}
+A solução de $x^2-5x+6>0$ tem dois pedaços, e \code{range} juntaria os dois num só. Para achar os
+pedaços, olhamos as posições que satisfazem a inequação: dentro de um pedaço, elas são
+consecutivas; onde a sequência pula, começa outro pedaço. A função \code{diff(v)} devolve as
+diferenças entre vizinhos, \code{v[2] - v[1]}, \code{v[3] - v[2]} etc.
+
+<<c8_intervalos, titulo="A função intervalos()">>=
+intervalos <- function(x, ok) {        # supõe pelo menos um TRUE em ok
+  i <- which(ok)                       # posições que satisfazem
+  q <- which(diff(i) > 1)              # onde as posições pulam
+  ini <- x[i[c(1, q + 1)]]             # primeiro ponto de cada pedaço
+  fim <- x[i[c(q, length(i))]]         # último ponto de cada pedaço
+  paste0("[", round(ini, 4), ", ", round(fim, 4), "]")
+}
+f <- function(x) x^2 - 5*x + 6
+x <- seq(-5, 10, by = 0.01)
+intervalos(x, f(x) > 0)
+intervalos(x, -x^2 + 4 >= 0)
+round(c(uniroot(f, c(0, 2.5))$root, uniroot(f, c(2.5, 5))$root), 4)
+@
+
+Há um pulo nas posições entre 1,99 e 3,01, e por isso saem dois pedaços; as pontas $-5$ e 10 são
+as da grade. O \code{uniroot}, em dois intervalos que separam as raízes, dá as fronteiras 2 e 3:
+$S=(-\infty,2)\cup(3,+\infty)$. Já $-x^2+4\ge0$ tem um pedaço só, $[-2,2]$.
+
+\subsection{Produto, quociente e a função sign}
+O sinal de um produto ou de um quociente depende só dos sinais dos fatores. A função \code{sign}
+(Capítulo 5) devolve $-1$, 0 ou 1; aplicada a um ponto de cada pedaço, ela monta o quadro de sinais
+de $(x-1)(x+2)$ sem conta à mão:
+
+<<c8_sinal, titulo="Sinais com sign() e o cuidado com o denominador">>=
+pt <- c(-3, 0, 2)             # um ponto em cada pedaço: x < -2, -2 < x < 1, x > 1
+sign(pt + 2)
+sign(pt - 1)
+sign(pt + 2) * sign(pt - 1)            # o sinal do produto em cada pedaço
+sign(c(-2, 1) + 2) * sign(c(-2, 1) - 1)   # nas fronteiras o produto vale 0
+x <- seq(-5, 10, by = 0.01)
+intervalos(x, (x - 1)/(x + 2) < 0)     # errado: x = -2 entrou
+(-2 - 1)/(-2 + 2)                      # -3/0 dá -Inf, que é < 0
+intervalos(x, (x - 1)/(x + 2) < 0 & abs(x + 2) > 1e-9)
+@
+
+O produto é positivo antes de $-2$ e depois de 1 e vale 0 nas duas fronteiras; como a
+desigualdade aceita o 0, $(x-1)(x+2)\ge0$ tem $S=(-\infty,-2]\cup[1,+\infty)$. No quociente, o R não reclama da divisão por zero: $-3/0$ dá
+\code{-Inf}, que é menor que zero, e o $-2$ entra na solução por engano. A condição
+\code{abs(x + 2) > 1e-9} tira da grade o zero do denominador, e fica $S=(-2,1)$.
+
+\begin{atento}
+Numa inequação com quociente, exclua sempre os pontos que anulam o denominador. Dividir por zero
+no R dá \code{Inf}, \code{-Inf} ou \code{NaN} (Capítulo 3), e não um erro.
+\end{atento}
+
+\subsection{Vendo a solução: curve e abline}
+Um gráfico mostra a solução de $f(x)>0$ de uma vez: são os trechos em que a curva fica acima do
+eixo horizontal. \code{curve(expr, from, to)} desenha uma expressão em \code{x}, e \code{abline}
+traça retas: \code{h =} dá retas horizontais e \code{v =}, verticais. (O Capítulo 9 apresenta o
+restante das ferramentas de gráficos.)
+
+<<c8_grafico, fig.height=2.5, out.width="0.74\\linewidth", titulo="A solução de f(x) > 0 no gráfico">>=
+f <- function(x) x^3 - 4*x
+x <- seq(-3, 3, by = 0.01)
+intervalos(x, f(x) > 0)
+r <- c(uniroot(f, c(-3, -1))$root, uniroot(f, c(-1, 1))$root,
+       uniroot(f, c(1, 3))$root)
+round(r, 4)
+curve(x^3 - 4*x, from = -3, to = 3)
+abline(h = 0)                          # o eixo: acima dele, f(x) > 0
+abline(v = r)                          # as fronteiras achadas pelo uniroot
+@
+
+A curva fica acima do eixo entre $-2$ e 0 e depois de 2: $S=(-2,0)\cup(2,+\infty)$. A grade, o
+\code{uniroot} e o gráfico contam a mesma história.
+
+\subsection{Filtrar dados}
+Uma condição lógica é uma inequação aplicada a cada valor de um vetor, e o filtro \code{x[cond]}
+guarda os que a satisfazem. Um sistema de inequações é um \code{\&}:
+
+<<c8_filtrar, titulo="Filtrando um vetor com inequações">>=
+x <- c(4, 7, 8, 9, 100, 6, 5)
+x > 8                       # a inequação em cada valor
+x[x > 8]                    # mantém quem satisfaz
+sum(x > 8)                  # quantos passam do limiar
+x[x >= 5 & x <= 8]          # o sistema 5 <= x <= 8
+which(x >= 5 & x <= 8)      # e as posições deles
+@
+
+\subsection{Limiares e valores atípicos}
+Um valor é \textbf{atípico} (\emph{outlier}) quando fica longe demais dos outros. Um critério
+comum usa o escore padronizado $z=(x-\bar x)/s$ (Capítulo 6) e a inequação $|z|>2$:
+
+<<c8_outliers, titulo="Detectando valores atípicos com o z-score">>=
+x <- c(10, 11, 9, 12, 10, 45, 11)    # 45 destoa
+z <- (x - mean(x)) / sd(x)           # z-score
+round(z, 2)
+x[abs(z) > 2]                        # sinaliza |z| > 2
+mean(x[abs(z) <= 2])                 # a média sem o valor atípico
+@
+
+Só o 45 tem $|z|>2$ (seu $z$ é 2,26). Sem ele, a média dos outros seis valores é 10,5.
+
+\begin{conexao}
+Limiares como $|z|>2$ ou $|z|>3$ são o jeito mais simples de marcar leituras erradas de sensores,
+fraudes ou erros de digitação. Um valor muito grande, porém, puxa a média e o desvio-padrão para
+perto dele e pode esconder outros valores atípicos: o Exercício 8.11 trata disso.
+\end{conexao}
+
+\subsection{Exercícios}
+\begin{desafio}
+8 costureiras fazem 120 camisas em 5 dias, trabalhando 6 h por dia. Escreva
+\code{prazo(costureiras, camisas, horas)}, que usa a \code{regra3\_composta} e devolve os dias
+necessários (esperado: \code{prazo(10, 300, 8)} dá 7,5). Depois, com \code{sapply}, ache o menor
+número de costureiras, de 4 a 16, que faz 300 camisas em até 6 dias com 8 h por dia (esperado: 13).
+\end{desafio}
+
+\begin{desafio}
+Escreva a função recursiva \code{passos(a, b)}, que devolve quantas divisões o algoritmo de
+Euclides faz: 0 se \code{b} for 0; caso contrário, 1 mais \code{passos(b, a \%\% b)}. Esperado:
+3 para \code{(48, 18)} e 9 para \code{(89, 55)}. Depois, com \code{sapply} e \code{which}, ache os
+valores de \code{b} de 1 a 100 que exigem mais passos com \code{a = 100} (esperado: 7 passos, para
+\code{58 59 61 62 63 73}).
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{mmc\_ate(n)}, que devolve com \code{Reduce} o menor número divisível por todos os
+inteiros de 1 a \code{n} (esperado: 2520 para 10 e 232792560 para 20). Confira com \code{\%\%} e
+\code{all} que o resultado para 20 é mesmo divisível por todos de 1 a 20.
+\end{desafio}
+
+\begin{desafio}
+Reescreva a \code{soma\_frac(a, b, c, d)} do Capítulo 4 para somar $\frac ab+\frac cd$ usando o
+\code{mmc} dos denominadores como denominador comum e devolva o resultado com a
+\code{simplifica} do Capítulo 4. Esperado: \code{soma\_frac(1, 6, 3, 10)} dá \code{num = 7} e
+\code{den = 15}; \code{soma\_frac(1, 4, 3, 4)} dá \code{num = 1} e \code{den = 1}.
+\end{desafio}
+
+\begin{desafio}
+Um aplicativo de corrida cobra R\$ 5,00 mais R\$ 2,50 por km; outro, R\$ 9,00 mais R\$ 1,80 por
+km. Numa grade \code{seq(0, 20, by = 0.1)}, ache com \code{range} as distâncias em que o primeiro
+é mais barato (esperado: \code{0.0 5.7}) e use \code{uniroot} para achar a distância exata em que
+os preços empatam (esperado: cerca de 5,714286 km).
+\end{desafio}
+
+\begin{desafio}
+Com \code{temp <- c(22.5, 25.1, 31.8, 19.4, 27.3, 35.2, 24.0, 28.6, 17.9, 26.4)}, as temperaturas
+de dez dias: (a) liste os dias com temperatura em $[20,30)$ e conte-os (esperado: 6 dias; o
+\code{mean} do filtro lógico dá 0,6); (b) com \code{which}, ache os dias (posições) cuja
+temperatura fica fora da faixa média $\pm$ um desvio-padrão (esperado: \code{3 4 6 9}).
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{solucao(f, x)}, que devolve, no formato da \code{intervalos}, os
+pedaços da grade \code{x} em que \code{f(x) > 0}, descartando os pontos em que \code{f(x)} é
+\code{Inf} ou \code{-Inf} (use \code{abs(v) < Inf}). Escreva a sua versão da \code{intervalos}
+dentro da \code{solucao}. Para $\frac{x+1}{x-2}>0$, numa grade de $-5$ a 5 com passo 0,01, o
+esperado é \code{"[-5, -1.01]" "[2.01, 5]"}; sem o descarte, o 2 entraria.
+\end{desafio}
+
+\begin{desafio}
+Para a inequação $x^2-x-6\ge0$: ache as duas fronteiras com \code{uniroot} (esperado: $-2$ e 3);
+desenhe a curva entre $-4$ e 5 com \code{curve}, o eixo com \code{abline(h = 0)} e as fronteiras
+com \code{abline(v = ...)}; por fim, mostre a solução com \code{cat}, no formato
+\code{x <= -2 ou x >= 3}.
+\end{desafio}
+
+\subsection{Desafios}
+Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
+
+\begin{desafio}[\ -- Qualquer inequação polinomial]
+(a) Escreva \code{resolve\_pol(p)}, que recebe os coeficientes de $p(x)$ em ordem crescente de grau
+e devolve a solução de $p(x)>0$ como texto. Passos: as raízes reais com \code{polyroot}
+(\code{abs(Im(z)) < 1e-6}), arredondadas com 6 casas, sem repetição e em ordem; os pedaços entre
+elas, de \code{-Inf} a \code{Inf}; um ponto de teste em cada pedaço; o sinal de \code{avalia\_pol}
+nesses pontos. Devolva \code{"vazio"} se nenhum pedaço servir. Esperado: \code{"(-2, 0)"
+"(2, Inf)"} para $x^3-4x$, \code{"(-Inf, 1)" "(1, Inf)"} para $x^2-2x+1$, \code{"(-Inf, Inf)"}
+para $x^2+1$ e \code{"vazio"} para $-x^2-1$. (b) Confira cada caso numa grade
+\code{seq(-10, 10, by = 0.01)}: com \code{which} e \code{diff}, conte em quantos pedaços os pontos
+com $p(x)>0$ se dividem e compare com o número de intervalos devolvidos (esperado: 2, 2, 1 e 0).
+\end{desafio}
+
+\begin{desafio}[\ -- Quadro de horários]
+Três linhas de ônibus saem juntas às 6h00 e partem a cada 12, 18 e 30 minutos até as 22h00. (a)
+Com \code{Reduce} e \code{mmc}, ache de quanto em quanto tempo as três saem juntas e liste esses
+horários no formato \code{"06:00"}, com \code{sprintf("\%02d:\%02d", h, m)} (esperado:
+\code{"06:00" "09:00" "12:00" "15:00" "18:00" "21:00"}). (b) Com \code{combn}, conte, para cada
+par de linhas, quantas vezes as duas saem juntas no dia (esperado: 27, 17 e 11). (c) Confira o
+item (a) por força bruta: com \code{sapply}, teste cada minuto de 0 a 960 e guarde os minutos
+divisíveis pelos três períodos.
+\end{desafio}
+
+\begin{desafio}[\ -- Valores atípicos escondidos]
+(a) Escreva \code{atipicos(x, k = 2)}, que, num laço, calcula a média e o desvio-padrão dos
+valores que restam, marca os que têm $|z|>k$, mostra com \code{cat} a volta, a média, o
+desvio-padrão e os valores marcados, retira esses valores e repete até que nenhum novo seja
+marcado; no fim, devolve todos os valores retirados. (b) Teste com
+\code{set.seed(3); x <- c(round(runif(20, 45, 55), 1), 68, 90, 15)}. Esperado: o 90 e o 15
+saem na primeira volta e o 68, que eles escondiam, só na segunda. (c) Compare a média e o
+desvio-padrão de \code{x} antes e depois da limpeza e diga quantos valores uma só volta com
+\code{k = 2} teria deixado passar.
+\end{desafio}

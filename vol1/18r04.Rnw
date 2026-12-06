@@ -1,0 +1,188 @@
+\precisa{18\baselineskip}\respcap{4}{Números inteiros e racionais}
+\resp{4.1}
+<<r04_1, titulo="Sinal e paridade">>=
+descreve_inteiro <- function(n) {
+  if (n == 0) return("zero")
+  sinal <- if (n > 0) "positivo" else "negativo"
+  paste(paridade(n), sinal)
+}
+for (v in c(-7, 0, 12, 5)) cat(v, "é", descreve_inteiro(v), "\n")
+@
+A \code{paridade} é a da seção. O zero sai primeiro, com \code{return}, porque não é positivo
+nem negativo; o \code{if} de uma linha escolhe o texto do sinal.
+
+\resp{4.2}
+<<r04_2, titulo="Soma dos algarismos">>=
+soma_digitos <- function(n) sum(digitos(n))
+soma_digitos(9875)
+teste <- logical(100)
+for (k in 1:100) teste[k] <- soma_digitos(k) == 10
+(1:100)[teste]
+@
+A \code{digitos} recebe um número de cada vez; o \code{for} preenche o vetor lógico.
+\resp{4.3}
+<<r04_3, titulo="Palíndromos">>=
+eh_palindromo <- function(n) {
+  d <- digitos(n)
+  all(d == d[length(d):1])          # igual ao vetor invertido
+}
+c(eh_palindromo(12321), eh_palindromo(1231))
+total <- 0
+for (k in 100:999) if (eh_palindromo(k)) total <- total + 1
+total
+@
+O índice \code{length(d):1} percorre as posições de trás para a frente; ele é seguro aqui
+porque \code{digitos} nunca devolve um vetor vazio (para 0, devolve 0).
+\resp{4.4}
+<<r04_4, titulo="Raiz digital">>=
+raiz_digital <- function(n) {
+  passos <- 0
+  while (n >= 10) {                 # ainda tem mais de um algarismo
+    n <- soma_digitos(n)
+    passos <- passos + 1
+  }
+  c(raiz = n, passos = passos)
+}
+raiz_digital(9875)
+confere <- logical(200)
+for (n in 1:200) confere[n] <- raiz_digital(n)["raiz"] == 1 + (n - 1) %% 9
+all(confere)
+@
+O \code{while} serve porque não se sabe quantas somas serão precisas.
+\resp{4.5}
+<<r04_5, titulo="Coprimos até n">>=
+coprimos_ate <- function(n) {
+  teste <- logical(n)
+  for (k in seq_len(n)) teste[k] <- mdc(k, n) == 1
+  (1:n)[teste]
+}
+coprimos_ate(10)
+length(coprimos_ate(36))
+@
+É o laço da seção \emph{Divisores e coprimos}, com \code{mdc} no lugar dos divisores.
+
+\resp{4.6}
+<<r04_6, titulo="MDC de um vetor">>=
+mdc_varios <- function(v) {
+  m <- v[1]
+  for (i in seq_along(v)) m <- mdc(m, v[i])
+  m
+}
+tabuas <- c(84, 126, 210)
+pedaco <- mdc_varios(tabuas)
+c(pedaco, sum(tabuas / pedaco))     # tamanho e total de pedaços
+@
+O pedaço tem de dividir as três medidas, e o maior que faz isso é o MDC: 42 cm, em 2, 3 e 5
+pedaços.
+
+\resp{4.7}
+<<r04_7, titulo="Multiplicação e divisão de frações">>=
+mult_frac <- function(a, b, c, d) simplifica(a * c, b * d)
+div_frac <- function(a, b, c, d) simplifica(a * d, b * c)   # vezes d/c
+mult_frac(43, 12, 9, 28)
+div_frac(92, 8, 14, 22)
+soma_frac(21, 13, 7, 9)
+@
+Dividir por $c/d$ é multiplicar por $d/c$; a \code{simplifica} reduz tudo.
+
+\resp{4.8}
+<<r04_8, titulo="Finita ou periódica">>=
+dens <- 2:30
+finita <- logical(length(dens))
+for (i in seq_along(dens)) finita[i] <- periodo(1, dens[i]) == 0
+dens[finita]                                   # (a)
+frac_decimal <- function(x, casas) {
+  simplifica(round(x * 10^casas), 10^casas)    # (b)
+}
+frac_decimal(0.3332, 4)
+frac_decimal(22.17, 2)
+print(0.29 * 100, digits = 17)                 # por isso o round
+@
+O \code{round} protege contra erros de ponto flutuante em \code{x * 10\^{}casas}: por exemplo,
+\code{0.29 * 100} dá 28.999999999999996, e não 29.
+
+\resp{4.9}
+<<r04_9, titulo="Dízima com período">>=
+decimal_texto <- function(num, den) {
+  inteira <- num %/% den                       # (a)
+  r <- num %% den
+  restos <- numeric(0)
+  alg <- numeric(0)
+  while (r != 0 & !(r %in% restos)) {          # (b)
+    restos <- c(restos, r)
+    alg <- c(alg, (r * 10) %/% den)
+    r <- (r * 10) %% den
+  }
+  if (length(alg) == 0) return(paste0(inteira))   # divisão exata
+  inicio <- 0                                  # (c) 0 = dízima finita
+  if (r != 0) inicio <- seq_along(restos)[restos == r]
+  txt <- paste0(inteira, ",")                  # (d)
+  for (i in seq_along(alg)) {
+    if (i == inicio) txt <- paste0(txt, "(")
+    txt <- paste0(txt, alg[i])
+  }
+  if (inicio > 0) txt <- paste0(txt, ")")
+  txt
+}
+c(decimal_texto(1, 7), decimal_texto(1, 6), decimal_texto(70, 49))
+c(decimal_texto(9, 20), decimal_texto(6, 2))
+@
+O algarismo da posição \code{i} nasce do resto da posição \code{i}; por isso o período começa no
+algarismo gerado pela primeira aparição do resto que se repetiu.
+
+\resp{4.10}
+<<r04_10, titulo="Dígito verificador">>=
+dv <- function(d) {
+  v <- 11 - sum(d * c(7, 6, 5, 4, 3, 2)) %% 11   # %% vem antes do -
+  if (v >= 10) v <- 0
+  v
+}
+valida <- function(d7) dv(d7[1:6]) == d7[7]
+c(dv(digitos(314159)), dv(digitos(123456)))      # (a)
+cod <- c(digitos(314159), 4)
+valida(cod)                                      # (b)
+aceitos <- 0                                     # (c)
+for (i in 1:7) {
+  for (x in 0:9) {
+    errado <- cod
+    errado[i] <- x
+    if (x != cod[i] & valida(errado)) aceitos <- aceitos + 1
+  }
+}
+aceitos
+detectadas <- 0                                  # (d)
+for (i in 1:6) {
+  trocado <- cod
+  trocado[c(i, i + 1)] <- cod[c(i + 1, i)]       # troca os vizinhos
+  if (!valida(trocado)) detectadas <- detectadas + 1
+}
+detectadas
+@
+Nenhum dos 63 erros de um algarismo passa pela \code{valida}, e as 6 trocas de vizinhos são
+detectadas.
+
+\resp{4.11}
+<<r04_11, titulo="Euclides em tabela">>=
+mdc_tabela <- function(a, b, mostra = TRUE) {
+  passos <- 0
+  while (b != 0) {
+    if (mostra) cat(sprintf("%5d = %5d x %3d + %5d\n", a, b, a %/% b, a %% b))
+    r <- a %% b
+    a <- b
+    b <- r
+    passos <- passos + 1
+  }
+  invisible(c(mdc = a, passos = passos))
+}
+res <- mdc_tabela(1071, 462)                     # (a)
+res
+maior <- 0                                       # (b)
+for (a in 2:50) for (b in 1:(a - 1)) {
+  maior <- max(maior, mdc_tabela(a, b, FALSE)["passos"])
+}
+maior
+for (a in 2:50) for (b in 1:(a - 1)) {
+  if (mdc_tabela(a, b, FALSE)["passos"] == maior) cat(a, b, " ")
+}
+@
+O par 34 e 21 é formado por números de Fibonacci consecutivos, em que quase todo quociente é 1.

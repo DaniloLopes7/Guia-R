@@ -1,0 +1,299 @@
+\respapx{A}{Desafios de revisão}
+\resp{A.1}
+<<rA_1, titulo="Inscrições em duas oficinas">>=
+py <- c(101, 105, 102, NA, 110, 105, 108, 101, 112)
+sq <- c(105, 103, 108, 115, NA, 103, 112, 120)
+turmas <- function(A, B) {
+  A <- unique(A[!is.na(A)])            # limpa: sem NA e sem repetição
+  B <- unique(B[!is.na(B)])
+  c(so_A = length(setdiff(A, B)), so_B = length(setdiff(B, A)),
+    ambos = length(intersect(A, B)), total = length(union(A, B)))
+}
+r <- turmas(py, sq)
+r
+(r["so_A"] + r["ambos"]) + (r["so_B"] + r["ambos"]) - r["ambos"] == r["total"]
+@
+O último teste é $|A|+|B|-|A\cap B|=|A\cup B|$; o nome \code{so\_A} na saída vem do primeiro
+termo da conta. A limpeza vem antes de contar: sem o \code{unique}, a matrícula 105 contaria duas vezes em Python.
+Cada oficina tem 6 matrículas diferentes, e $6+6-3=9$.
+
+\resp{A.2}
+<<rA_2, titulo="Que número é este?">>=
+tipo_num <- function(x) {
+  if (is.na(x)) return("faltando")       # antes de qualquer comparação
+  if (abs(x) == Inf) return("infinito")
+  if (x != round(x)) return("decimal")
+  if (x >= 0) "natural" else "inteiro"
+}
+sapply(c(-5, 0, 3/7, sqrt(16), NA, 1/0, -2.5), tipo_num)
+@
+O \code{NA} é testado primeiro porque \code{if (NA == Inf)} dá erro. O \code{Inf} vem antes do
+teste de parte fracionária porque \code{round(Inf)} também é \code{Inf}.
+
+\resp{A.3}
+<<rA_3, titulo="De decimal para fração">>=
+fracao_de <- function(x, max_den = 1000) {
+  for (den in 1:max_den) {
+    num <- round(x * den)
+    if (abs(x * den - num) < 1e-9) return(simplifica(num, den))  # quase inteiro
+  }
+  NA                                       # nenhum denominador serviu
+}
+c(fracao_de(0.375), fracao_de(1/6))
+c(fracao_de(-2.75), fracao_de(0.1 * 3))
+fracao_de(pi)
+@
+A tolerância é necessária: \code{0.1 * 3} vale 0,30000000000000004, e \code{x * 10} não dá
+exatamente 3. Como o primeiro denominador que serve já é o menor, a \code{simplifica} só monta o
+vetor nomeado, já que a fração sai irredutível; o $\pi$ não é fração, e nenhum denominador até
+1000 serve.
+
+\resp{A.4}
+<<rA_4, titulo="Números de Niven em binário">>=
+niven <- function(n) n %% sum(digitos(n)) == 0
+n <- 1:50
+nv <- n[sapply(n, niven)]
+length(nv)
+nv[nv > 9]
+bin_palindromo <- function(n) {
+  b <- digitos(as.integer(dec_para_bin(n)))   # "101101" -> 101101 -> 1 0 1 1 0 1
+  all(b == rev(b))
+}
+nv[sapply(nv, bin_palindromo)]
+@
+O binário volta como texto; o \code{as.integer} o lê como um número decimal escrito só com 0 e 1,
+e a \code{digitos} separa os bits. O 45, por exemplo, é \code{101101}.
+
+\resp{A.5}
+<<rA_5, titulo="Potência perfeita">>=
+potencia_perfeita <- function(n) {
+  f <- fatora(n)
+  p <- unique(f)
+  e <- sapply(p, function(k) sum(f == k))   # expoente de cada primo
+  g <- Reduce(mdc, e)                       # o maior expoente que serve a todos
+  c(base = prod(p^(e / g)), expoente = g)
+}
+v <- c(7776, 1024, 3600, 72)
+sapply(v, function(n) paste(potencia_perfeita(n), collapse = "^"))
+all(sapply(v, function(n) {
+  r <- potencia_perfeita(n)
+  abs(raiz(n, r[2]) - r[1]) < 1e-9          # a raiz de índice g devolve a base
+}))
+@
+$3600=2^4\cdot3^2\cdot5^2$: o MDC dos expoentes é 2, e a base é $2^2\cdot3\cdot5=60$. Em
+$72=2^3\cdot3^2$, o MDC é 1, e o número só é potência de si mesmo.
+
+\resp{A.6}
+<<rA_6, titulo="O polinômio das raízes">>=
+pol_de_raizes <- function(r) {
+  p <- 1                                   # o polinômio constante 1
+  for (k in r) p <- mult_pol(p, c(-k, 1))  # multiplica por (x - k)
+  p
+}
+p <- pol_de_raizes(c(1, 2, 3))
+p
+avalia_pol(p, c(1, 2, 3))
+q <- pol_de_raizes(c(-2, 5))
+q
+raizes_2grau(q[3], q[2], q[1])             # a ordem crescente pede q[3] como a
+sort(round(Re(polyroot(pol_de_raizes(c(-1, 0.5, 4)))), 6))
+@
+O polinômio \code{q} é \code{-10 -3 1}, isto é, $x^2-3x-10$. A \code{raizes\_2grau} recebe
+\code{a}, \code{b} e \code{c} do maior grau para o menor, ao contrário da ordem dos coeficientes.
+
+\resp{A.7}
+<<rA_7, titulo="Radical duplo">>=
+desaninha <- function(a, b) {
+  for (x in a:1) {
+    y <- a - x
+    if (x * y == b) return(c(x = x, y = y))   # x + y = a e x * y = b
+  }
+  NULL                                         # não existe o par
+}
+c(desaninha(3, 2), desaninha(7, 12))
+desaninha(5, 7)
+all.equal(sqrt(7 + 2 * sqrt(12)), sqrt(4) + sqrt(3))
+@
+Começar de \code{a} faz o maior número sair primeiro: $\sqrt{3+2\sqrt2}=\sqrt2+1$. Com $(5;\,7)$,
+nenhum par soma 5 e tem produto 7.
+
+\resp{A.8}
+<<rA_8, titulo="Primos gêmeos">>=
+P <- (1:200)[sapply(1:200, eh_primo)]
+length(P)
+g <- intersect(P, P + 2) - 2         # p + 2 primo: guarda o menor do par
+g
+all((g[-1] + 1) %% 6 == 0)           # o do meio, a partir de (5; 7)
+@
+Um número $q$ de \code{P} está em \code{P + 2} quando $q-2$ também é primo, e por isso a
+interseção traz os maiores de cada par; subtrair 2 dá os menores.
+
+\resp{A.9}
+<<rA_9, titulo="MDC e MMC pela fatoração">>=
+mdc_mmc_fat <- function(a, b) {
+  fa <- fatora(a)
+  fb <- fatora(b)
+  g <- 1
+  for (k in intersect(fa, fb)) g <- g * k^min(sum(fa == k), sum(fb == k))
+  m <- 1
+  for (k in union(fa, fb)) m <- m * k^max(sum(fa == k), sum(fb == k))
+  c(mdc = g, mmc = m)
+}
+c(mdc_mmc_fat(360, 84), mdc_mmc_fat(35, 18))
+a <- c(360, 35, 1001, 96)
+b <- c(84, 18, 715, 128)
+all(sapply(1:4, function(i) all(mdc_mmc_fat(a[i], b[i]) == c(mdc(a[i], b[i]),
+                                                           mmc(a[i], b[i])))))
+@
+Se não há primo comum, o primeiro \code{for} não roda e o MDC fica 1. Com \code{sapply} no lugar
+do \code{for}, esse caso quebraria, porque \code{sapply} de um vetor vazio não devolve um número.
+
+\resp{A.10}
+<<rA_10, titulo="Engrenagens">>=
+engrenagens <- function(dA, dB, rpmA) {
+  dentes <- mmc(dA, dB)                    # dentes até as marcas se reencontrarem
+  c(rpm_B = regra3_inversa(dA, rpmA, dB),  # mais dentes, menos voltas
+    voltas_A = dentes / dA, voltas_B = dentes / dB,
+    segundos = 60 * (dentes / dA) / rpmA)
+}
+engrenagens(12, 18, 30)
+@
+Dentes e rotação são inversamente proporcionais: $12\cdot30=18\cdot20$. As marcas se reencontram
+depois de 36 dentes, isto é, 3 voltas da primeira, que levam 6 segundos a 30 rpm.
+
+\resp{A.11}
+<<rA_11, titulo="Divisão proporcional">>=
+divide_prop <- function(total, pesos, inversa = FALSE) {
+  if (inversa) pesos <- 1 / pesos
+  round(regra3_direta(sum(pesos), total, pesos), 2)   # soma dos pesos -> total
+}
+divide_prop(1200, c(2, 3, 5))
+x <- divide_prop(1200, c(2, 3, 6), inversa = TRUE)
+x
+all.equal(sum(x), 1200)
+@
+A regra de três é vetorizada no terceiro argumento: cada peso recebe a sua parte de uma vez. Com
+os inversos $\frac12$, $\frac13$ e $\frac16$, quem tem o menor peso recebe mais. Com outros pesos,
+o \code{round(..., 2)} pode deixar a soma alguns centavos longe do total.
+
+\resp{A.12}
+<<rA_12, titulo="Frações egípcias">>=
+egipcia <- function(num, den) {
+  ks <- numeric(0)
+  while (num > 0) {
+    k <- ceiling(den / num)        # a maior fração 1/k que cabe
+    ks <- c(ks, k)
+    d <- mmc(den, k)               # denominador comum de num/den e 1/k
+    num <- num * d / den - d / k   # o que sobra é num/d
+    m <- mdc(num, d)
+    num <- num / m                 # simplifica
+    den <- d / m
+  }
+  ks
+}
+egipcia(4, 13)
+egipcia(5, 6)
+egipcia(7, 15)
+abs(sum(1 / egipcia(4, 13)) - 4/13) < 1e-12
+@
+$\frac4{13}=\frac14+\frac1{18}+\frac1{468}$. O numerador do que sobra diminui a cada volta, e por
+isso o \code{while} sempre termina. A última linha confere a soma das frações com uma tolerância,
+e não com \code{==}, porque cada $1/k$ vira um decimal arredondado.
+
+\resp{A.13}
+<<rA_13, titulo="Uma cifra RSA de brinquedo">>=
+p <- 61
+q <- 53
+c(eh_primo(p), eh_primo(q))
+n <- p * q
+phi <- (p - 1) * (q - 1)
+e <- 2
+while (mdc(e, phi) != 1) e <- e + 1        # o menor e coprimo com phi
+d <- which(((1:phi) * e) %% phi == 1)      # a posição é o próprio d
+c(n = n, phi = phi, e = e, d = d)
+potmod <- function(b, e, m) {
+  r <- 1
+  for (i in seq_len(e)) r <- (r * b) %% m   # o resto a cada volta mantém r < m
+  r
+}
+cifra <- sapply(c(82, 79, 83, 65), function(m) potmod(m, e, n))
+cifra
+sapply(cifra, function(z) potmod(z, d, n))
+@
+Calcular $82^{1783}$ direto daria \code{Inf}; tirando o resto a cada multiplicação, os números
+nunca passam de $3233^2$. A mensagem cifrada é \code{1077 913 1825 1317}, e o \code{d} a desfaz.
+
+\resp{A.14}
+<<rA_14, titulo="Qual plano de dados?">>=
+custo <- function(g) c(A = 30 + 4 * g, B = 50 + 2 * g, C = 90)
+g <- seq(0, 40, by = 0.5)
+melhor <- sapply(g, function(x) {
+  v <- custo(x)
+  which(v == min(v))[1]                # no empate, o primeiro
+})
+q <- which(diff(melhor) != 0)          # onde o plano mais barato muda
+i <- c(1, q + 1)                       # início de cada trecho
+cat(paste0(c("A", "B", "C")[melhor[i]], ": de ", g[i], " a ", g[c(q, length(g))],
+           " GB\n"), sep = "")
+custo(10)
+custo(20)
+@
+O \code{diff} de \code{melhor} só é diferente de zero onde o plano troca. Em 10 GB, A e B custam
+R\$~70,00; em 20 GB, B e C custam R\$~90,00.
+
+\resp{A.15}
+<<rA_15, titulo="Sistema de inequações como interseção">>=
+x <- (-500:500) / 100                  # passo 0,01 sem erro de arredondamento
+S1 <- x[x^2 - 5*x + 6 >= 0]
+S2 <- x[x^2 - 4 < 0]
+S <- intersect(S1, S2)                 # o "e" do sistema
+range(S)
+length(S)
+all(diff(which(x %in% S)) == 1)        # posições seguidas: um pedaço só
+c(2^2 - 5*2 + 6 >= 0, 2^2 - 4 < 0)     # x = 2 satisfaz só a primeira
+sum(seq(-5, 5, by = 0.01) != x)        # pontos da seq que não são exatos
+@
+Dividir inteiros por 100 dá o decimal mais próximo de cada ponto; na grade feita com \code{seq},
+509 dos 1001 pontos saem um pouco diferentes, e uma fronteira poderia cair num deles. A fronteira
+2 fica de fora, e $S=(-2,2)$.
+
+\resp{A.16}
+<<rA_16, titulo="Positiva para todo x">>=
+k <- -10:10
+k1 <- k[sapply(k, function(b) length(raizes_2grau(1, b, 4)) == 0)]  # sem raiz real
+x <- (-2000:2000) / 100
+k2 <- k[sapply(k, function(b) all(x^2 + b*x + 4 > 0))]             # positiva na grade
+k1
+setequal(k1, k2)
+@
+Sem raiz real, a parábola, que abre para cima, nunca toca o eixo. Em $k=\pm4$ há uma raiz dupla,
+onde a expressão vale 0, e por isso esses valores ficam de fora.
+
+\resp{A.17}
+<<rA_17, fig.show="hide", titulo="Faixa de lucro">>=
+L <- function(x) -x^2 + 10*x - 16
+r <- raizes_2grau(-1, 10, -16)
+r
+x <- (0:1000) / 100                    # sem erro de arredondamento
+range(x[L(x) > 0])
+c(x[which(L(x) == max(L(x)))], max(L(x)))
+curve(-x^2 + 10*x - 16, from = 0, to = 10)
+abline(h = 0)
+abline(v = r)
+@
+O gráfico não é mostrado aqui. A fábrica tem lucro entre 2 e 8 mil unidades, $S=(2,8)$, e o
+máximo, de 9 mil reais, fica no meio das fronteiras, em $x=5$.
+
+\resp{A.18}
+<<rA_18, titulo="Quanto preciso tirar?">>=
+p2_minima <- function(p1, meta = 6) {
+  p2 <- seq(0, 10, by = 0.1)
+  ok <- media_final(p1, p2) >= meta - 1e-9   # folga contra o arredondamento
+  if (!any(ok)) return(NA)                   # nem o 10 basta
+  p2[which(ok)[1]]
+}
+sapply(c(7, 4, 1.5, 9, 2), p2_minima)
+sapply(c(7, 4, 1.5, 9, 2), p2_minima, meta = 7)
+@
+O primeiro \code{TRUE} da grade, em ordem crescente, é a menor nota que basta. Argumentos depois da
+função, como \code{meta = 7}, são repassados pelo \code{sapply} a cada chamada.

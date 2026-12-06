@@ -1,0 +1,307 @@
+% =====================================================================
+\capitulo{Sistemas de equações II}{Matrizes com byrow, dim, t e diag, produto elemento a elemento e produto de matrizes, inversa com solve, a função resolver e mínimos quadrados com as equações normais e com lm e coef}
+
+No Capítulo 10, um sistema virou uma matriz e um vetor, e \code{solve} deu a solução. Agora você
+vai trabalhar com as matrizes em si: criá-las linha por linha, transpor, montar identidades,
+multiplicar do jeito certo e calcular a inversa. Com isso, escreve a função \code{resolver}, que
+monta e resolve um sistema a partir dos coeficientes, e chega aos sistemas que não têm solução
+exata, resolvidos por \textbf{mínimos quadrados}: a mesma conta que o R faz numa regressão.
+
+\subsection{Criando matrizes: byrow, dim, t e diag}
+No Capítulo 10, \code{matrix} preenchia a matriz coluna por coluna, e era preciso digitar os
+coeficientes de $x$ primeiro. Com \code{byrow = TRUE}, ela é preenchida linha por linha, e o
+código fica com a cara do sistema: uma linha de código por equação.
+
+<<c11_criando, titulo="byrow, dim, t e diag">>=
+A <- matrix(c(2,  1,                # 2x + y = 7
+              3, -1),               # 3x - y = 8
+            nrow = 2, byrow = TRUE)
+A
+M <- matrix(1:6, nrow = 2, byrow = TRUE)
+M
+dim(M)                              # linhas e colunas
+t(M)                                # transposta: linhas viram colunas
+diag(3)                             # identidade 3 x 3
+diag(A)                             # a diagonal principal de A
+diag(c(2, 5))                       # matriz diagonal
+matrix(0, nrow = 2, ncol = 3)       # matriz nula
+@
+
+\code{dim} devolve as dimensões, linhas e colunas, num vetor só (o mesmo que
+\code{c(nrow(M), ncol(M))}). A \textbf{transposta} \code{t(M)} troca linhas por colunas: a
+matriz $2\times3$ virou $3\times2$. A função \code{diag} faz duas coisas, conforme o que recebe:
+com um número $n$, cria a identidade $n\times n$; com uma matriz, devolve os elementos da diagonal
+principal.
+
+\begin{definicao}[\ -- matrizes especiais no R]
+Uma matriz é \textbf{quadrada} quando \code{nrow} e \code{ncol} são iguais. A
+\textbf{identidade} \code{diag(n)} tem 1 na diagonal e 0 fora dela; \code{diag(c(2, 5))} cria uma
+matriz \textbf{diagonal} com esses valores. Na \textbf{matriz nula}
+\code{matrix(0, nrow = 2, ncol = 3)}, um único valor é repetido em todas as posições.
+\end{definicao}
+
+\begin{atento}
+Sem \code{byrow = TRUE}, \code{matrix(1:6, nrow = 2)} daria as linhas \code{1 3 5} e
+\code{2 4 6}. Os dois jeitos estão certos, desde que você saiba qual está usando: confira sempre
+a matriz impressa antes de resolver o sistema.
+\end{atento}
+
+\subsection{Elemento a elemento ou produto de matrizes}
+Matrizes do mesmo tamanho se somam posição por posição, e um número multiplica cada elemento. O
+cuidado está no produto: \code{*} também trabalha posição por posição, enquanto o \textbf{produto
+de matrizes} (linha vezes coluna) é \code{\%*\%}.
+
+<<c11_operacoes, titulo="Soma, * e %*%">>=
+B <- matrix(c(1, 0,
+              2, 1), nrow = 2, byrow = TRUE)
+A + B                  # soma posição por posição
+3 * A                  # cada elemento vezes 3
+A * B                  # CUIDADO: produto posição por posição
+A %*% B                # produto de matrizes
+B %*% A                # a ordem importa
+A %*% diag(2)          # a identidade não muda A
+A %*% c(3, 1)          # matriz vezes vetor: o lado esquerdo do sistema
+dim(A %*% M)           # (2 x 2) vezes (2 x 3) dá 2 x 3
+@
+
+Em \code{A * B}, a posição \code{[2, 1]} é \code{3 * 2} (saída: 6); em \code{A \%*\% B}, ela soma
+os produtos da linha 2 de \code{A} pelos da coluna 1 de \code{B} (saída: 1). O produto de matrizes
+\textbf{não é comutativo}: \code{B \%*\% A} deu outro resultado. E \code{A \%*\% c(3, 1)} dá
+$(7;\,8)$: $x=3$, $y=1$ resolve o sistema.
+
+\begin{atento}
+O produto \code{A \%*\% M} só existe quando \code{ncol(A)} é igual a \code{nrow(M)}, e o resultado
+tem \code{nrow(A)} linhas e \code{ncol(M)} colunas. Na ordem inversa, \code{M \%*\% A} para
+com o erro \code{non-conformable arguments}. Já trocar \code{\%*\%} por \code{*} não dá erro nenhum
+entre matrizes do mesmo tamanho: o resultado sai errado em silêncio.
+\end{atento}
+
+\subsection{A forma matricial e a matriz inversa}
+O sistema é $A\mathbf{x}=\mathbf{b}$. A \textbf{inversa} $A^{-1}$ é a matriz com
+$A\,A^{-1}=I$; quando ela existe (determinante diferente de zero), a solução é
+$\mathbf{x}=A^{-1}\mathbf{b}$. Com um argumento só, \code{solve(A)} devolve a inversa.
+
+<<c11_inversa, titulo="solve(A): a matriz inversa">>=
+b <- c(7, 8)
+det(A)
+Ainv <- solve(A)            # um argumento só: a inversa
+Ainv
+A %*% Ainv                  # a identidade, com um resíduo
+round(A %*% Ainv, 10)
+Ainv %*% b                  # x = A^(-1) b
+M3 <- matrix(c(1,  1,  1,
+               2, -1,  1,
+               1,  2, -1), nrow = 3, byrow = TRUE)
+det(M3)
+all(abs(M3 %*% solve(M3) - diag(3)) < 1e-10)   # é a identidade?
+@
+
+A inversa de \code{A} é formada por $0{,}2$, $0{,}2$, $0{,}6$ e $-0{,}4$; multiplicada por
+\code{b}, ela dá de novo a solução $(3;\,1)$. O produto
+\code{A \%*\% Ainv} mostrou \code{-5.551115e-17} no lugar de um zero: resíduo de arredondamento
+(Capítulo 3), que o \code{round(..., 10)} limpa. Para uma conferência sem olhar, a última linha
+compara cada posição de \code{M3 \%*\% solve(M3)} com \code{diag(3)} usando uma tolerância, e
+nunca \code{==}.
+
+\begin{observacao}
+O determinante de uma matriz $3\times3$ ou maior tem regras de cálculo à mão, que aqui não são
+necessárias: \code{det} serve para qualquer tamanho. E, para resolver um sistema, prefira
+\code{solve(A, b)} a \code{solve(A) \%*\% b}: dá o mesmo resultado com menos contas e menos
+arredondamento. A inversa compensa quando a mesma matriz serve para vários vetores $\mathbf{b}$
+(Exercício 11.6).
+\end{observacao}
+
+\subsection{Uma função para resolver sistemas}
+Juntando tudo, a função \code{resolver} recebe os coeficientes \textbf{por linha}, como se lê o
+sistema, e o vetor \code{b}. Ela monta a matriz quadrada, testa o determinante e, se houver
+solução única, resolve. Senão, devolve a classificação dada pela \code{classifica}
+(Capítulo 10).
+
+<<c11_resolver, titulo="A função resolver()">>=
+resolver <- function(coef, b) {
+  A <- matrix(coef, nrow = length(b), byrow = TRUE)   # uma linha por equação
+  if (abs(det(A)) < 1e-10) return(classifica(A, b))   # sem solução única
+  solve(A, b)
+}
+resolver(c(2, 1,
+           3, 2), c(17, 28))          # 2 sucos + 1 salgado = R$ 17 ...
+resolver(c(1,  1,  1,
+           2, -1,  1,
+           1,  2, -1), c(6, 3, 2))    # sistema 3 x 3
+resolver(c(1, 1,
+           2, 2), c(3, 10))           # retas paralelas
+resolver(c(1, 1,
+           2, 2), c(3, 6))            # a mesma reta
+@
+
+O número de equações sai de \code{length(b)}, e \code{nrow = length(b)} com \code{byrow = TRUE}
+corta o vetor \code{coef} em linhas desse tamanho. O suco custa R\$ 6 e o salgado R\$ 5, como no
+Capítulo 10, e o sistema $3\times3$ tem solução $(1;\,2;\,3)$. Nos dois últimos, o determinante é
+zero: \code{solve} pararia com erro, e o \code{return} sai da função antes dele, com a resposta da
+\code{classifica}, que separa o impossível do indeterminado.
+
+\begin{atento}
+A \code{resolver} serve para sistemas quadrados ($n$ equações e $n$ incógnitas), porque
+\code{det} e \code{solve(A, b)} exigem matriz quadrada. Ela também devolve tipos diferentes: um
+vetor de números ou um texto. Quem usa o resultado pode testar o tipo com \code{is.numeric}
+(Capítulo 3) antes de fazer contas com ele.
+\end{atento}
+
+\subsection{Sem solução exata: mínimos quadrados}
+Com mais equações do que incógnitas, em geral nenhum $\mathbf{x}$ satisfaz todas. É o caso dos
+dados reais: os pontos $(1;\,2)$, $(2;\,2{,}9)$ e $(3;\,4{,}2)$ estão quase alinhados, e procurar
+a reta $y=b_0+b_1x$ que passa pelos três dá três equações $b_0+b_1x_i=y_i$ para duas
+incógnitas. O \textbf{método dos mínimos quadrados} escolhe a reta que minimiza a soma dos erros
+ao quadrado, resolvendo as \textbf{equações normais} $X^{\top}X\,\boldsymbol\beta=X^{\top}\mathbf{y}$,
+em que $X$ tem uma coluna de 1 e a coluna dos $x$. No R, cada parte da equação vira um comando
+já visto: \code{t(X)} é a transposta, \code{\%*\%} é o produto de matrizes e \code{solve(A, b)}
+resolve o sistema, sem calcular a inversa.
+
+<<c11_minimos, titulo="Mínimos quadrados: equações normais e lm">>=
+x <- c(1, 2, 3)
+y <- c(2, 2.9, 4.2)
+X <- cbind(1, x)                         # coluna de 1 e coluna x
+classifica(X, y)                         # nenhuma reta passa pelos três
+beta <- solve(t(X) %*% X, t(X) %*% y)    # equações normais
+beta
+sum((y - X %*% beta)^2)                  # a menor soma possível
+coef(lm(y ~ x))                          # o mesmo, com lm
+@
+
+A \code{classifica} confirma que o sistema é impossível. As equações normais dão $b_0=0{,}8333$ e
+$b_1=1{,}1$: a reta $y=0{,}8333+1{,}1x$, com soma dos erros ao quadrado $0{,}02667$. Nenhuma outra
+reta tem soma menor. A matriz $X^{\top}X$ é $2\times2$, então \code{solve} resolve o sistema
+normalmente; o resultado é uma matriz de uma coluna (a segunda linha leva o nome \code{x},
+herdado da coluna de \code{X}), e \code{beta[1]} e \code{beta[2]} pegam os dois números, como
+no gráfico:
+
+<<c11_minimos_graf, fig.height=2.4, out.width="60%", titulo="A reta de mínimos quadrados">>=
+plot(x, y, pch = 19)
+abline(a = beta[1], b = beta[2], col = "#2F5D50", lwd = 2)
+@
+
+\begin{definicao}[\ -- \code{lm} e \code{coef}]
+\code{lm(y \~{} x)} ajusta um \textbf{modelo linear}: o \code{\~{}} se lê ``$y$ em função de $x$''.
+A função \code{coef} extrai os coeficientes do modelo: \code{(Intercept)} é $b_0$, o valor em
+$x=0$, e \code{x} é a inclinação $b_1$. O \code{lm} monta a coluna de 1 sozinho.
+\end{definicao}
+
+No Exercício 9.10, a busca por força bruta numa grade de passo 0,01 achou $a=1{,}91$ e $b=1{,}90$
+($a$ é a inclinação e $b$, o valor em $x=0$), com soma 4,7996. Com os mesmos dados, recriados
+pelo mesmo \code{set.seed}, as equações normais dão a resposta exata, sem grade nenhuma, e o
+\code{lm} confere:
+
+<<c11_forca_bruta, titulo="A reta do Exercício 9.10, sem força bruta">>=
+set.seed(42)
+x <- 1:10                                       # x, y, X e beta ganham valores novos
+y <- round(2*x + 1 + runif(10, -1.5, 1.5), 2)   # os mesmos dados do Exercício 9.10
+X <- cbind(1, x)
+beta <- solve(t(X) %*% X, t(X) %*% y)
+c(beta)                                         # equações normais
+sum((y - X %*% beta)^2)
+coef(lm(y ~ x))                                 # o mesmo, com lm
+@
+
+O intercepto é 1,908 e a inclinação 1,909273; a soma 4,799396 é um pouco menor que a da grade,
+que só testava valores com duas casas.
+
+\begin{conexao}
+Isto é a \textbf{regressão linear}. Com mais variáveis, $X$ ganha uma coluna para cada uma e as
+equações normais continuam as mesmas; o \code{lm} faz essa conta (de um jeito mais estável) a cada
+modelo ajustado. Se uma coluna de $X$ for combinação das outras, $X^{\top}X$ tem determinante zero
+e o sistema normal não tem solução única: é a \textbf{multicolinearidade} do Capítulo 10.
+\end{conexao}
+
+\subsection{Exercícios}
+\begin{desafio}
+Escreva \code{quadrada(M)}, que devolve \code{TRUE} se \code{M} tem tantas linhas quanto colunas
+(use \code{dim}), e \code{simetrica(M)}, que devolve \code{TRUE} se \code{M} é quadrada e igual à
+sua transposta, a menos de \code{1e-10}. Teste com \code{matrix(1:6, nrow = 2)} (não é quadrada),
+com a matriz de linhas $(1,2)$ e $(2,5)$ (simétrica) e com a de linhas $(1,2)$ e $(3,4)$.
+\end{desafio}
+
+\begin{desafio}
+Três alunos fizeram três provas. As notas, uma linha por aluno, são $(7,8,6)$, $(5,9,8)$ e
+$(10,6,7)$, e as provas têm pesos $0{,}2$, $0{,}3$ e $0{,}5$. Monte a matriz com \code{byrow} e
+calcule as médias ponderadas com \code{\%*\%} (esperado: \code{6.8 7.7 7.3}). Mostre também o que
+\code{notas * pesos} devolve e explique por que não é a resposta.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{comutam(A, B)}, que devolve \code{TRUE} se \code{A \%*\% B} e \code{B \%*\% A} são
+iguais a menos de \code{1e-10}. Teste com as matrizes de linhas $(1,2)$, $(0,3)$ e $(2,0)$,
+$(1,1)$ (esperado: \code{FALSE}), com \code{A} e \code{diag(2)}, e com \code{A} e
+\code{5 * diag(2)}.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{pot\_matriz(A, k)}, que calcula $A^k=A\cdot A\cdots A$ ($k$ vezes) com um
+\code{for}, começando de \code{diag(nrow(A))}. Teste com a matriz de linhas $(1,1)$ e $(1,0)$ e
+$k=10$ (esperado: linhas \code{89 55} e \code{55 34}, números de Fibonacci) e compare com
+\code{A\^{}10}, que eleva cada elemento.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{inversa\_segura(A)}, que devolve \code{NULL} e mostra com \code{cat} a mensagem
+\code{matriz sem inversa} quando \code{abs(det(A)) < 1e-10}; senão, calcula a inversa, confere
+com \code{diag} e uma tolerância que o produto pela matriz dá a identidade e devolve a inversa.
+Teste com as linhas $(1,2)$, $(3,4)$ (esperado: \code{-2 1} e \code{1.5 -0.5}) e $(2,4)$, $(1,2)$.
+\end{desafio}
+
+\begin{desafio}
+Na lanchonete do Capítulo 10, os pedidos são sempre ``2 sucos e 1 salgado'' e ``3 sucos e 2
+salgados'', e os totais mudam a cada dia. Escreva \code{precos\_dias(totais)}, que recebe uma
+matriz com os totais de um dia em cada coluna e devolve os preços de todos os dias com uma só
+inversa. Teste com os dias $(17;\,28)$, $(23;\,38)$ e $(11;\,18)$ (esperado: linhas \code{6 8 4} e
+\code{5 7 3}) e confira o segundo dia com a \code{resolver}.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{reta\_mq(x, y)}, que monta $X$ com \code{cbind} e devolve \code{c(b0 = , b1 = )}
+pelas equações normais. Teste com $x=(1,2,3,4)$ e $y=(1{,}1;\ 1{,}9;\ 3{,}2;\ 3{,}8)$ (esperado:
+$0{,}15$ e $0{,}94$) e confira com \code{coef(lm(y \~{} x))}.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{ajusta\_pol(x, y, g)}, que ajusta por mínimos quadrados um polinômio de grau
+\code{g}: a matriz $X$ tem as colunas \code{x\^{}0}, \code{x}, \dots, \code{x\^{}g}, montadas com um
+\code{for} e \code{cbind} (como na \code{interpola} do Exercício 10.11). Com \code{x <- 0:5} e
+\code{y <- 1 + 2*x - 0.5*x\^{}2}, o grau 2 tem de devolver \code{1 2 -0.5}; depois some a \code{y}
+um ruído \code{runif(6, -0.3, 0.3)}, com \code{set.seed(3)}, e ajuste de novo.
+\end{desafio}
+
+\subsection{Desafios}
+Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
+
+\begin{desafio}[\ -- Mensagem cifrada com uma matriz]
+Uma mensagem vira números ($A=1$, $B=2$, \dots): ``DADOS'' é \code{c(4, 1, 4, 15, 19)}. (a)
+Escreva \code{codifica(msg, K)}, que completa a mensagem com zeros até um múltiplo de
+\code{nrow(K)}, arruma os números numa matriz com \code{nrow(K)} linhas (um bloco por coluna),
+multiplica \code{K \%*\% blocos} e devolve o resultado como vetor (\code{c()} de uma matriz junta
+as colunas). Se \code{K} não tiver inversa, a função para com \code{stop}. (b) Escreva
+\code{decodifica(cod, K, n)}, que desfaz a conta com \code{solve(K)}, arredonda com \code{round}
+e devolve os \code{n} primeiros números. (c) Teste com \code{K} de linhas $(2,1)$ e $(3,2)$. (d)
+Repita com uma chave $3\times3$ de sua escolha e determinante diferente de zero.
+\end{desafio}
+
+\begin{desafio}[\ -- O tempo amanhã]
+O tempo de cada dia é ensolarado, nublado ou chuvoso, e a matriz \code{P} de linhas
+$(0{,}7;\ 0{,}2;\ 0{,}1)$, $(0{,}3;\ 0{,}4;\ 0{,}3)$ e $(0{,}2;\ 0{,}3;\ 0{,}5)$ dá a
+probabilidade do tempo de amanhã (coluna) conforme o de hoje (linha). (a) Confira com
+\code{P \%*\% rep(1, 3)} que cada linha soma 1. (b) Partindo de \code{d <- c(1, 0, 0)} (hoje faz
+sol), a distribuição de amanhã é \code{d \%*\% P}; com um \code{for}, guarde num vetor a
+probabilidade de chuva em cada um dos próximos 15 dias e faça o gráfico. (c) A distribuição de
+equilíbrio $\mathbf{e}$ satisfaz $(P^{\top}-I)\,\mathbf{e}=\mathbf{0}$ e soma 1: troque a última
+linha de \code{t(P) - diag(3)} por uma linha de 1, use $\mathbf{b}=(0;\,0;\,1)$ e resolva. (d)
+Confira que a distribuição do dia 15 está a menos de \code{1e-4} do equilíbrio.
+\end{desafio}
+
+\begin{desafio}[\ -- Uma regressão do começo ao fim]
+Com \code{set.seed(7)}, \code{x <- 1:20} e \code{y <- round(3 + 0.5*x + runif(20, -2, 2), 1)}:
+(a) ache os coeficientes com a \code{reta\_mq} do Exercício 11.7 e confira com \code{lm}; (b)
+calcule os valores previstos \code{X \%*\% beta} e os resíduos (observado menos previsto) e mostre
+que os resíduos somam praticamente zero; (c) calcule
+$R^2=1-\frac{\sum\text{resíduos}^2}{\sum(y_i-\bar y)^2}$, a fração da variação de $y$ que a reta
+explica; (d) desenhe os pontos, a reta e, com \code{lines} num \code{for}, um segmento vertical de
+cada ponto até a reta; (e) use os coeficientes para prever $y$ em $x=25$.
+\end{desafio}

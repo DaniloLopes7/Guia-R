@@ -1,0 +1,337 @@
+% =====================================================================
+\parte{III}{Funções e sistemas}
+\capitulo{Funções I: conceito, domínio, módulo, afim e quadrática}{Funções vetorizadas, domínio com NaN e is.nan, abs e ifelse, retas a partir de dois pontos, vértice com optimize e gráficos com plot, points, lines, text, legend e par}
+
+Uma função matemática é uma regra que transforma cada entrada numa saída, e é exatamente isso que
+uma \code{function} do R faz. Neste capítulo você vai escrever funções matemáticas que trabalham
+com vetores de uma vez, conferir o domínio pelo código, montar funções por partes com
+\code{ifelse}, criar uma reta a partir de dois pontos, achar o vértice de uma parábola com
+\code{optimize} e desenhar tudo isso com as ferramentas de gráfico do R.
+
+\subsection{Funções matemáticas como funções do R}
+Uma função associa a cada $x$ do domínio um \textbf{único} valor $f(x)$. No R, uma função escrita
+só com operações vetorizadas (\code{+}, \code{*}, \code{\^{}}, \code{sqrt}\dots) é
+\textbf{vetorizada}: recebe um vetor de entradas e devolve o vetor de saídas, do mesmo tamanho,
+sem laço nenhum.
+
+<<c9_conceito, titulo="Uma função vetorizada e o teste de ser função">>=
+f <- function(x) x^2 - 4*x + 3       # f(x) = x² - 4x + 3
+f(c(-1, 0, 1, 2, 3))                 # uma saída para cada entrada
+x <- seq(0, 4, by = 0.5)
+x[f(x) < 0]                          # onde f fica negativa
+eh_funcao <- function(x, y) {        # cada x aparece com um único y?
+  all(sapply(unique(x), function(k) length(unique(y[x == k])) == 1))
+}
+eh_funcao(x, f(x))
+eh_funcao(c(0, 0, 1, -1), c(1, -1, 0, 0))   # pontos da circunferência x² + y² = 1
+@
+
+A \code{eh\_funcao} é o teste da reta vertical em código: para cada valor distinto de \code{x}, ela
+conta quantos \code{y} diferentes aparecem. Na circunferência, o $x=0$ vem com $y=1$ e com $y=-1$,
+e por isso ela não é gráfico de uma função de $x$. Se dois pontos de uma ``reta'' têm o mesmo
+$x$, ela é vertical e também não é função.
+
+\subsection{Domínio: NaN, Inf e is.nan}
+O domínio é o conjunto dos $x$ em que a expressão faz sentido: raiz de índice par pede radicando
+$\ge0$, e fração pede denominador $\neq0$. No R, sair do domínio não dá erro: a divisão por zero
+dá \code{Inf} e a raiz de negativo dá \code{NaN} com o aviso ``NaNs produzidos'' (Capítulo 1).
+Uma função pode trocar os valores proibidos por \code{NaN} antes da conta, com \code{ifelse}.
+
+\begin{definicao}[\ -- \code{ifelse} e \code{is.nan}]
+\code{ifelse(teste, sim, nao)} percorre o vetor lógico \code{teste} e, em cada posição, pega o
+valor de \code{sim} (se \code{TRUE}) ou de \code{nao} (se \code{FALSE}). \code{is.nan(x)} dá
+\code{TRUE} só para \code{NaN}; \code{is.na(x)} dá \code{TRUE} para \code{NaN} e para \code{NA}.
+\end{definicao}
+
+<<c9_dominio, titulo="Valores fora do domínio viram NaN">>=
+h <- function(x) 1 / (x - 2)
+h(c(0, 2, 4))                        # em x = 2 sai Inf, sem aviso
+r <- function(x) sqrt(ifelse(x >= -1, x + 1, NaN))   # y = raiz de (x + 1)
+r(c(-2, -1, 0, 3))                   # o -2 vira NaN antes do sqrt
+no_dominio <- function(f, x) {
+  v <- f(x)
+  !is.nan(v) & abs(v) < Inf          # nem NaN nem infinito
+}
+g <- function(x) 1 / sqrt(ifelse(x^2 - 1 >= 0, x^2 - 1, NaN))
+x <- seq(-2, 2, by = 0.5)
+x[no_dominio(g, x)]
+is.na(c(NA, NaN, 1))
+is.nan(c(NA, NaN, 1))
+@
+
+O \code{sqrt(NaN)} devolve \code{NaN} sem aviso: por isso a troca é feita \emph{dentro} do
+\code{sqrt}. Em $g(x)=1/\sqrt{x^2-1}$, os pontos $x=\pm1$ dão $1/0$, ou seja, \code{Inf}, e os de
+$-0{,}5$ a $0{,}5$ dão \code{NaN}; a \code{no\_dominio} descarta os dois casos, e a grade mostra
+$D=(-\infty,-1)\cup(1,+\infty)$.
+
+\begin{atento}
+\code{ifelse(x >= -1, sqrt(x + 1), NaN)} ainda mostra o aviso: o \code{ifelse} calcula
+\code{sqrt(x + 1)} para o vetor inteiro antes de escolher as posições. Troque a entrada
+proibida, e não a saída.
+\end{atento}
+
+\subsection{Módulo e funções definidas por partes}
+O módulo $|x|$ é a distância de $x$ até 0: vale $x$ se $x\ge0$ e $-x$ se $x<0$. O R já tem
+\code{abs}, mas a definição por partes vira código com \code{ifelse}, e o mesmo molde serve para
+qualquer função com várias regras.
+
+<<c9_modulo, titulo="abs, ifelse e o erro absoluto médio">>=
+abs(c(-5, 0, 5))
+modulo <- function(x) ifelse(x >= 0, x, -x)   # a definição por partes
+x <- seq(-3, 3, by = 0.5)
+all(modulo(x) == abs(x))
+x[abs(x - 2) < 1]                    # a menos de 1 unidade de 2
+p <- function(x) ifelse(x < 0, 0, ifelse(x <= 1, x, 1))   # três partes
+p(c(-2, 0.3, 5))
+real <- c(10, 12, 9, 15)
+prev <- c(11, 12, 7, 16)
+mean(abs(real - prev))               # erro absoluto médio (MAE)
+@
+
+Um \code{ifelse} dentro do outro dá três partes: abaixo de 0 a função \code{p} vale 0, entre 0 e
+1 vale o próprio $x$, e acima de 1 vale 1. O \code{ifelse} decide posição por posição, por isso
+funciona com um vetor inteiro.
+
+\begin{atento}
+Uma função com \code{if (x >= 0) x else -x} funciona para um número, mas não para um vetor: o
+\code{if} testa uma condição só, e o R para com um erro se ela tiver mais de um valor. Para
+funções por partes vetorizadas, use \code{ifelse}.
+\end{atento}
+
+\begin{conexao}
+O módulo é o \textbf{erro absoluto} $|y-\hat y|$: quanto uma previsão erra, sem olhar o sinal. A
+média desses erros é o MAE (\emph{mean absolute error}), uma das métricas mais usadas para avaliar
+modelos. Acima, as previsões erram 1, 0, 2 e 1, e o MAE é 1.
+\end{conexao}
+
+\subsection{Função afim a partir de dois pontos}
+A função afim $f(x)=ax+b$ tem como gráfico uma reta: $a$ é a taxa de variação e $b$ o valor em
+$x=0$. Dois pontos bastam para achar $a$ e $b$. A função pode devolver os coeficientes, num vetor
+com nomes, ou a própria reta, uma função pronta para usar com qualquer valor de $x$. As duas fazem a mesma
+conta; o que muda é o tipo do resultado.
+
+<<c9_afim, titulo="Coeficientes e reta a partir de dois pontos">>=
+coef_afim <- function(x1, y1, x2, y2) {
+  a <- (y2 - y1) / (x2 - x1)         # taxa de variação
+  c(a = a, b = y1 - a * x1)          # b: o valor em x = 0
+}
+coef_afim(1, 5, 3, 11)
+reta <- function(x1, y1, x2, y2) {   # devolve uma função
+  a <- (y2 - y1) / (x2 - x1)
+  b <- y1 - a * x1
+  function(x) a * x + b              # a função nova guarda a e b
+}
+c2f <- reta(0, 32, 100, 212)         # Celsius -> Fahrenheit
+c2f(c(-40, 25, 37))
+uniroot(c2f, c(-100, 100))$root      # o zero da reta
+@
+
+Os pontos $(1;\,5)$ e $(3;\,11)$ dão $f(x)=3x+2$. A \code{reta} devolve uma \code{function}, que
+fica guardada em \code{c2f} e é usada como qualquer outra: $-40$\,°C são $-40$\,°F e 37\,°C são
+98,6\,°F. Como \code{c2f} é uma função, ela pode ir direto para o \code{uniroot} (Capítulo 7): a
+reta corta o eixo em $-17{,}78$\,°C, a temperatura que vale 0\,°F.
+
+\subsection{Função quadrática: o vértice com optimize}
+O gráfico de $f(x)=ax^2+bx+c$ ($a\neq0$) é uma parábola; o vértice, em $x_v=-b/(2a)$, é o ponto
+de mínimo se $a>0$ e de máximo se $a<0$. O R acha esse ponto sem fórmula nenhuma.
+
+\begin{definicao}[\ -- \code{optimize}]
+\code{optimize(f, c(a, b))} procura o mínimo de \code{f} no intervalo $[a,b]$ e devolve dois
+valores: \code{\$minimum} (o $x$) e \code{\$objective} (o $f(x)$). Com \code{maximum = TRUE},
+procura o máximo, e o $x$ fica em \code{\$maximum}.
+\end{definicao}
+
+<<c9_vertice, titulo="O vértice com optimize, conferido">>=
+f <- function(x) x^2 - 4*x + 3
+o <- optimize(f, c(-10, 10))         # mínimo no intervalo [-10, 10]
+c(o$minimum, o$objective)
+c(xv = -(-4) / (2 * 1), yv = f(2))   # conferência com os coeficientes
+raizes_2grau(1, -4, 3)               # Capítulo 7
+h <- function(t) -5*t^2 + 20*t       # altura (m) no instante t (s)
+o <- optimize(h, c(0, 4), maximum = TRUE)
+c(o$maximum, o$objective)
+optimize(f, c(3, 10))$minimum        # o vértice fora do intervalo
+@
+
+A parábola $x^2-4x+3$ tem vértice $(2;\,-1)$ e raízes 1 e 3; o objeto lançado com
+$h(t)=-5t^2+20t$ alcança no máximo 20\,m, no instante 2\,s.
+
+\begin{atento}
+O \code{optimize} só procura dentro do intervalo dado: em $[3,10]$, o mínimo de \code{f} fica na
+ponta, e ele devolve 3,000068, perto da borda. Além disso, a resposta é aproximada: confira com
+\code{round} ou com \code{all.equal(x, 3, tolerance = 1e-3)}, nunca com \code{==}. A tolerância
+padrão do \code{all.equal} é bem mais apertada, e com ela a comparação de 3,000068 com 3 falha.
+\end{atento}
+
+\begin{conexao}
+Achar o vértice é \textbf{otimizar}. Treinar um modelo é procurar os parâmetros que minimizam uma
+função de custo, e o custo dos mínimos quadrados é uma ``parábola'' nos parâmetros. O Exercício 9.10
+faz essa busca por força bruta, e o Capítulo 11 resolve o mesmo problema de forma exata.
+\end{conexao}
+
+\subsection{Gráficos em camadas}
+Um gráfico no R é feito em camadas: \code{plot} abre a figura, e \code{lines}, \code{points},
+\code{abline}, \code{text} e \code{legend} desenham por cima dela. \code{plot(x, y)} marca os
+pontos $(x_i;\,y_i)$; \code{lines(x, y)} liga os pontos com segmentos.
+
+<<c9_plot, fig.height=2.3, out.width="0.72\\linewidth", titulo="Dispersão, reta e rótulo">>=
+horas <- 1:8                                     # horas de estudo
+nota  <- c(3.0, 4.2, 4.8, 6.1, 6.5, 7.4, 8.3, 8.9)
+plot(horas, nota, pch = 19, col = "#2F5D50", ylim = c(0, 10),
+     xlab = "Horas de estudo", ylab = "Nota", main = "Estudo × desempenho")
+r <- reta(1, 3.0, 8, 8.9)                        # reta pelo primeiro e pelo último
+lines(horas, r(horas), col = "#A4512B", lwd = 2, lty = 2)
+abline(h = 6, col = "gray60")
+text(2, 6.5, "nota mínima", col = "gray40", cex = 0.8)
+@
+
+Os argumentos que mais aparecem: \code{col} (cor), \code{lwd} (espessura da linha), \code{lty}
+(tipo: 1 contínua, 2 tracejada, 3 pontilhada), \code{pch} (símbolo: 19 é um círculo cheio, 17 um
+triângulo), \code{cex} (tamanho), \code{main}, \code{xlab} e \code{ylab} (títulos), \code{xlim}
+e \code{ylim} (limites dos eixos). Para desenhar uma função, calcule-a numa grade fina e use
+\code{plot} com \code{type = "l"}, que liga os pontos (\code{"b"} mostra pontos e linhas);
+\code{points} marca pontos especiais e \code{legend} identifica cada camada.
+
+<<c9_curvas, fig.height=2.4, out.width="0.72\\linewidth", titulo="Parábola, reta, raízes e vértice">>=
+f <- function(x) x^2 - 4*x + 3
+g <- reta(0, -4, 2, 0)                           # a reta y = 2x - 4
+x <- seq(-0.5, 4.5, by = 0.05)
+plot(x, f(x), type = "l", lwd = 2, col = "#2F5D50", ylim = c(-5, 9), ylab = "y")
+lines(x, g(x), lwd = 2, col = "#4A7896", lty = 2)
+abline(h = 0, col = "gray80")
+o <- optimize(f, c(-10, 10))
+points(raizes_2grau(1, -4, 3), c(0, 0), pch = 19, col = "#A4512B")
+points(o$minimum, o$objective, pch = 17, cex = 1.3)
+text(o$minimum, o$objective, "vértice", pos = 1, cex = 0.8)
+legend("top", legend = c("x² - 4x + 3", "2x - 4"), col = c("#2F5D50", "#4A7896"),
+       lwd = 2, lty = c(1, 2), bty = "n")
+@
+
+Em \code{text}, \code{pos = 1} escreve abaixo do ponto (2 à esquerda, 3 acima, 4 à direita). Em
+\code{legend}, o primeiro argumento é a posição (\code{"topleft"}, \code{"topright"},
+\code{"bottomright"}\dots), e \code{bty = "n"} tira a moldura.
+
+\subsection{Vários gráficos lado a lado e arquivos}
+\code{par} muda as configurações dos próximos gráficos: \code{mfrow = c(1, 3)} divide a figura em
+uma linha e três colunas, e \code{mar = c(baixo, esquerda, cima, direita)} ajusta as margens, em
+linhas de texto.
+
+<<c9_mfrow, fig.height=2.1, fig.show="hold", titulo="Três funções lado a lado">>=
+op <- par(mfrow = c(1, 3), mar = c(4, 4, 2, 1))   # op guarda os valores antigos
+curve(sqrt(x), 0, 9, lwd = 2, col = "#2F5D50", main = "raiz")
+curve(abs(x - 2), -1, 5, lwd = 2, col = "#2F5D50", main = "|x - 2|")
+curve(-x^2 + 4, -3, 3, lwd = 2, col = "#2F5D50", main = "-x² + 4")
+par(op)                                          # volta às configurações antigas
+@
+
+O \code{par} devolve as configurações que trocou; \code{par(op)} as restaura. Sem isso, no
+RStudio, os gráficos seguintes continuariam divididos em três.
+
+Para guardar um gráfico num arquivo, \code{png} abre o arquivo, os comandos desenham nele e
+\code{dev.off} fecha e grava. O arquivo vai para a pasta de trabalho do R (no
+RStudio, a que aparece no alto do painel \emph{Console}):
+
+<<c9_salvar, results="hide", fig.show="hide", titulo="Salvando um gráfico em arquivo">>=
+png("parabola.png", width = 800, height = 500)   # abre o arquivo (tamanho em pixels)
+curve(x^2 - 4*x + 3, -1, 5, lwd = 2)             # desenha
+dev.off()                                        # fecha e grava o arquivo
+@
+
+\begin{atento}
+Sem o \code{dev.off()}, o arquivo fica vazio ou incompleto. No RStudio, também dá para exportar
+pelo botão \emph{Export} do painel \emph{Plots}.
+\end{atento}
+
+\subsection{Exercícios}
+\begin{desafio}
+Escreva \code{eh\_crescente(f, x)}, que devolve \code{TRUE} se os valores de \code{f} numa grade
+\code{x} (em ordem crescente) só aumentam (use \code{diff} e \code{all}). Esperado: \code{TRUE}
+para $3x-6$ e \code{FALSE} para $-2x+1$ em \code{seq(-5, 5, by = 0.1)}; para $x^2$, \code{TRUE} em
+\code{seq(0, 5, by = 0.1)} e \code{FALSE} em \code{seq(-5, 5, by = 0.1)}.
+\end{desafio}
+
+\begin{desafio}
+Escreva $g(x)=\sqrt x/(x-5)$ como uma função do R que não mostra aviso (troque a entrada proibida
+por \code{NaN}). Na grade \code{-2:8}: (a) guarde os valores de \code{g}; (b) com
+\code{is.nan}, conte quantos são \code{NaN} (esperado: 2) e quantos são infinitos (esperado: 1);
+(c) liste os $x$ do domínio (esperado: \code{0 1 2 3 4 6 7 8}).
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{mae(real, prev)}, o erro absoluto médio, e \code{pior(real, prev)}, a posição do
+maior erro absoluto (use \code{which}). Com \code{real <- c(52, 48, 61, 55, 70, 66)} e
+\code{prev <- c(50, 50, 58, 57, 62, 65)}, o esperado é 3 e 5.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{limita(x, lo, hi)}, vetorizada com \code{ifelse}, que troca os valores abaixo de
+\code{lo} por \code{lo} e os acima de \code{hi} por \code{hi}. Esperado:
+\code{limita(c(-3, 0.5, 7, 1), 0, 1)} dá \code{0.0 0.5 1.0 1.0}. Desenhe \code{limita(x, 0, 1)}
+entre $-1$ e 2 com \code{plot(..., type = "l")}.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{afim2(p, q)}, que recebe dois pontos como vetores \code{c(x, y)} e devolve
+\code{c(a = , b = )}. Se os dois pontos tiverem o mesmo $x$, mostre com \code{cat} a mensagem
+\code{reta vertical: não é função} e devolva \code{c(a = NA, b = NA)}. Esperado:
+\code{afim2(c(1, 5), c(3, 11))} dá \code{a = 3} e \code{b = 2}; \code{afim2(c(2, 1), c(2, 4))}
+mostra a mensagem.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{vertice(a, b, c)}, que devolve \code{c(xv = , yv = )} usando \code{optimize} no
+intervalo \code{c(-1000, 1000)}, com \code{maximum = a < 0}, e arredonda com 4 casas. Esperado:
+\code{3 -1} para $(1,-6,8)$, \code{2 20} para $(-5,20,0)$ e \code{-0.75 -2.125} para $(2,3,-1)$.
+Confira cada caso com $x_v=-b/(2a)$.
+\end{desafio}
+
+\begin{desafio}
+Desenhe no mesmo gráfico $x$, $x^2$ e $\sqrt x$ em $[0,2]$ (uma grade e \code{plot} com
+\code{lines}), com uma legenda, e marque com \code{points} os pontos em que as três se encontram.
+Ache esses pontos pelo código: na grade \code{seq(0, 2, by = 0.01)}, os $x$ em que
+\code{abs(x - x\^{}2) < 1e-9} (esperado: \code{0 1}).
+\end{desafio}
+
+\begin{desafio}
+Com \code{op <- par(mfrow = c(1, 2))}, desenhe lado a lado a reta que passa por $(0;\,-4)$ e
+$(2;\,0)$, criada com a \code{reta}, e a parábola $x^2-4x+3$, ambas em $[-1,5]$. Marque com
+\code{points} o zero da reta (achado com \code{uniroot}) e o vértice da parábola (achado com
+\code{optimize}) e escreva ``zero'' e ``vértice'' ao lado deles com \code{text}. No fim, volte
+às configurações antigas com \code{par(op)}.
+\end{desafio}
+
+\subsection{Desafios}
+Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
+
+\begin{desafio}[\ -- Retrato de uma parábola]
+Escreva \code{desenha\_parabola(a, b, c)}, que: (a) acha o vértice com \code{optimize}
+(\code{maximum = a < 0}) e as raízes com a \code{raizes\_2grau}; (b) desenha a parábola numa
+grade de $x_v-4$ a $x_v+4$, com \code{plot(type = "l")}; (c) marca o vértice e as raízes com
+\code{points}, o eixo de simetria com \code{abline(v = , lty = 2)} e escreve as coordenadas do
+vértice com \code{text}; (d) põe uma legenda com ``vértice'', ``raízes'' e ``eixo''
+e, no título (\code{main}), a quantidade de raízes reais; (e) devolve, com \code{invisible},
+\code{c(xv = , yv = )}. Teste lado a lado com $(1,-4,3)$ e $(-1,2,-5)$ (esta não tem raiz real).
+\end{desafio}
+
+\begin{desafio}[\ -- A melhor reta por força bruta]
+Com \code{set.seed(42); x <- 1:10; y <- round(2*x + 1 + runif(10, -1.5, 1.5), 2)}: (a) monte
+todos os pares $(a;\,b)$ com \code{a} em \code{seq(0, 4, by = 0.01)} e \code{b} em
+\code{seq(-3, 5, by = 0.01)}, usando \code{rep} com \code{times} e \code{each}; (b) para cada
+par, calcule a soma dos erros ao quadrado $\sum(y_i-ax_i-b)^2$ (um laço nos 10 pontos, vetorizado
+nos pares); (c) ache o par de menor soma com \code{which} (esperado: $a=1{,}91$, $b=1{,}90$ e
+soma 4,7996); (d) compare com a soma da reta que passa pelo primeiro e pelo último ponto
+(\code{reta}); (e) desenhe os pontos e as duas retas, com legenda. Em \code{abline}, \code{a} é o
+valor em $x=0$ e \code{b} a inclinação: \code{abline(a = 1.90, b = 1.91)}.
+\end{desafio}
+
+\begin{desafio}[\ -- Conta de água por faixas]
+Uma companhia cobra R\$ 15,00 fixos mais R\$ 4,00 por m$^3$ até 10\,m$^3$, R\$ 6,50 por m$^3$
+entre 10 e 20\,m$^3$ e R\$ 9,00 por m$^3$ acima de 20\,m$^3$ (cada faixa só sobre o que passa do
+limite anterior). (a) Escreva \code{conta(v)}, vetorizada com \code{ifelse}; esperado:
+\code{conta(c(8, 15, 30))} dá \code{47.0 87.5 210.0}. (b) Desenhe a conta de 0 a 35\,m$^3$, com
+as mudanças de faixa marcadas por \code{abline(v = , lty = 2)}. (c) Com \code{uniroot}, ache o
+consumo que custa R\$ 150,00 (esperado: cerca de 23,33\,m$^3$). (d) Uma tarifa plana cobra
+R\$ 15,00 mais R\$ 5,50 por m$^3$: desenhe-a no mesmo gráfico, com legenda, e ache com
+\code{uniroot} o consumo a partir do qual ela fica mais barata (esperado: cerca de
+21,43\,m$^3$).
+\end{desafio}

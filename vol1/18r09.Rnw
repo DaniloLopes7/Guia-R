@@ -1,0 +1,183 @@
+\respcap{9}{Funções I}
+\resp{9.1}
+<<r09_1, titulo="A função só cresce na grade?">>=
+eh_crescente <- function(f, x) all(diff(f(x)) > 0)   # cada valor maior que o anterior
+x <- seq(-5, 5, by = 0.1)
+q <- function(x) x^2
+c(eh_crescente(function(x) 3*x - 6, x), eh_crescente(function(x) -2*x + 1, x))
+c(eh_crescente(q, seq(0, 5, by = 0.1)), eh_crescente(q, x))
+@
+O \code{diff} dá a variação entre vizinhos da grade. É um teste na grade: entre dois pontos a
+função poderia descer sem ser vista.
+
+\resp{9.2}
+<<r09_2, titulo="O domínio de raiz de x sobre x - 5">>=
+g <- function(x) sqrt(ifelse(x >= 0, x, NaN)) / (x - 5)
+x <- -2:8
+v <- g(x)
+c(nan = sum(is.nan(v)), inf = sum(!is.nan(v) & abs(v) == Inf))
+x[!is.nan(v) & abs(v) < Inf]
+@
+O \code{!is.nan(v)} vem antes porque \code{abs(NaN) == Inf} dá \code{NA}, e não \code{FALSE}; com
+o \code{\&}, \code{FALSE \& NA} dá \code{FALSE}.
+
+\resp{9.3}
+<<r09_3, titulo="Erro absoluto médio e o pior erro">>=
+mae <- function(real, prev) mean(abs(real - prev))
+pior <- function(real, prev) which(abs(real - prev) == max(abs(real - prev)))
+real <- c(52, 48, 61, 55, 70, 66)
+prev <- c(50, 50, 58, 57, 62, 65)
+c(mae(real, prev), pior(real, prev))
+@
+Os erros absolutos são 2, 2, 3, 2, 8 e 1: a média é 3, e o maior erro (8) está na posição 5.
+
+\resp{9.4}
+<<r09_4, fig.show="hide", titulo="Limitar valores a uma faixa">>=
+limita <- function(x, lo, hi) ifelse(x < lo, lo, ifelse(x > hi, hi, x))
+limita(c(-3, 0.5, 7, 1), 0, 1)
+x <- seq(-1, 2, by = 0.01)
+plot(x, limita(x, 0, 1), type = "l", lwd = 2)
+@
+O gráfico (não mostrado aqui) é uma rampa entre dois patamares.
+
+\resp{9.5}
+<<r09_5, titulo="Coeficientes da reta por dois pontos">>=
+afim2 <- function(p, q) {
+  if (p[1] == q[1]) {                 # mesmo x: reta vertical
+    cat("reta vertical: não é função\n")
+    return(c(a = NA, b = NA))
+  }
+  a <- (q[2] - p[2]) / (q[1] - p[1])
+  c(a = a, b = p[2] - a * p[1])
+}
+afim2(c(1, 5), c(3, 11))
+afim2(c(2, 1), c(2, 4))
+@
+O \code{return} encerra a função logo depois da mensagem, sem dividir por $x_2-x_1=0$. A
+comparação com \code{==} vale para $x$ exatos; com decimais, use \code{all.equal}.
+
+\resp{9.6}
+<<r09_6, titulo="O vértice com optimize">>=
+vertice <- function(a, b, c) {
+  f <- function(x) a*x^2 + b*x + c
+  o <- optimize(f, c(-1000, 1000), maximum = a < 0)
+  xv <- if (a < 0) o$maximum else o$minimum   # o nome muda com maximum
+  round(c(xv = xv, yv = o$objective), 4)
+}
+c(vertice(1, -6, 8), vertice(-5, 20, 0), vertice(2, 3, -1))
+c(-(-6) / (2 * 1), -20 / (2 * -5), -3 / (2 * 2))   # conferência: -b/(2a)
+@
+Quando \code{maximum = TRUE}, o $x$ vem em \code{\$maximum}; por isso o \code{if}.
+
+\resp{9.7}
+<<r09_7, fig.show="hide", titulo="Três funções e os encontros">>=
+x <- seq(0, 2, by = 0.01)
+e <- x[abs(x - x^2) < 1e-9 & abs(x - sqrt(x)) < 1e-9]   # as três iguais
+e
+plot(x, x, type = "l", ylab = "y", ylim = c(0, 4))
+lines(x, x^2, col = "red")
+lines(x, sqrt(x), col = "blue")
+points(e, e, pch = 19)
+legend("topleft", c("x", "x²", "raiz de x"), col = c("black", "red", "blue"), lty = 1)
+@
+Em $(0;\,0)$ e $(1;\,1)$, $x=x^2=\sqrt x$. A tolerância evita o \code{==} entre decimais. O
+gráfico não é mostrado aqui.
+
+\resp{9.8}
+<<r09_8, fig.show="hide", titulo="Zero da reta e vértice da parábola">>=
+g <- reta(0, -4, 2, 0)
+f <- function(x) x^2 - 4*x + 3
+z <- uniroot(g, c(-1, 5))$root
+o <- optimize(f, c(-1, 5))
+op <- par(mfrow = c(1, 2))
+curve(g, -1, 5)                        # curve aceita o nome de uma função
+points(z, 0, pch = 19)
+text(z, 0, "zero", pos = 4)
+curve(f, -1, 5)
+points(o$minimum, o$objective, pch = 19)
+text(o$minimum, o$objective, "vértice", pos = 3)
+par(op)                                # desfaz a divisão em dois
+@
+O \code{uniroot} acha o zero da reta, em $x=2$, e o \code{optimize} acha o vértice da
+parábola, em $(2;\,-1)$. No \code{text}, \code{pos = 4} põe o rótulo à direita do ponto e \code{pos = 3},
+acima dele. O gráfico não é mostrado aqui.
+
+\resp{9.9}
+<<r09_9, fig.height=2.5, fig.show="hold", titulo="Desafio: retrato de uma parábola">>=
+desenha_parabola <- function(a, b, c) {
+  f <- function(x) a*x^2 + b*x + c
+  o <- optimize(f, c(-1000, 1000), maximum = a < 0)
+  xv <- round(if (a < 0) o$maximum else o$minimum, 4)
+  yv <- f(xv)
+  r <- raizes_2grau(a, b, c)
+  x <- seq(xv - 4, xv + 4, by = 0.05)
+  titulo <- if (length(r) == 1) "1 raiz real" else paste(length(r), "raízes reais")
+  plot(x, f(x), type = "l", ylab = "y", main = titulo,
+       ylim = range(f(x), 2*f(x) - yv, yv - 0.4*(f(x) - yv)))   # folga
+  abline(h = 0, col = "gray80")
+  abline(v = xv, lty = 2, col = "gray50")              # eixo de simetria
+  points(xv, yv, pch = 17, cex = 1.3)
+  yt <- yv - 0.15*(f(xv + 4) - yv)                    # um pouco para o lado fechado
+  text(xv, yt, paste0("(", xv, "; ", yv, ")"), pos = 4, cex = 0.8)
+  if (length(r) > 0) points(r, f(r), pch = 19, col = "#A4512B")
+  canto <- if (a > 0) "topleft" else "bottomleft"       # o lado aberto da parábola
+  # na legenda, NA em pch ou lty quer dizer "sem símbolo" ou "sem linha"
+  legend(canto, c("vértice", "raízes", "eixo"), pch = c(17, 19, NA),
+         lty = c(NA, NA, 2), col = c("black", "#A4512B", "gray50"),
+         bty = "n", cex = 0.7, inset = c(0.08, 0))
+  invisible(c(xv = xv, yv = yv))
+}
+op <- par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+v1 <- desenha_parabola(1, -4, 3)
+v2 <- desenha_parabola(-1, 2, -5)
+par(op)
+c(v1, v2)
+@
+O \code{invisible} devolve o vértice sem imprimi-lo. Sem raiz real, a \code{raizes\_2grau}
+devolve um vetor vazio, e o \code{if} evita marcar pontos. O \code{ylim} dá folga ao gráfico:
+o dobro da altura no lado aberto da parábola, onde fica a legenda, e 40\% do outro lado, onde
+fica o rótulo do vértice, à direita do eixo.
+
+\resp{9.10}
+<<r09_10, fig.show="hide", titulo="Desafio: a melhor reta por força bruta">>=
+set.seed(42)
+x <- 1:10
+y <- round(2*x + 1 + runif(10, -1.5, 1.5), 2)
+a <- seq(0, 4, by = 0.01)
+b <- seq(-3, 5, by = 0.01)
+A <- rep(a, times = length(b))       # todos os pares (a; b)
+B <- rep(b, each = length(a))
+s <- 0
+for (i in seq_along(x)) s <- s + (y[i] - A*x[i] - B)^2   # vetorizado nos pares
+k <- which(s == min(s))
+c(a = A[k], b = B[k], soma = min(s))
+r <- reta(x[1], y[1], x[10], y[10])  # primeiro e último ponto
+sum((y - r(x))^2)
+plot(x, y, pch = 19)
+abline(a = B[k], b = A[k])
+lines(x, r(x), lty = 2)
+legend("topleft", c("menor soma", "1º e último ponto"), lty = c(1, 2))
+@
+São 321\,201 pares, e o laço passa só pelos 10 pontos: cada volta soma o erro de um ponto para
+todos os pares de uma vez. A reta pelas pontas ignora os pontos do meio e tem soma maior. O
+gráfico não é mostrado aqui.
+
+\resp{9.11}
+<<r09_11, fig.show="hide", titulo="Desafio: conta de água por faixas">>=
+conta <- function(v) {
+  15 + ifelse(v <= 10, 4*v,
+       ifelse(v <= 20, 40 + 6.5*(v - 10),     # 40: as 10 primeiras a R$ 4,00
+                       105 + 9*(v - 20)))     # 105 = 40 + 10 * 6,50
+}
+conta(c(8, 15, 30))
+v <- seq(0, 35, by = 0.1)
+plot(v, conta(v), type = "l", xlab = "m³", ylab = "R$")
+abline(v = c(10, 20), lty = 2)
+plana <- function(v) 15 + 5.5*v
+lines(v, plana(v), col = "red")
+legend("topleft", c("por faixas", "plana"), col = c("black", "red"), lty = 1)
+uniroot(function(v) conta(v) - 150, c(0, 50))$root
+uniroot(function(v) conta(v) - plana(v), c(15, 50))$root
+@
+O empate é o zero da diferença; o intervalo começa em 15 porque, em $v=0$, as duas tarifas
+também empatam (R\$ 15,00). O gráfico não é mostrado aqui.

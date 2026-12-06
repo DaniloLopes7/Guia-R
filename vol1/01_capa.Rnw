@@ -1,0 +1,199 @@
+\begin{document}
+<<setup, include=FALSE>>=
+library(knitr)
+opts_chunk$set(comment = "##", fig.align = "center", fig.width = 6.4, fig.height = 3.2,
+               out.width = "0.84\\linewidth", dev = "cairo_pdf", tidy = FALSE,
+               size = "footnotesize", error = FALSE, par = TRUE, collapse = TRUE)
+options(width = 80, OutDec = ".", scipen = 0)
+knit_hooks$set(par = function(before, options, envir) {
+  if (before) par(mar = c(4, 4, 1.8, 1), mgp = c(2.4, 0.7, 0), las = 1, tcl = -0.3,
+                  cex.axis = 0.85, bty = "n", family = "HankenGrotesk", font.main = 1,
+                  cex.main = 1, col.main = "#141414", col.axis = "#5D5D5A",
+                  col.lab = "#3A3A38", fg = "#8E8E89")
+})
+# cada bloco recebe o título da opção 'titulo'; blocos curtos não se dividem entre páginas
+bloco_original <- knit_hooks$get("chunk")
+knit_hooks$set(chunk = function(x, options) {
+  tit <- if (!is.null(options$titulo)) options$titulo else "Código R"
+  tit <- gsub("([_%&#$])", "\\\\\\1", tit)
+  corpo <- regmatches(x, regexpr("\\\\begin\\{kframe\\}[\\s\\S]*?\\\\end\\{kframe\\}", x, perl = TRUE))
+  linhas <- if (length(corpo)) lengths(regmatches(corpo, gregexpr("\n", corpo))) else 0
+  modo <- if (linhas > 30) "breakable" else "unbreakable"
+  paste0("\\def\\cbtitle{", tit, "}\\def\\cbmodo{", modo, "}", bloco_original(x, options))
+})
+@
+% =============================== CAPA ===============================
+\thispagestyle{vazia}
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=south west,inner sep=0] at (current page.south west)
+       {\includegraphics[width=\paperwidth,height=\paperheight]{capa_full.png}};
+  % selo do ciclo
+  \node[circle,fill=leaf,minimum size=2.9cm,inner sep=0,align=center,text=white]
+       (selo) at ([xshift=-31mm,yshift=-46mm]current page.north east)
+       {{\display\fontsize{40}{40}\selectfont 1º}\\[2pt]{\grot\bfseries\fontsize{9.5}{11}\selectfont\addfontfeature{LetterSpace=18}CICLO}};
+  \draw[leaf,line width=0.7pt] (selo) circle (1.66cm);
+  % texto
+  \node[anchor=north west,inner sep=0,text width=15cm] at ([xshift=26mm,yshift=-28mm]current page.north west) {%
+    {\iconequadro\enspace\rotulo{leaf}{VOLUME 1 \textperiodcentered\ PRIMEIRO CICLO}}\par\vspace{14pt}
+    {\display\fontsize{64}{64}\selectfont\esp\color{ink}Linguagem R}\par\vspace{6pt}
+    {\display\itshape\fontsize{24}{29}\selectfont\esp\color{ink2}do primeiro comando aos sistemas}\par\vspace{12pt}
+    {\color{leaf}\rule{2.4cm}{1.4pt}}\par\vspace{9pt}
+    {\grot\fontsize{8.4}{11}\selectfont\addfontfeature{LetterSpace=10}\color{leaf}COMANDOS BÁSICOS \textperiodcentered\ CONJUNTOS \textperiodcentered\ NÚMEROS \textperiodcentered\ ÁLGEBRA \textperiodcentered\ FUNÇÕES \textperiodcentered\ SISTEMAS}\par\vspace{12pt}
+    {\grot\bfseries\normalsize\color{ink}Danilo Almeida Lopes}\enspace{\grot\small\color{ink3}\textperiodcentered\enspace Edição 2026}};
+\end{tikzpicture}
+\null\clearpage
+
+% ============================ AUTORIA ===============================
+\thispagestyle{vazia}
+\newcommand{\iniciais}[1]{\tikz[baseline=(c.base)]\node[circle,fill=leaf,text=white,minimum size=1.5cm,
+  inner sep=0](c){\display\fontsize{20}{20}\selectfont #1};}
+\newcommand{\coautor}[4]{% iniciais, nome, função, descrição + contatos
+  \begin{tcolorbox}[caixa,colback=white,borderline={0.6pt}{0pt}{line},left=14pt,right=14pt,top=12pt,bottom=12pt]
+  \begin{tabular}{@{}m{1.7cm}@{\hspace{10pt}}m{12.2cm}@{}}
+  \iniciais{#1} &
+  {\grot\bfseries\scriptsize\color{leaf}\addfontfeatures{LetterSpace=16}\MakeUppercase{#3}}\par\vspace{3pt}
+  {\display\fontsize{22}{26}\selectfont #2}\par\vspace{5pt}
+  {\small\color{ink2}#4}
+  \end{tabular}
+  \end{tcolorbox}}
+\newcommand{\coautorsimples}[3]{% nome, função, descrição + contatos (sem iniciais)
+  \begin{tcolorbox}[caixa,colback=white,borderline={0.6pt}{0pt}{line},left=16pt,right=16pt,top=12pt,bottom=12pt]
+  {\grot\bfseries\scriptsize\color{leaf}\addfontfeatures{LetterSpace=16}\MakeUppercase{#2}}\par\vspace{3pt}
+  {\display\fontsize{22}{26}\selectfont #1}\par\vspace{5pt}
+  {\small\color{ink2}#3}
+  \end{tcolorbox}}
+\vspace*{3.4cm}
+\rotulo{leaf}{SOBRE ESTE GUIA}\par\vspace{10pt}
+{\display\fontsize{34}{38}\selectfont Elaborado por}\par\vspace{18pt}
+
+\coautor{DL}{Danilo Almeida Lopes}{Idealização, elaboração e construção}{Estudante de Tecnologia em
+Ciência de Dados na Fatec Rubens Lara (Baixada Santista). Idealizou o projeto, elaborou o conteúdo
+-- texto, exemplos, códigos em R e exercícios -- e construiu o guia.\par\vspace{6pt}
+{\grot\small\begin{tabular}{@{}>{\color{ink3}}l l@{}}
+GitHub   & \href{https://github.com/DaniloLopes7}{\color{leaf}github.com/DaniloLopes7}\\
+LinkedIn & \href{https://linkedin.com/in/danlopes7}{\color{leaf}linkedin.com/in/danlopes7}\\
+\end{tabular}}}
+
+\vspace{16pt}
+\begin{tcbraster}[raster columns=2,raster equal height=rows,raster column skip=5mm]
+\begin{tcolorbox}[caixa,colback=tint]
+{\grot\bfseries\scriptsize\color{leaf}\addfontfeatures{LetterSpace=16}PARA QUEM É ESTE GUIA}\par\vspace{4pt}
+\small\raggedright Para quem quer aprender a programar em R para a Ciência de Dados, partindo
+dos temas de matemática do primeiro ciclo: estudantes, profissionais de outras áreas e curiosos
+por dados. Não é preciso saber programar -- o Capítulo 1 começa do zero.
+\end{tcolorbox}
+\begin{tcolorbox}[caixa,colback=tint]
+{\grot\bfseries\scriptsize\color{leaf}\addfontfeatures{LetterSpace=16}COMO FOI PRODUZIDO}\par\vspace{4pt}
+\small\raggedright Todo o código em R foi executado no R 4.3; resultados e gráficos foram gerados
+com o pacote \code{knitr}. Diagramação em \LaTeX\ com Newsreader, Hanken Grotesk e Fira Mono. A
+arte da capa é um herbário desenhado por código e convertido em pontos.
+\end{tcolorbox}
+\end{tcbraster}
+
+\begin{observacao}
+Encontrou um erro, tem uma dúvida ou uma sugestão para a próxima edição? Fale comigo pelo
+LinkedIn. Os códigos de todos os capítulos podem ser copiados direto do PDF.
+\end{observacao}
+\vfill
+{\color{line}\rule{\linewidth}{0.6pt}}\par\vspace{6pt}
+{\grot\small\color{ink3}Santos/SP \textperiodcentered\ Dezembro de 2026}
+\clearpage
+
+% ============================ COAUTORES =============================
+\thispagestyle{vazia}
+\vspace*{3.4cm}
+\rotulo{leaf}{COAUTORES}\par\vspace{10pt}
+{\display\fontsize{34}{38}\selectfont Com a colaboração de}\par\vspace{8pt}
+{\color{ink2}Este guia foi construído a seis mãos. Além do autor, que idealizou e elaborou o projeto, dois colaboradores
+cuidaram de etapas essenciais para que ele chegasse pronto ao leitor.}\par\vspace{18pt}
+
+\coautor{IW}{Isaac Cristopher Lona Wu}{Experimentação de layout}{Testou e comparou propostas de
+diagramação -- tipografia, caixas, blocos de código e capas -- até chegar à forma final do guia.}
+
+\vspace{4pt}
+\coautor{VS}{Vitor Lisboa Durval Souza}{Teste dos códigos}{Executou e conferiu os códigos em R
+elaborados para o guia, checando se cada saída corresponde ao que o texto explica.\par\vspace{6pt}
+{\grot\small\begin{tabular}{@{}>{\color{ink3}}l l@{}}
+GitHub   & \href{https://github.com/Vitor-lisboa}{\color{leaf}github.com/Vitor-lisboa}\\
+LinkedIn & \href{https://www.linkedin.com/in/vitor-lisboa-d-souza-1a37313b2/}{\color{leaf}linkedin.com/in/vitor-lisboa-d-souza-1a37313b2}\\
+\end{tabular}}}
+\vfill
+{\color{line}\rule{\linewidth}{0.6pt}}\par\vspace{6pt}
+{\grot\small\color{ink3}Linguagem R \textperiodcentered\ Volume 1 \textperiodcentered\ Primeiro ciclo}
+\clearpage
+
+% ============================== SUMÁRIO =============================
+\thispagestyle{vazia}
+\vspace*{1.4cm}
+{\display\fontsize{32}{37}\selectfont Sumário}\par\vspace{10pt}
+{\color{line}\rule{\linewidth}{0.6pt}}
+\makeatletter\@starttoc{toc}\makeatother
+\clearpage
+
+% ============================ COMO USAR =============================
+\thispagestyle{plain}
+\markboth{Como usar este guia}{}
+\vspace*{1.4cm}
+{\grot\bfseries\footnotesize\color{leaf}\addfontfeatures{LetterSpace=18}ANTES DE COMEÇAR}\par\vspace{8pt}
+{\display\fontsize{32}{37}\selectfont Como usar este guia}\par\vspace{16pt}
+{\color{line}\rule{\linewidth}{0.6pt}}\par\vspace{6pt}
+
+Esta série ensina a linguagem R e está dividida em volumes, um para cada ciclo de estudo. Em
+cada volume, os temas de matemática do ciclo são o ponto de partida para aprender R: o conceito
+aparece num lembrete de uma ou duas frases, e o resto é código. Este \textbf{Volume 1} cobre o
+primeiro ciclo: começa pelos comandos básicos do R e segue com teoria dos conjuntos, conjuntos
+numéricos, inteiros e racionais, potências e radicais, regra de três, produtos notáveis e
+fatoração, primos, polinômios e equações, MDC, MMC e inequações, funções e sistemas de equações --
+até os mínimos quadrados com \code{lm}, a ponte para a regressão. Cada recurso do R entra quando
+um tema precisa dele e é ligado à prática de Ciência de Dados.
+
+\subsubsection*{Roteiro}
+{\setlength{\parskip}{0pt}
+\par\noindent\hangindent=2cm\hangafter=1\makebox[2cm][l]{\grot\small\color{leaf}PARTE I}Fundamentos: os comandos básicos do R (contas, resto, funções prontas, variáveis, vetores, valores lógicos e funções próprias); vetores como conjuntos; tipos numéricos, valores especiais e ponto flutuante; decisões e laços (\code{if}, \code{while}, \code{for}) com inteiros, frações e a função \code{mdc}.\par\vspace{6pt}
+\par\noindent\hangindent=2cm\hangafter=1\makebox[2cm][l]{\grot\small\color{leaf}PARTE II}Leis algébricas: potências vetorizadas, notação científica e binário; regra de três e polinômios como funções e vetores de coeficientes; primos, \code{sapply}, sorteios e raízes com \code{polyroot} e \code{uniroot}; recursão, \code{Reduce} e inequações resolvidas numa grade de valores.\par\vspace{6pt}
+\par\noindent\hangindent=2cm\hangafter=1\makebox[2cm][l]{\grot\small\color{leaf}PARTE III}Funções e sistemas: funções vetorizadas e gráficos em camadas; sistemas como matrizes, \code{solve} e escalonamento; inversa de matriz e mínimos quadrados com \code{lm}; funções que recebem e devolvem funções, composição e inversa numérica.\par\vspace{6pt}
+}
+
+\subsubsection*{Lendo os blocos de código}
+Todos os códigos em R foram \textbf{executados de verdade}; os resultados e gráficos que você vê são a
+saída real do R. Cada bloco tem um título que resume o que ele faz:
+
+<<exemplo_bloco, titulo="Criando um vetor e calculando a média">>=
+# Linhas que começam com # são comentários: o R as ignora
+x <- c(2, 4, 6)       # cria um vetor com três números
+mean(x)               # calcula a média
+@
+
+As linhas com \code{\#\#} são a \textbf{saída} do R: ao digitar no seu computador, copie apenas o
+código. O \code{[1]} indica que aquele é o primeiro elemento do resultado. Para copiar um bloco,
+selecione o texto no PDF e cole no RStudio.
+
+\par\vspace{10pt}
+\noindent\begin{minipage}{\linewidth}
+\subsubsection*{As caixas}
+\begin{tcbraster}[raster columns=2,raster equal height=rows,raster column skip=5mm,raster row skip=3mm,
+  raster before skip=4pt,raster after skip=8pt]
+\begin{definicao}\raggedright Um conceito de R: vetor, tipo, laço, função.\end{definicao}
+\begin{observacao}\raggedright Detalhes e comentários extras.\end{observacao}
+\begin{exemplo}\raggedright Um problema do tema resolvido em R, passo a passo.\end{exemplo}
+\begin{conexao}\raggedright Onde aquele recurso aparece no trabalho com dados.\end{conexao}
+\begin{atento}\raggedright Armadilhas do R e erros comuns.\end{atento}
+\begin{tcolorbox}[caixa,colback=white,borderline={0.8pt}{0pt}{leaf!45}]
+\iconequadro\enspace\rotulo{leaf}{EXERCÍCIO}\par\vspace{2pt}
+\raggedright Exercícios e desafios no fim de cada capítulo, com respostas no Apêndice B.
+\end{tcolorbox}
+\end{tcbraster}
+\end{minipage}
+
+\subsubsection*{Exercícios, desafios e respostas}
+Cada capítulo abre com uma capa própria e um resumo ``Neste capítulo'' e termina com duas listas.
+Os \textbf{Exercícios} são a prática: cada um pede um pedaço de código -- uma função, um filtro, um
+laço, um gráfico -- e treina um recurso de cada vez, em dificuldade crescente. Os
+\textbf{Desafios} são problemas de várias etapas, que juntam o capítulo com os anteriores. Nenhum
+deles se resolve digitando uma conta, e todos usam só o que já foi ensinado até ali.
+
+O \textbf{Apêndice A} traz desafios de revisão que integram os Capítulos 1 a 8, com uma bateria de
+inequações resolvidas no R. O \textbf{Apêndice B} tem as respostas comentadas, com o código
+completo e executado. Algumas funções criadas nos capítulos, como \code{mdc} e \code{eh\_primo},
+voltam mais adiante: guarde o seu código. Tente cada exercício \textbf{antes} de olhar a resposta:
+errar no R não quebra nada.

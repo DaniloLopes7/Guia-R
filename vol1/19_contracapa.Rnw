@@ -1,0 +1,18 @@
+% ============================ CONTRACAPA ============================
+\clearpage\thispagestyle{vazia}\InputIfFileExists{revisao.tex}{}{\def\revisao{Rev. 0}\def\revdata{--}}
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=south west,inner sep=0] at (current page.south west)
+       {\includegraphics[width=\paperwidth,height=\paperheight]{contra_full.png}};
+  \node[anchor=north west,inner sep=0,text width=13.2cm,align=left] at ([xshift=26mm,yshift=-34mm]current page.north west) {%
+    \color{white}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000
+    {\rotulo{white!70!black}{LINGUAGEM R \textperiodcentered\ VOLUME 1 \textperiodcentered\ PRIMEIRO CICLO}}\par\vspace{16pt}
+    {\display\fontsize{25}{31}\selectfont\esp Aprender a programar em R a partir dos temas do primeiro ciclo.}\par\vspace{16pt}
+    {\fontsize{11.5}{16.5}\selectfont\esp\color{white!78!black}
+    Conjuntos viram vetores. Inequações viram filtros. O MDC vira um laço, e um sistema linear
+    vira uma matriz que abre caminho para a regressão. Este primeiro volume parte dos temas do
+    primeiro ciclo -- conjuntos, números, leis algébricas, funções e sistemas -- para ensinar R:
+    vetores, decisões e laços, funções próprias, gráficos e matrizes, sempre ligados à Ciência de
+    Dados, com todos os códigos executados e 152 exercícios e desafios com respostas comentadas.}\par\vspace{22pt}
+    {\grot\small\esp\color{white!60!black}Danilo Almeida Lopes \textperiodcentered\ Edição 2026 \textperiodcentered\ \revisao\ (\revdata)}};
+\end{tikzpicture}
+\null

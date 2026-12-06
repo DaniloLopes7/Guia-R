@@ -1,0 +1,328 @@
+% =====================================================================
+\capitulo{Regra de três, produtos notáveis e fatoração}{Regra de três direta, inversa e composta como funções, identidades conferidas em vetores, polinômios como vetores de coeficientes, outer, fatoração por busca e o z-score com sd}
+
+Neste capítulo a regra de três vira um par de funções, que se encadeiam para resolver a regra de
+três composta. Depois, você vai conferir produtos notáveis em muitos valores de uma vez, guardar
+um polinômio num vetor de coeficientes, avaliá-lo e multiplicá-lo com laços e com
+\code{outer}, e fatorar trinômios procurando os fatores inteiros por busca. No fim, o desvio-padrão
+\code{sd} entra na padronização de dados.
+
+\subsection{Regra de três como função}
+Se $a$ corresponde a $b$, o valor que corresponde a $c$ é $bc/a$ quando as grandezas são
+diretamente proporcionais (a razão é constante) e $ab/c$ quando são inversamente proporcionais (o
+produto é constante). A \code{regra3} do Capítulo 4 escolhia o caso com um argumento lógico; aqui
+cada caso ganha uma função com nome próprio:
+
+<<c6_regra3, titulo="As funções regra3_direta() e regra3_inversa()">>=
+regra3_direta  <- function(a, b, c) b * c / a    # razão constante
+regra3_inversa <- function(a, b, c) a * b / c    # produto constante
+regra3_direta(4, 10, 6)       # 4 canetas custam R$ 10; quanto custam 6?
+regra3_inversa(6, 10, 4)      # 6 operários levam 10 dias; quanto levam 4?
+regra3_direta(4, 10, 1:8)     # a tabela de preços de 1 a 8 canetas
+@
+
+As duas funções são vetorizadas: com \code{c = 1:8}, a conta é feita para cada quantidade, e sai
+a tabela inteira de preços, de R\$ 2,50 em R\$ 2,50. Como na \code{regra3}, quem usa a função é
+que decide se as grandezas são diretas ou inversas.
+
+\subsubsection{Regra de três composta}
+Com mais de duas grandezas, comparamos cada uma com a grandeza procurada, uma de cada vez. Se 5
+operários, a 8 h/dia, fazem um serviço em 6 dias, quantos dias levam 4 operários a 6 h/dia? Menos
+operários e menos horas por dia pedem mais dias: as duas relações são inversas. Basta encadear as
+chamadas:
+
+<<c6_composta, titulo="Regra de três composta em etapas">>=
+d1 <- regra3_inversa(5, 6, 4)   # 1ª etapa: 4 operários, ainda a 8 h/dia
+d1
+regra3_inversa(8, d1, 6)        # 2ª etapa: as horas passam de 8 para 6
+@
+
+Com 4 operários a 8 h/dia seriam 7,5 dias; reduzindo as horas para 6, são 10 dias. Um \code{for}
+faz as etapas para qualquer número de grandezas: \code{antes} e \code{depois} guardam os valores
+de cada grandeza e o vetor lógico \code{inversa} diz o tipo de cada uma.
+
+<<c6_composta2, titulo="A função regra3_composta()">>=
+regra3_composta <- function(valor, antes, depois, inversa) {
+  for (i in seq_along(antes)) {
+    if (inversa[i]) {
+      valor <- regra3_inversa(antes[i], valor, depois[i])
+    } else {
+      valor <- regra3_direta(antes[i], valor, depois[i])
+    }
+  }
+  valor
+}
+regra3_composta(6, antes = c(5, 8), depois = c(4, 6), inversa = c(TRUE, TRUE))
+@
+
+A cada volta, o \code{valor} é corrigido por uma grandeza; a ordem das etapas não muda o
+resultado. O Capítulo 8 usa a \code{regra3\_composta} num caso com quatro grandezas.
+
+\subsection{Produtos notáveis conferidos num vetor}
+Um produto notável é uma identidade que vale para todo $x$, como $(x+3)^2=x^2+6x+9$. No R, os dois
+lados podem ser calculados para muitos valores de $x$ de uma vez e comparados com
+\code{all.equal} (Capítulo 3); a maior diferença absoluta, \code{max(abs(esq - dir))}, mede o
+tamanho do erro quando a identidade é falsa:
+
+<<c6_notaveis, titulo="Conferindo produtos notáveis">>=
+x <- seq(-3, 3, by = 0.5)
+all.equal((x + 3)^2, x^2 + 6*x + 9)           # quadrado da soma
+all.equal((x + 4) * (x - 4), x^2 - 16)        # soma pela diferença
+all.equal((x + 2)^3, x^3 + 6*x^2 + 12*x + 8)  # cubo da soma
+errado <- x^2 + 9                             # o erro clássico: esquecer o 2ab
+all.equal((x + 3)^2, errado)
+max(abs((x + 3)^2 - errado))
+x[abs((x + 3)^2 - errado) < 1e-9]             # onde os dois lados coincidem
+@
+
+Cada \code{all.equal} compara os 13 valores de \code{x} e devolve um único \code{TRUE}. A forma
+errada falha: a maior diferença é 18, em $x=\pm3$, e os dois lados só coincidem em $x=0$, onde o termo $6x$ que faltou
+vale zero. A comparação com tolerância, \code{abs(...) < 1e-9}, evita o \code{==} entre decimais.
+
+\begin{atento}
+Conferir em muitos valores não prova uma identidade, mas derruba na hora uma identidade falsa:
+basta um \code{x} em que os dois lados diferem. Inclua valores negativos, o zero e decimais no
+vetor de teste, porque muitos erros só aparecem neles.
+\end{atento}
+
+\subsection{Polinômios como vetores de coeficientes}
+Um polinômio como $p(x)=2-3x+x^2$ fica guardado no vetor dos seus coeficientes, em ordem
+\textbf{crescente} de grau: \code{c(2, -3, 1)}. A posição \code{k} guarda o coeficiente de
+$x^{k-1}$. É a mesma convenção que o R usa para achar as raízes de um polinômio, no
+Capítulo 7.
+
+<<c6_avalia, titulo="A função avalia_pol()">>=
+avalia_pol <- function(coef, x) {
+  total <- 0
+  for (k in seq_along(coef)) {
+    total <- total + coef[k] * x^(k - 1)    # soma o termo de grau k - 1
+  }
+  total
+}
+p <- c(2, -3, 1)                            # 2 - 3x + x^2
+avalia_pol(p, 0:4)
+avalia_pol(c(-16, 0, 1), c(-4, 4))          # x^2 - 16: o x falta, coeficiente 0
+@
+
+O laço percorre os coeficientes, e não os valores de \code{x}: como \code{x\^{}(k - 1)} é
+vetorizado, \code{avalia\_pol} recebe um vetor de valores e devolve um vetor de resultados. Um
+termo que falta entra com coeficiente 0, para que cada coeficiente fique na posição certa.
+
+\subsubsection{Multiplicar polinômios}
+Multiplicar dois polinômios é multiplicar cada termo de um por cada termo do outro e juntar os
+termos de mesmo grau. O termo da posição \code{i} de \code{p} (grau $i-1$) vezes o da posição
+\code{j} de \code{q} (grau $j-1$) tem grau $i+j-2$ e vai para a posição \code{i + j - 1} do
+resultado:
+
+<<c6_mult, titulo="A função mult_pol()">>=
+mult_pol <- function(p, q) {
+  r <- numeric(length(p) + length(q) - 1)     # grau do produto = soma dos graus
+  for (i in seq_along(p)) {
+    for (j in seq_along(q)) {
+      r[i + j - 1] <- r[i + j - 1] + p[i] * q[j]
+    }
+  }
+  r
+}
+mult_pol(c(3, 1), c(3, 1))       # (3 + x)^2 = 9 + 6x + x^2
+mult_pol(c(-4, 1), c(4, 1))      # (x - 4)(x + 4) = x^2 - 16
+mult_pol(c(-1, 1), c(1, 1, 1))   # (x - 1)(x^2 + x + 1) = x^3 - 1
+@
+
+Os dois \code{for} encaixados passam por todos os pares \code{(i, j)}: com dois termos em cada
+fator, são 4 produtos. Os resultados são os produtos notáveis da seção anterior, agora como
+vetores de coeficientes.
+
+\begin{definicao}[\ -- \code{outer}]
+\code{outer(x, y)} multiplica cada elemento de \code{x} por cada elemento de \code{y} e devolve
+uma \textbf{tabela}: a linha \code{i} e a coluna \code{j} guardam \code{x[i] * y[j]}. Com um
+terceiro argumento, como \code{outer(x, y, "+")}, a operação muda. As tabelas (matrizes) são o
+assunto dos Capítulos 10 e 11; por ora, basta que um filtro lógico funciona nelas como num vetor.
+\end{definicao}
+
+O \code{outer} monta de uma vez a ``tabela de multiplicação'' de dois polinômios. Uma segunda
+tabela, feita com \code{"+"}, dá o grau de cada produto, e a soma de cada grau sai com um filtro:
+
+<<c6_outer, titulo="Multiplicação com outer">>=
+p <- c(1, 2)                                  # 1 + 2x
+q <- c(-1, 0, 3)                              # -1 + 3x^2
+produtos <- outer(p, q)
+produtos
+graus <- outer(seq_along(p) - 1, seq_along(q) - 1, "+")
+graus
+r <- numeric(max(graus) + 1)
+for (g in 0:max(graus)) r[g + 1] <- sum(produtos[graus == g])
+r
+mult_pol(p, q)
+@
+
+Na tabela \code{graus}, cada casa é a soma dos graus dos dois termos: \code{produtos[graus == 1]}
+pega os dois produtos de grau 1, $-2$ e 0, e a soma vai para a posição 2. O resultado,
+$-1-2x+3x^2+6x^3$, é o mesmo da \code{mult\_pol}.
+
+\begin{observacao}
+Um bom teste para \code{mult\_pol}: o produto avaliado em \code{x} tem de ser igual ao produto
+dos valores, ou seja, \code{avalia\_pol(mult\_pol(p, q), x)} e
+\code{avalia\_pol(p, x) * avalia\_pol(q, x)} dão o mesmo vetor para qualquer \code{x}.
+\end{observacao}
+
+\subsection{Fatoração por busca}
+Fatorar o trinômio $x^2+bx+c$ é escrevê-lo como $(x+r)(x+s)$, com $r+s=b$ e $r\cdot s=c$. Se
+existem inteiros $r$ e $s$ assim, $r$ divide $c$; então basta testar os divisores de $c$, positivos
+e negativos, um por um:
+
+<<c6_soma_produto, titulo="Procurando dois números pela soma e pelo produto">>=
+soma_produto <- function(S, P) {               # P diferente de 0
+  for (r in c(-(abs(P):1), 1:abs(P))) {        # candidatos de -|P| a |P|, sem o 0
+    if (P %% r == 0 & r + P / r == S) {        # r divide P e a soma confere
+      return(c(r, P / r))
+    }
+  }
+  numeric(0)                                    # nenhum par de inteiros serve
+}
+soma_produto(-5, 6)                            # x^2 - 5x + 6
+mult_pol(c(-3, 1), c(-2, 1))                   # (x - 3)(x - 2), conferindo
+soma_produto(2, -15)                           # x^2 + 2x - 15 = (x - 3)(x + 5)
+soma_produto(1, 1)                             # x^2 + x + 1 não fatora nos inteiros
+@
+
+O \code{return} encerra a busca no primeiro par encontrado. Para $x^2-5x+6$, o par é $-3$ e $-2$,
+e a fatoração é $(x-3)(x-2)$; a \code{mult\_pol} confere, devolvendo os coeficientes
+\code{6 -5 1}. Quando o laço termina sem achar nada, a função devolve um vetor vazio,
+\code{numeric(0)}: $x^2+x+1$ não tem fatores com coeficientes inteiros.
+
+Fatorar permite simplificar frações algébricas: $(x^2-9)/(x+3)=x-3$, mas só para $x\neq-3$. O R mostra por quê:
+
+<<c6_fracao, titulo="Uma fração algébrica avaliada">>=
+x <- -4:4
+avalia_pol(c(-9, 0, 1), x) / avalia_pol(c(3, 1), x)   # (x^2 - 9) / (x + 3)
+x - 3                                                # a forma simplificada
+@
+
+Os dois vetores coincidem em todo ponto, menos em $x=-3$: ali a fração original é $0/0$, e o R
+devolve \code{NaN}. O fator cancelado continua proibindo esse valor.
+
+\subsection{Padronização (z-score)}
+O \textbf{desvio-padrão} mede o quanto os dados se afastam da média; o R o calcula com
+\code{sd(x)}, que tira a raiz de $\sum(x_i-\bar x)^2/(n-1)$. Padronizar é subtrair a média de cada
+valor e dividir pelo desvio-padrão: $z=(x-\bar x)/s$.
+
+<<c6_zscore, titulo="Padronização de um vetor">>=
+notas <- c(4, 8, 6, 5, 3, 7, 9, 6)
+m <- mean(notas)
+s <- sd(notas)
+c(m, s, sqrt(sum((notas - m)^2) / (length(notas) - 1)))   # o sd pela fórmula
+z <- (notas - m) / s
+z
+c(media = mean(z), desvio = sd(z))          # viram 0 e 1
+all.equal(mean((notas - m)^2), mean(notas^2) - m^2)
+@
+
+A média das notas é 6 e o desvio-padrão é 2, igual ao da fórmula. O z-score diz quantos
+desvios-padrão cada nota está acima ($z>0$) ou abaixo ($z<0$) da média: a nota 9 tem $z=1{,}5$, e
+a nota 3, $z=-1{,}5$. Depois da padronização, a média é 0 e o desvio-padrão é 1.
+
+\begin{conexao}
+Padronizar põe variáveis de escalas diferentes (altura em metros, renda em reais) na mesma
+régua, o que muitos métodos de aprendizado de máquina exigem. E o quadrado da diferença
+aparece na variância: a média de $(x-\bar x)^2$ é igual à média de $x^2$ menos $\bar x^2$, como
+confirma a última linha do bloco acima.
+\end{conexao}
+
+\subsection{Exercícios}
+\begin{desafio}
+Uma receita para 4 pessoas usa \code{receita <- c(farinha = 500, ovos = 3, leite = 250)}.
+Escreva \code{escala\_receita(ingredientes, pessoas\_base, pessoas)} com \code{regra3\_direta}.
+Esperado: \code{escala\_receita(receita, 4, 6)} dá 750, 4,5 e 375, com os nomes dos ingredientes.
+\end{desafio}
+
+\begin{desafio}
+Uma viagem leva 3 h a 80 km/h. Com \code{regra3\_inversa}, calcule o tempo para as velocidades
+\code{seq(60, 120, by = 20)} (esperado: \code{4.0 3.0 2.4 2.0}) e filtre as velocidades que
+fazem a viagem em até 2,5 h (esperado: \code{100 120}).
+\end{desafio}
+
+\begin{desafio}
+Com \code{regra3\_composta}, escreva \code{dias\_obra(operarios, horas)}, que responde ao exemplo
+da seção (5 operários a 8 h/dia levam 6 dias) para qualquer equipe (esperado:
+\code{dias\_obra(4, 6)} dá 10). Com dois \code{for}, percorra de 2 a 6 operários e 6, 8 ou 10
+h/dia e mostre com \code{cat}, numa linha, as combinações que terminam em até 8 dias (esperado:
+9 combinações).
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{maior\_dif(a, b)}, que devolve a maior diferença absoluta entre dois vetores. Com
+\code{x <- seq(-5, 5, by = 0.25)} e \code{y <- 2}, mostre que (a) $(x-y)^3=x^3-3x^2y+3xy^2-y^3$ e
+(b) $(x+y)^2-(x-y)^2=4xy$ dão diferença 0; (c) $(x+y)^3$ e $x^3+y^3$ não são iguais: mostre a
+maior diferença (esperado: 210) e os valores de \code{x} em que coincidem (esperado: $-2$ e 0).
+\end{desafio}
+
+\begin{desafio}
+O método de Horner avalia um polinômio sem calcular potências: começa com \code{r <- 0} e, do
+coeficiente de maior grau para o de menor, troca \code{r} por \code{r * x + p[k]}. Escreva
+\code{horner(p, x)} e compare com \code{avalia\_pol} para \code{p <- c(-6, 11, -6, 1)} em
+\code{0:5} (esperado: \code{-6 0 0 0 6 24}). Filtre os valores de \code{0:5} que zeram \code{p}
+(esperado: \code{1 2 3}).
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{soma\_pol(p, q)}, que soma dois polinômios de tamanhos diferentes: complete o
+menor com zeros (\code{numeric(...)}) e, com um \code{while}, retire os zeros do fim, deixando ao
+menos um coeficiente. Esperado: \code{soma\_pol(c(1, 2, 3), c(4, -2))} dá \code{5 0 3},
+\code{soma\_pol(c(1, 1, 1), c(0, 0, -1))} dá \code{1 1} e \code{soma\_pol(c(2, 1), c(-2, -1))}
+dá \code{0}. Dica: \code{r[-length(r)]} é o vetor \code{r} sem o último elemento.
+\end{desafio}
+
+\begin{desafio}
+Colocar em evidência é achar o maior fator comum dos termos: o MDC dos coeficientes e a menor
+potência de $x$ presente. Escreva \code{evidencia(p)}, que devolve \code{c(mdc = , grau = )}:
+um \code{while} acha o primeiro coeficiente diferente de zero e um \code{for} acumula o
+\code{mdc} (Capítulo 4) de todos. Esperado: \code{evidencia(c(0, 0, -9, 6))} dá 3 e 2, porque
+$6x^3-9x^2=3x^2(2x-3)$, e \code{evidencia(c(0, 4, 8, 0, 12))} dá 4 e 1.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{padroniza(x)}, que devolve os z-scores de \code{x}. Ana tirou 7,5 na turma A,
+\code{c(5, 6.5, 7.5, 6, 4.5, 8, 5.5, 7)}, e Bruno tirou 8 na turma B,
+\code{c(8, 9, 7.5, 8.5, 9.5, 8, 7, 8.5)} (a nota dele é a primeira). Quem foi melhor em relação à
+própria turma? (Esperado: $z\approx1{,}02$ para Ana e $z\approx-0{,}31$ para Bruno.) Confira com
+\code{all.equal} que os z-scores da turma A têm média 0 e desvio-padrão 1.
+\end{desafio}
+
+\precisa{20\baselineskip}
+\subsection{Desafios}
+Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
+
+\begin{desafio}[\ -- Polinômio por extenso]
+Escreva \code{pol\_texto(p)}, que devolve o polinômio como texto, do maior grau para o menor.
+Pule os coeficientes nulos, escreva \code{x} em vez de \code{1x} e \code{-x} em vez de \code{-1x},
+use \code{x} para o grau 1 e \code{x\^{}k} para os outros, e separe os termos com \code{" + "} ou
+\code{" - "}; o polinômio nulo é \code{"0"}. Esperado: \code{"x\^{}2 - 3x + 2"} para
+\code{c(2, -3, 1)}, \code{"4x\^{}3 - x"} para \code{c(0, -1, 0, 4)}, \code{"-5"} para \code{-5}
+e \code{"0"} para \code{c(0, 0)}. Por fim, mostre \code{pol\_texto(mult\_pol(c(-1, 1), c(1, 1, 1)))}
+(esperado: \code{"x\^{}3 - 1"}).
+\end{desafio}
+
+\begin{desafio}[\ -- Binômio e triângulo de Pascal]
+(a) Escreva \code{binomio(a, n)}, que expande $(x+a)^n$ multiplicando \code{c(a, 1)} $n$ vezes com
+\code{mult\_pol}, a partir de \code{1} (esperado: \code{binomio(2, 5)} dá
+\code{32 80 80 40 10 1}). (b) Escreva \code{pascal(n)}, que monta a linha $n$ do triângulo de
+Pascal com um \code{for}: comece com \code{linha <- 1} e troque-a por
+\code{c(linha, 0) + c(0, linha)} $n$ vezes (esperado: \code{pascal(5)} dá
+\code{1 5 10 10 5 1}). (c) Com um \code{for}, confira que \code{binomio(1, n)} é igual a
+\code{pascal(n)} para $n$ de 1 a 10 e que \code{binomio(2, 5)} é \code{pascal(5) * 2\^{}(5:0)}.
+(d) Confira com \code{all.equal} que \code{avalia\_pol(binomio(2, 5), x)} é $(x+2)^5$ para
+\code{x <- seq(-3, 1, by = 0.25)}.
+\end{desafio}
+
+\begin{desafio}[\ -- Fatorador de trinômios]
+(a) Escreva \code{raizes\_inteiras(p, q)}, que devolve, em ordem crescente, as raízes inteiras de
+$x^2+px+q$ ou \code{numeric(0)} se o trinômio não fatora nos inteiros: com $q=0$, as raízes são
+0 e $-p$; senão, use \code{soma\_produto} (as raízes são $-r$ e $-s$). Esperado: \code{2 3} para
+$(-5, 6)$, \code{-5 3} para $(2, -15)$, \code{0 4} para $(-4, 0)$ e vazio para $(1, 1)$.
+(b) Escreva \code{fatora\_trinomio(p, q)}, que confere com \code{avalia\_pol} que as raízes zeram o
+trinômio (use \code{stop} se não zerarem) e devolve o texto da fatoração, com \code{pol\_texto} do
+Exercício 6.9 em cada fator (esperado: \code{"(x + 5)(x - 3)"} para $(2, -15)$), ou
+\code{"não fatora nos inteiros"}. (c) Conte quantos trinômios com \code{p} e \code{q} de $-10$ a 10
+fatoram nos inteiros (esperado: 76 dos 441).
+\end{desafio}

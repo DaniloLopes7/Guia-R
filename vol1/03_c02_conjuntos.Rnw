@@ -1,0 +1,486 @@
+% =====================================================================
+\capitulo{Teoria dos conjuntos}{Vetores como conjuntos, pertinência, subconjuntos, operações, cardinalidade, produto cartesiano e combinações}
+
+No R, um conjunto finito é guardado num vetor. Neste capítulo você vai usar vetores para tirar
+repetições, testar se um elemento pertence a um conjunto, comparar conjuntos, fazer união,
+interseção e diferença, contar elementos, montar produtos cartesianos e listar todos os
+subconjuntos de um certo tamanho. Ao final, vai saber conferir no código as contas de conjuntos
+que aparecem em pesquisas e tabelas de dados.
+
+\subsection{Conjuntos como vetores}
+Um conjunto é uma coleção de elementos em que a ordem e a repetição não importam:
+$\{a,b,a\}=\{b,a\}$. Um vetor, ao contrário, guarda a ordem e as repetições. A função
+\code{unique} faz a ponte: ela devolve cada valor uma vez só, na ordem em que apareceu.
+
+<<c2_vetor, titulo="Um vetor como conjunto">>=
+respostas <- c("sim", "não", "sim", "talvez", "não", "sim")
+unique(respostas)            # o conjunto: cada valor aparece uma vez
+length(respostas)            # quantas respostas foram dadas
+length(unique(respostas))    # quantos valores diferentes existem
+vazio <- c()                 # o conjunto vazio
+length(vazio)
+@
+
+As seis respostas formam o conjunto \code{\{sim, não, talvez\}}, de três elementos. Um vetor vazio, criado com \code{c()},
+faz o papel do conjunto vazio: o seu comprimento é 0.
+
+\subsubsection{Descrever um conjunto por uma propriedade}
+Um conjunto também pode ser descrito por uma propriedade dos seus elementos, como ``os números
+ímpares de 1 a 20''. No R, isso é feito em dois passos: criar o \textbf{universo} (todos os
+elementos considerados) e ficar só com os que satisfazem a propriedade.
+
+<<c2_compreensao, titulo="Filtrando o universo por uma propriedade">>=
+U <- 1:20                      # o universo: os números de 1 a 20
+U %% 2 == 1                    # TRUE nas posições dos ímpares
+impares <- U[U %% 2 == 1]      # fica só com os elementos marcados com TRUE
+impares
+U[U %% 5 == 0]                 # os múltiplos de 5 do universo
+@
+
+A comparação \code{U \%\% 2 == 1} devolve um valor lógico para cada número de 1 a 20, e os
+colchetes ficam só com os números marcados com \code{TRUE}.
+
+\begin{definicao}[\ -- filtro lógico]
+Dentro dos colchetes também pode ir um \textbf{vetor lógico} do mesmo tamanho do vetor:
+\code{x[teste]} devolve os elementos de \code{x} nas posições em que \code{teste} é \code{TRUE}.
+O teste costuma ser uma comparação feita com o próprio vetor, como \code{U \%\% 2 == 1}.
+\end{definicao}
+
+\subsubsection{Pertinência}
+O operador \code{\%in\%} responde se um elemento pertence a um conjunto. Com um vetor à
+esquerda, ele faz um teste para cada elemento e devolve um vetor lógico do mesmo tamanho:
+
+<<c2_pertence, titulo="Pertinência com %in%">>=
+A <- c("Python", "R", "SQL")
+"R" %in% A                       # R pertence a A?
+"Java" %in% A
+c("R", "Java", "SQL") %in% A     # um teste para cada elemento da esquerda
+!("Java" %in% A)                 # não pertence: o ! troca TRUE por FALSE
+sum(c("R", "Java", "SQL") %in% A)   # quantos dos três pertencem a A
+@
+
+O operador \code{!} (lê-se ``não'') inverte um valor lógico: \code{!TRUE} é \code{FALSE}. Assim,
+\code{!(x \%in\% A)} testa se \code{x} não pertence a \code{A}. Como na seção de comparações do
+Capítulo 1, \code{sum} conta os \code{TRUE}.
+
+\begin{atento}
+Não use \code{==} para testar pertinência: \code{c("R", "Java", "SQL") == A} compara posição com
+posição (o 1º com o 1º, o 2º com o 2º\dots) e dá \code{FALSE FALSE TRUE}, embora o
+\code{"R"} esteja em \code{A}. O \code{\%in\%} procura cada elemento no conjunto inteiro, em
+qualquer posição.
+\end{atento}
+
+\begin{conexao}
+Uma coluna categórica de uma tabela (cidade, plano, forma de pagamento) é um vetor cheio de
+repetições; \code{unique} mostra as categorias que existem e \code{length(unique(x))} conta
+quantas são. O \code{\%in\%} é o filtro mais usado para separar os registros de uma lista de
+categorias, como ``os clientes de Santos ou de Guarujá''.
+\end{conexao}
+
+\subsection{Subconjuntos e igualdade}
+$A$ é subconjunto de $B$ ($A\subset B$) quando todo elemento de $A$ também está em $B$. As
+funções \code{all} e \code{any} resumem um vetor lógico num só valor:
+
+<<c2_subconj, titulo="Todos ou pelo menos um">>=
+B <- c(1, 2, 3, 4)
+c(1, 2) %in% B
+all(c(1, 2) %in% B)            # todos os elementos de {1, 2} estão em B?
+c(2, 5) %in% B
+all(c(2, 5) %in% B)            # o 5 não está em B
+any(c(2, 5) %in% B)            # pelo menos um está?
+@
+
+\begin{definicao}[\ -- \code{all} e \code{any}]
+\code{all(teste)} devolve \code{TRUE} quando todos os valores de \code{teste} são \code{TRUE};
+\code{any(teste)} devolve \code{TRUE} quando pelo menos um é. Assim, \code{all(A \%in\% B)} testa
+se $A\subset B$, e \code{any(A \%in\% B)} testa se $A$ e $B$ têm algum elemento em comum.
+\end{definicao}
+
+Dois conjuntos são iguais quando cada um é subconjunto do outro. Vale a pena guardar esse teste
+numa função:
+
+<<c2_contido, titulo="Funções para subconjunto e igualdade">>=
+contido <- function(A, B) {
+  all(A %in% B)                  # TRUE se todo elemento de A está em B
+}
+contido(c(2, 4), B)
+contido(c(), B)                  # o vazio está contido em qualquer conjunto
+x <- c(1, 2, 3)
+y <- c(3, 2, 1, 1)
+contido(x, y) & contido(y, x)    # igualdade: um contido no outro
+setequal(x, y)                   # a função pronta do R faz o mesmo teste
+@
+
+Os vetores \code{x} e \code{y} têm ordem e tamanho diferentes, mas guardam o mesmo conjunto, e
+\code{setequal} confirma isso. Com o vetor vazio, \code{A \%in\% B} não tem nenhum valor, e
+\code{all} de nenhum valor dá \code{TRUE}: não há elemento de \code{A} fora de \code{B}.
+
+\begin{atento}
+\code{all(x == y)} não testa igualdade de conjuntos: com \code{x <- c(1, 2, 3)} e
+\code{y <- c(3, 2, 1)}, ele compara posição com posição e dá \code{FALSE}. Para conjuntos, use
+\code{setequal}.
+\end{atento}
+
+\precisa{16\baselineskip}
+\subsection{Operações com conjuntos}
+O diagrama abaixo mostra as quatro operações. A \textbf{união} $A\cup B$ junta os elementos dos
+dois conjuntos; a \textbf{interseção} $A\cap B$ fica com os comuns; a \textbf{diferença} $A-B$
+fica com o que está em $A$ e não em $B$; o \textbf{complementar} $A^c$ é o que está no universo
+$U$ e não está em $A$.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.62,every node/.style={font=\grot\footnotesize}]
+  \def\ca{(0,0) circle (1.1)}\def\cb{(1.3,0) circle (1.1)}
+  % união
+  \begin{scope}[shift={(0,0)}]
+    \fill[leaf!35] \ca; \fill[leaf!35] \cb; \draw \ca; \draw \cb;
+    \draw[line] (-1.6,-1.5) rectangle (2.9,1.5);
+    \node at (0.65,-2.0) {$A\cup B$: \code{union}};
+  \end{scope}
+  % interseção
+  \begin{scope}[shift={(5.2,0)}]
+    \begin{scope}\clip \ca; \fill[leaf!35] \cb; \end{scope}\draw \ca; \draw \cb;
+    \draw[line] (-1.6,-1.5) rectangle (2.9,1.5);
+    \node at (0.65,-2.0) {$A\cap B$: \code{intersect}};
+  \end{scope}
+  % diferença
+  \begin{scope}[shift={(10.4,0)}]
+    \fill[leaf!35] \ca; \fill[white] \cb; \draw \ca; \draw \cb;
+    \draw[line] (-1.6,-1.5) rectangle (2.9,1.5);
+    \node at (0.65,-2.0) {$A-B$: \code{setdiff}};
+  \end{scope}
+  % complementar
+  \begin{scope}[shift={(15.6,0)}]
+    \fill[leaf!35] (-1.6,-1.5) rectangle (2.9,1.5); \fill[white] (0.65,0) circle (1.1);
+    \draw (0.65,0) circle (1.1); \draw[line] (-1.6,-1.5) rectangle (2.9,1.5);
+    \node at (0.65,0) {$A$}; \node at (0.65,-2.0) {$A^c$: \code{setdiff(U, A)}};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+<<c2_operacoes, titulo="União, interseção e diferença">>=
+A <- c(1, 2, 3)
+B <- c(3, 4, 5)
+union(A, B)                    # está em A, em B ou nos dois
+intersect(A, B)                # está em A e em B
+setdiff(A, B)                  # está em A e não está em B
+setdiff(B, A)                  # a ordem dos argumentos importa
+union(c(1, 1, 2), c(2, 2))     # o resultado nunca tem repetições
+@
+
+As três funções devolvem conjuntos: mesmo que os vetores de entrada tenham repetições, cada
+elemento aparece uma vez no resultado. Na diferença a ordem importa: \code{setdiff(A, B)} deu
+\code{1 2} e \code{setdiff(B, A)} deu \code{4 5}.
+
+\subsubsection{Complementar e conjuntos disjuntos}
+O R não tem uma função para o complementar, porque ele depende do universo. Basta tirar o
+conjunto do universo com \code{setdiff}, ou filtrar o universo com \code{!} e \code{\%in\%}:
+
+<<c2_complementar, titulo="Complementar em relação a um universo">>=
+U <- 1:10
+setdiff(U, A)                  # o complementar de A = {1, 2, 3} em U
+U[!(U %in% A)]                 # o mesmo, com um filtro lógico
+length(intersect(c(1, 3), c(2, 4))) == 0   # disjuntos: interseção vazia
+@
+
+Dois conjuntos são \textbf{disjuntos} quando não têm elemento comum, isto é, quando a interseção
+tem comprimento 0, como \code{\{1, 3\}} e \code{\{2, 4\}} na última linha.
+
+\subsubsection{Conferindo as leis de De Morgan}
+As leis de De Morgan dizem que $(A\cup B)^c=A^c\cap B^c$ e $(A\cap B)^c=A^c\cup B^c$. Com uma
+função para o complementar, o código confere as duas com \code{setequal}:
+
+<<c2_morgan, titulo="As leis de De Morgan no código">>=
+comp <- function(X, U) {
+  setdiff(U, X)                  # o complementar de X no universo U
+}
+U <- 1:6
+A <- c(1, 2, 3)
+B <- c(3, 4)
+comp(union(A, B), U)
+intersect(comp(A, U), comp(B, U))
+setequal(comp(union(A, B), U), intersect(comp(A, U), comp(B, U)))       # 1ª lei
+setequal(comp(intersect(A, B), U), union(comp(A, U), comp(B, U)))       # 2ª lei
+@
+
+Os dois lados da primeira lei dão o conjunto \code{\{5, 6\}}, e as duas conferências dão
+\code{TRUE}. Trocando \code{U}, \code{A} e \code{B}, o mesmo código confere as leis para
+quaisquer conjuntos.
+
+\subsection{Cardinalidade}
+A \textbf{cardinalidade} $|A|$ é o número de elementos de $A$. No R, é o \code{length} de um
+vetor sem repetições. O princípio da inclusão-exclusão diz que
+$|A\cup B|=|A|+|B|-|A\cap B|$: quem está nos dois conjuntos seria contado duas vezes.
+
+<<c2_inclusao, titulo="Conferindo a inclusão-exclusão">>=
+usa_py <- c("Ana", "Bia", "Caio", "Duda", "Eva", "Fábio")
+usa_r <- c("Bia", "Duda", "Gil", "Hugo")
+length(union(usa_py, usa_r))
+length(usa_py) + length(usa_r) - length(intersect(usa_py, usa_r))
+@
+
+Os dois lados dão 8: seis pessoas usam Python, quatro usam R e duas usam as duas linguagens.
+
+\begin{atento}
+O \code{length} conta as repetições: \code{length(c("Ana", "Ana", "Bia"))} dá 3. Quando um vetor
+pode ter valores repetidos (um registro de compras, por exemplo), a cardinalidade é
+\code{length(unique(x))}.
+\end{atento}
+
+\subsubsection{Contando por pessoa}
+Somar testes de pertinência conta, para cada elemento do universo, em quantos conjuntos ele
+está. Com isso fica fácil achar quem está em exatamente um, em todos ou em nenhum:
+
+<<c2_contagem, titulo="Quantas linguagens cada pessoa usa">>=
+turma <- c("Ana", "Bia", "Caio", "Duda", "Eva", "Fábio",
+           "Gil", "Hugo", "Iara", "João")
+n_ling <- (turma %in% usa_py) + (turma %in% usa_r)   # TRUE vale 1, FALSE vale 0
+n_ling
+turma[n_ling == 2]             # usam as duas linguagens
+turma[n_ling == 0]             # não usam nenhuma
+sum(n_ling == 1)               # usam exatamente uma
+@
+
+Cada posição de \code{n\_ling} corresponde a uma pessoa da \code{turma}. O filtro
+\code{turma[n\_ling == 2]} devolve a interseção, e \code{turma[n\_ling == 0]} devolve o
+complementar da união em relação à turma. Seis pessoas usam exatamente uma linguagem.
+
+\begin{conexao}
+``Quantos clientes compraram nos dois meses?'' e ``quantos usuários distintos acessaram o
+site?'' são perguntas de cardinalidade. Em dados reais, a conferência pela inclusão-exclusão
+ajuda a achar erros: se as duas contas não batem, há repetições ou nomes escritos de jeitos
+diferentes.
+\end{conexao}
+
+\subsection{Produto cartesiano}
+O produto cartesiano $A\times B$ é o conjunto dos pares ordenados $(a;\,b)$ com $a\in A$ e
+$b\in B$; ele tem $|A|\cdot|B|$ elementos. Para montá-lo no R, cada elemento de $A$ precisa
+aparecer junto com cada elemento de $B$, e a função \code{rep} prepara essas repetições:
+
+<<c2_rep, titulo="Repetindo elementos com rep">>=
+rep(c("a", "b"), each = 3)       # cada elemento 3 vezes seguidas
+rep(1:3, times = 2)              # o vetor inteiro 2 vezes
+@
+
+<<c2_cartesiano, titulo="O produto cartesiano A x B">>=
+A <- c("a", "b")
+B <- 1:3
+primeiro <- rep(A, each = length(B))     # a a a b b b
+segundo <- rep(B, times = length(A))     # 1 2 3 1 2 3
+pares <- paste0("(", primeiro, ";", segundo, ")")
+pares
+length(pares) == length(A) * length(B)
+@
+
+\begin{definicao}[\ -- \code{rep}]
+\code{rep(x, each = k)} repete cada elemento de \code{x} \code{k} vezes seguidas;
+\code{rep(x, times = k)} repete o vetor inteiro \code{k} vezes. Com \code{each = length(B)} no
+primeiro vetor e \code{times = length(A)} no segundo, os dois ficam com $|A|\cdot|B|$ elementos e
+cada posição forma um par diferente.
+\end{definicao}
+
+O \code{paste0} junta os textos posição por posição, sem espaço, e monta a notação $(a;\,1)$. A
+ordem conta: $(a;\,1)$ e $(1;\,a)$ são pares diferentes, e $B\times A$ tem outros pares.
+
+\begin{exemplo}
+Uma loja vende camisetas nos tamanhos P, M e G e nas cores azul e preta. Os códigos de todas as
+combinações saem do produto cartesiano:
+
+<<c2_camisetas, titulo="Códigos de produto">>=
+tamanhos <- c("P", "M", "G")
+cores <- c("azul", "preta")
+paste(rep(tamanhos, each = 2), rep(cores, times = 3), sep = "-")
+@
+\end{exemplo}
+
+\begin{conexao}
+O \emph{cross join} do SQL é o produto cartesiano de duas tabelas. Em Ciência de Dados, ele
+aparece ao montar uma \textbf{grade de parâmetros}: para testar um modelo com 3 valores de um
+parâmetro e 4 de outro, geram-se as $3\cdot4=12$ combinações e testa-se cada uma.
+\end{conexao}
+
+\subsection{Subconjuntos e combinações}
+Um conjunto com $n$ elementos tem $2^n$ subconjuntos, contando o vazio e o próprio conjunto: cada
+elemento entra ou não entra. Os subconjuntos com exatamente $k$ elementos são as
+\textbf{combinações}, e a função \code{combn} lista todas elas:
+
+<<c2_combn, titulo="Os subconjuntos de 2 elementos">>=
+frutas <- c("maçã", "banana", "uva", "pera")
+combn(frutas, 2)                 # cada coluna é um subconjunto
+@
+
+Cada coluna da saída é um subconjunto de duas frutas; são 6 ao todo. Para trabalhar com os
+subconjuntos, o argumento \code{FUN} aplica uma função a cada um deles, e o resultado é um vetor
+com um valor por subconjunto:
+
+<<c2_combn_fun, titulo="Uma função aplicada a cada subconjunto">>=
+precos <- c(4, 7, 9, 12, 15)
+somas <- combn(precos, 3, FUN = sum)     # o total de cada trio de produtos
+somas
+length(somas)                            # quantos trios existem
+sum(somas <= 25)                         # quantos custam até 25
+@
+
+Para ver \textbf{quais} trios custam até 25, uma função própria transforma cada trio num texto, e
+o mesmo filtro lógico escolhe os textos:
+
+<<c2_rotulos, titulo="Quais trios cabem no orçamento">>=
+rotulo <- function(s) {
+  paste(s[1], s[2], s[3], sep = "+")     # s é um trio, como c(4, 7, 9)
+}
+trios <- combn(precos, 3, FUN = rotulo)
+trios[somas <= 25]
+@
+
+Os vetores \code{somas} e \code{trios} vêm do mesmo \code{combn}, na mesma ordem: a posição $i$
+de um corresponde à posição $i$ do outro. Por isso o teste feito com \code{somas} serve para
+filtrar \code{trios}. Dos 10 trios, 3 custam até 25.
+
+\begin{definicao}[\ -- \code{combn}]
+\code{combn(x, k)} lista os subconjuntos de \code{k} elementos de \code{x}, um por coluna.
+\code{combn(x, k, FUN = f)} aplica \code{f} a cada subconjunto e, quando \code{f} devolve um só
+valor, o resultado é um vetor com um valor por subconjunto.
+\end{definicao}
+
+Somando o número de subconjuntos de cada tamanho, de 0 a $n$, chega-se a $2^n$:
+
+<<c2_2n, titulo="Contando todos os subconjuntos">>=
+quantos <- function(x, k) {
+  length(combn(x, k, FUN = sum))         # um valor por subconjunto de tamanho k
+}
+por_tamanho <- c(quantos(precos, 0), quantos(precos, 1), quantos(precos, 2),
+                 quantos(precos, 3), quantos(precos, 4), quantos(precos, 5))
+por_tamanho
+sum(por_tamanho) == 2^length(precos)
+@
+
+Com 5 preços há 1 subconjunto vazio (com \code{k = 0}, o \code{combn} gera só ele, e a soma
+dele dá 0), 5 de um elemento, 10 de dois, 10 de três, 5 de quatro e 1
+com todos: 32 ao todo, que é $2^5$.
+
+\begin{atento}
+Se \code{x} for um único número inteiro positivo, \code{combn(x, k)} usa o conjunto
+\code{1:x}: \code{combn(4, 2)} lista os pares de \code{\{1, 2, 3, 4\}}. Para escolher entre
+valores, passe o vetor com eles.
+\end{atento}
+
+\begin{conexao}
+Escolher quais variáveis entram num modelo é escolher um subconjunto. Com 10 variáveis há
+$2^{10}=1024$ subconjuntos possíveis, e com 30 já passam de um bilhão: por isso testar todos só é
+viável quando há poucas variáveis.
+\end{conexao}
+
+\subsection{Exercícios}
+\begin{desafio}
+Escreva \code{distintos(x)}, que devolve quantos valores diferentes há no vetor \code{x}. Use-a
+com \code{cidades <- c("Santos", "Guarujá", "Santos", "Cubatão", "São Vicente", "Santos",
+"Guarujá", "Praia Grande")} para mostrar: (a) o número de cidades diferentes (esperado: 5);
+(b) as cidades diferentes em ordem alfabética; (c) quantos registros são repetições de uma
+cidade que já tinha aparecido antes.
+\end{desafio}
+
+\begin{desafio}
+Uma papelaria tem \code{estoque <- c("caneta", "lápis", "borracha", "caderno", "régua")} e
+recebe \code{pedido <- c("lápis", "cola", "caderno", "tesoura")}. Escreva o código que mostra:
+(a) para cada item do pedido, se ele está no estoque; (b) os itens do pedido que podem ser
+entregues; (c) os que estão em falta, com \code{!}; (d) se o pedido pode ser entregue inteiro e se
+pelo menos um item pode ser entregue.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{iguais(A, B)}, que testa se dois vetores guardam o mesmo conjunto usando só
+\code{\%in\%}, \code{all} e \code{\&} (sem \code{setequal}). (a) Teste com
+\code{iguais(c(1, 2, 3), c(3, 3, 2, 1))}, que deve dar \code{TRUE}, e com
+\code{iguais(c(1, 2), c(1, 2, 3))}, que deve dar \code{FALSE}. (b) Compare as respostas com as de
+\code{setequal}. (c) Mostre que \code{all(c(1, 2, 3) == c(3, 2, 1))} dá \code{FALSE} e explique
+por quê.
+\end{desafio}
+
+\begin{desafio}
+No universo \code{U <- 1:50}, monte com filtros lógicos o conjunto \code{M3} dos múltiplos de 3
+e o conjunto \code{M5} dos múltiplos de 5. Mostre: (a) a cardinalidade de cada um; (b) a
+interseção dos dois; (c) a cardinalidade da união, calculada com \code{union} e conferida pela
+inclusão-exclusão; (d) quantos números de \code{U} não são múltiplos nem de 3 nem de 5
+(esperado: 27).
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{disjuntos(A, B)}, que devolve \code{TRUE} quando \code{A} e \code{B} não têm
+elemento comum, usando \code{any}, \code{\%in\%} e \code{!}. (a) Teste com
+\code{disjuntos(c(1, 3, 5), c(2, 4, 6))} e \code{disjuntos(1:5, 5:9)}. (b) Com
+\code{U <- 1:20}, monte os pares e os ímpares por filtro e confira que eles são disjuntos e que a
+união deles é igual a \code{U}.
+\end{desafio}
+
+\begin{desafio}
+A \textbf{diferença simétrica} de $A$ e $B$ é o conjunto dos elementos que estão em
+exatamente um dos dois. (a) Escreva \code{dif\_sim(A, B)} com \code{union} e \code{setdiff};
+\code{dif\_sim(c(1, 2, 3, 4), c(3, 4, 5))} deve dar \code{1 2 5}. (b) Confira, com esse exemplo,
+que o comprimento da diferença simétrica é $|A|+|B|-2\,|A\cap B|$. (c) Duas \emph{playlists} são
+\code{p1 <- c("Aurora", "Brisa", "Céu", "Duna")} e \code{p2 <- c("Céu", "Eco", "Aurora",
+"Farol")}: quais músicas estão em só uma delas?
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{complementar(A, U)} e use-a para conferir as duas leis de De Morgan com
+\code{U <- 1:30}, \code{A} igual aos pares de \code{U} e \code{B} igual aos múltiplos de 3 de
+\code{U}. As duas conferências devem dar \code{TRUE}. Quantos elementos tem
+$(A\cup B)^c$?
+\end{desafio}
+
+\begin{desafio}
+(a) Escreva \code{produto(A, B)}, que devolve os pares de $A\times B$ como textos no formato
+\code{"(a;b)"}, usando \code{rep} e \code{paste0}. Esperado: \code{produto(c("x", "y"), 1:2)} dá
+\code{"(x;1)" "(x;2)" "(y;1)" "(y;2)"}. (b) Use \code{setequal} para mostrar que
+\code{produto(A, B)} e \code{produto(B, A)} são conjuntos diferentes. (c) Uma lanchonete oferece
+3 pães, 4 recheios e 2 bebidas. Usando \code{produto} duas vezes, gere todas as combinações de
+pão, recheio e bebida e confira que são $3\cdot4\cdot2=24$.
+\end{desafio}
+
+\begin{desafio}
+Uma loja vende seis produtos com os preços \code{c(8, 12, 15, 20, 25, 30)}. Com \code{combn},
+mostre: (a) quantos kits de três produtos diferentes existem; (b) quantos desses kits custam de
+40 a 60, incluindo os extremos; (c) quais são esses kits, no formato \code{"8+12+20"};
+(d) que, somando os kits de todos os tamanhos (de 0 a 6 produtos), chega-se a $2^6$.
+\end{desafio}
+
+\precisa{26\baselineskip}
+\subsection{Desafios}
+Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
+
+\begin{desafio}[\ -- Pesquisa de ferramentas]
+Quem usa Python, R e SQL numa equipe de doze pessoas:\par
+\code{equipe <- c("Ana", "Bia", "Caio", "Duda", "Eva", "Fábio",}\par
+\code{\ \ \ \ \ \ \ \ \ \ \ \ "Gil", "Hugo", "Iara", "João", "Lia", "Mário")}\par
+\code{py <- c("Ana", "Bia", "Caio", "Eva", "Gil", "Iara", "Lia")}\par
+\code{r <- c("Bia", "Duda", "Eva", "Hugo", "Iara")}\par
+\code{sql <- c("Ana", "Bia", "Duda", "Fábio", "Iara", "Lia")}\par
+(a) Monte o vetor com o número de ferramentas que cada pessoa da equipe usa. (b) Mostre quem usa
+exatamente uma, quem usa as três e quem não usa nenhuma. (c) Confira no código a
+inclusão-exclusão para três conjuntos,
+$|P\cup R\cup S|=|P|+|R|+|S|-|P\cap R|-|P\cap S|-|R\cap S|+|P\cap R\cap S|$, comparando com
+\code{length} da união. (d) Mostre quem usa só Python, com \code{setdiff}, e confira com o
+vetor do item (a).
+\end{desafio}
+
+\begin{desafio}[\ -- Clientes de dois meses]
+Os registros de compras trazem o nome do cliente a cada compra, com repetições:\par
+\code{jan <- c("Rui", "Sol", "Téo", "Rui", "Uma", "Vera", "Sol", "Wil")}\par
+\code{fev <- c("Sol", "Xavi", "Téo", "Yara", "Sol", "Zeca", "Téo", "Vera")}\par
+(a) Escreva \code{resumo\_conj(A, B)}, que tira as repetições de \code{A} e \code{B} e devolve o vetor com $|A|$, $|B|$, $|A\cap B|$, $|A\cup B|$, $|A-B|$ e $|B-A|$, nessa ordem.
+Aplique-a aos dois meses. (b) Escreva \code{confere(A, B)}, que devolve \code{TRUE} quando valem
+ao mesmo tempo $|A\cup B|=|A|+|B|-|A\cap B|$ e $|A\cup B|=|A-B|+|B-A|+|A\cap B|$, usando os
+valores de \code{resumo\_conj} e posições do vetor. (c) Que porcentagem dos clientes de janeiro
+voltou em fevereiro? (d) Quantas compras de fevereiro foram feitas por clientes novos, que não
+compraram em janeiro?
+\end{desafio}
+
+\begin{desafio}[\ -- Comissão]
+Seis pessoas, \code{c("Ana", "Bia", "Caio", "Davi", "Eli", "Fê")}, podem formar uma comissão de
+três. (a) Liste todas as comissões possíveis no formato \code{"Ana-Bia-Caio"} e conte-as.
+(b) Com \code{combn} e funções próprias que devolvem \code{TRUE} ou \code{FALSE}, monte um vetor
+lógico que diz se cada comissão tem pelo menos uma entre Ana e Bia, e outro que diz se ela
+\emph{não} tem Caio e Davi juntos. (c) Liste as comissões que cumprem as duas regras e conte-as.
+(d) Quantas comissões de \emph{qualquer} tamanho (de 0 a 6 pessoas) existem? Confira com
+\code{combn} que a soma por tamanho dá $2^6$.
+\end{desafio}

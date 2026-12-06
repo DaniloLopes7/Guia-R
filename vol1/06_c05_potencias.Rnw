@@ -1,0 +1,329 @@
+% =====================================================================
+\parte{II}{Leis algébricas}
+\capitulo{Potências e radicais}{O operador \^{} vetorizado, notação científica, propriedades conferidas com all.equal, binário com dec\_para\_bin() e strtoi(), ponto flutuante por dentro e a função raiz()}
+
+Neste capítulo você vai calcular muitas potências de uma vez com o \code{\^{}} vetorizado, ler e
+escrever números em notação científica e conferir as propriedades das potências no próprio R.
+Depois, vai converter números entre o decimal e o binário com um laço, olhar por dentro como o R
+guarda um número real e escrever a função \code{raiz}, que calcula a raiz $n$-ésima até de
+números negativos, quando o índice é ímpar.
+
+\subsection{Potências vetorizadas}
+A potência $a^n$ multiplica a base $a$ por ela mesma $n$ vezes; com expoente negativo,
+$a^{-n}=1/a^n$. No R, o \code{\^{}} age elemento a elemento, como \code{+} e \code{*}: uma base
+com um vetor de expoentes dá uma tabela inteira de potências.
+
+<<c5_vetor, titulo="Muitas potências de uma vez">>=
+2^(0:10)                   # as potências de 2, de 2^0 a 2^10
+(1:6)^2                    # os quadrados de 1 a 6
+10^(-3:3)                  # expoentes negativos também
+c(-3^2, (-3)^2)            # sem parênteses, a potência age só no 3
+2^3^2                      # da direita para a esquerda: 2^(3^2) = 2^9
+@
+
+O R resolve \code{-3\^{}2} como \code{-(3\^{}2)}, porque a potência vem antes do sinal de menos.
+Ao contrário das outras operações, potências encadeadas são resolvidas da \textbf{direita para a
+esquerda}: \code{2\^{}3\^{}2} é $2^9=512$, e não $8^2=64$. Na dúvida, use parênteses. Como
+\code{10\^{}(-3:3)} mistura valores pequenos e grandes, o R mostrou todos em notação científica,
+o assunto da próxima seção.
+
+\subsubsection{Propriedades conferidas com all.equal}
+Regras como $a^m\cdot a^n=a^{m+n}$ e $(a^m)^n=a^{m\cdot n}$ podem ser conferidas para várias
+bases de uma só vez: as linhas 2 a 4 abaixo testam a regra nas cinco bases do vetor \code{a}.
+Como as potências de bases decimais são arredondadas, comparamos com
+\code{all.equal} (Capítulo 3), e não com \code{==}:
+
+<<c5_props, titulo="Conferindo propriedades">>=
+a <- c(0.5, 1.5, 2, 3.7, 10)
+all.equal(a^3 * a^4, a^7)          # produto de mesma base
+all.equal((a^2)^3, a^6)            # potência de potência
+all.equal(a^(-2), 1 / a^2)         # expoente negativo
+all.equal(2^3 + 2^4, 2^7)          # a soma NÃO segue a regra
+abs(a^3 + a^4 - a^7) < 1e-9        # elemento a elemento
+@
+
+Quando os números diferem, \code{all.equal} não devolve \code{FALSE}: devolve um texto com a
+diferença relativa média. E ele dá uma única resposta para o vetor inteiro. Para saber
+elemento a elemento, compare a diferença com uma tolerância pequena, como em
+\code{abs(x - y) < 1e-9}; a última linha mostra que $a^3+a^4=a^7$ não vale para nenhuma das
+cinco bases.
+
+\subsection{Notação científica}
+Em notação científica, um número é escrito como $m\times10^e$, com $1\le|m|<10$: a massa de um
+próton, $1{,}7\times10^{-27}$ kg, vira \code{1.7e-27} no R, e a letra \code{e} se lê ``vezes 10
+elevado a''. O R aceita essa forma na entrada e a usa na saída quando ela é mais curta:
+
+<<c5_cientifica, titulo="Números grandes e pequenos">>=
+massa_proton <- 1.7e-27
+massa_proton / 1800                # a massa aproximada do elétron
+c(1e6, 6.02e23 / 1e20)             # 1e6 é um milhão
+c(100000, 123456, 0.0001)          # no vetor, uma forma só para todos
+100000
+0.0001
+format(123456789, scientific = TRUE)
+format(1e-5, scientific = FALSE)
+format(2^60, scientific = FALSE)
+@
+
+O R escolhe a forma de cada saída comparando a largura das duas escritas: sozinhos,
+\code{100000} sai como \code{1e+05} e \code{0.0001} como \code{1e-04}, que são mais curtos. Num
+vetor, a escolha vale para todos os elementos de uma vez, e os três saíram por extenso, com as quatro casas decimais que o \code{0.0001} pede. A função \code{format(x, scientific = ...)} devolve um texto e
+força a forma: \code{TRUE} para a notação científica e \code{FALSE} para a escrita por extenso.
+
+\begin{atento}
+O \code{paste} e o \code{paste0} seguem a mesma regra: \code{paste0("R\$ ", 100000)} dá
+\code{"R\$ 1e+05"}. Para montar um texto com números grandes, use
+\code{format(x, scientific = FALSE)} dentro do \code{paste}.
+\end{atento}
+
+\subsection{Sistemas de numeração}
+Na base 10, $253=2\cdot10^2+5\cdot10^1+3\cdot10^0$; na base 2 (o \textbf{binário}) só há os
+algarismos 0 e 1, e cada posição vale uma potência de 2: $(1101)_2=8+4+0+1=13$.
+
+\subsubsection{Do decimal ao binário: a função dec\_para\_bin()}
+Os restos das divisões sucessivas por 2 dão os algarismos binários, do último para o primeiro.
+É o laço da função \code{digitos} do Capítulo 4, com 2 no lugar de 10; aqui cada bit entra no
+fim do vetor e o \code{rev} inverte a ordem no final:
+
+<<c5_dec_bin, titulo="A função dec_para_bin()">>=
+dec_para_bin <- function(n) {
+  if (n == 0) {
+    return("0")
+  }
+  bits <- numeric(0)
+  while (n > 0) {
+    bits <- c(bits, n %% 2)    # o resto é o próximo bit, da direita para a esquerda
+    n <- n %/% 2
+  }
+  paste(rev(bits), collapse = "")   # inverte e cola os bits num texto só
+}
+c(dec_para_bin(13), dec_para_bin(0), dec_para_bin(255), dec_para_bin(1024))
+@
+
+\begin{definicao}[\ -- \code{rev} e \code{paste(..., collapse = "")}]
+\code{rev(x)} devolve o vetor \code{x} de trás para a frente. \code{paste(x, collapse = "")}
+cola todos os elementos de \code{x} num único texto, pondo entre eles o que vier em
+\code{collapse} (aqui, nada); com \code{collapse = "-"}, \code{paste(c(1, 1, 0), collapse = "-")}
+daria \code{"1-1-0"}.
+\end{definicao}
+
+Para 13, os restos saem na ordem 1, 0, 1, 1, e o \code{rev} os põe na ordem de leitura:
+\code{"1101"}. A \code{dec\_para\_bin} recebe um número natural de cada vez e devolve um texto,
+não um número.
+
+\subsubsection{Do binário ao decimal}
+O caminho de volta já existe pronto: \code{strtoi(texto, base = b)} lê um texto escrito na base
+\code{b} e devolve o número. Também dá para somar as potências de 2 com os bits num vetor:
+
+<<c5_bin_dec, titulo="Do binário ao decimal">>=
+strtoi("1101", base = 2)
+c(strtoi("11111111", base = 2), strtoi("777", base = 8), strtoi("FF", base = 16))
+bits <- c(1, 1, 0, 1)
+pesos <- 2^((length(bits) - 1):0)  # 8 4 2 1
+sum(bits * pesos)
+strtoi(dec_para_bin(2026), base = 2)   # ida e volta
+@
+
+As bases 8 (octal) e 16 (hexadecimal) agrupam os bits de 3 em 3 ou de 4 em 4; na base 16, os
+algarismos de 10 a 15 são as letras de \code{A} a \code{F}, e \code{"FF"} vale 255, o mesmo que
+\code{"11111111"} em binário.
+
+\begin{conexao}
+O computador guarda tudo em bits: 8 bits formam 1 byte, que vai de 0 a $2^8-1=255$. Por isso
+uma cor RGB tem 256 níveis por canal e é escrita em hexadecimal, como \code{\#FF8000} (laranja:
+vermelho 255, verde 128, azul 0). Um arquivo de 1 KiB tem $2^{10}=1024$ bytes.
+\end{conexao}
+
+\subsection{Ponto flutuante por dentro}
+Um número real é guardado em binário, num formato parecido com a notação científica, com 53
+bits de mantissa. O 0,1 é uma dízima periódica em binário e precisa ser arredondado para caber.
+Com \code{sprintf("\%.20f", x)} (o \code{\%.20f} pede 20 casas decimais), vemos o valor
+realmente guardado:
+
+<<c5_sprintf, titulo="O valor guardado de verdade">>=
+sprintf("%.20f", c(0.1, 0.25, 0.3))
+x <- 0
+for (i in 1:10) x <- x + 0.1       # soma 0.1 dez vezes
+x == 1                             # FALSE: os arredondamentos se acumularam
+sprintf("%.20f", x)
+@
+
+O 0,25 é $2^{-2}$ e cabe exato; o 0,1 e o 0,3 não. Somar 0,1 dez vezes acumula dez
+arredondamentos e dá um pouco menos que 1, por isso o \code{==} responde \code{FALSE}.
+
+\begin{definicao}[\ -- \code{.Machine} e o operador \code{\$}]
+\code{.Machine} guarda, sob vários nomes, os limites numéricos do computador em que o R roda. O
+operador \code{\$} pega uma parte pelo nome: \code{.Machine\$double.eps} é a distância entre 1 e o
+próximo número que o \code{double} consegue guardar, e \code{.Machine\$integer.max} é o maior
+inteiro do tipo \code{integer}.
+\end{definicao}
+
+<<c5_machine, titulo="Os limites da máquina">>=
+.Machine$double.eps
+1 + .Machine$double.eps == 1       # ainda dá para ver a diferença
+1 + .Machine$double.eps / 2 == 1   # metade dela some no arredondamento
+.Machine$integer.max
+2^53 + 1 == 2^53                   # acima de 2^53, nem todo inteiro cabe
+@
+
+O \code{double.eps} vale $2^{-52}\approx2{,}22\times10^{-16}$. Por isso a precisão de um
+\code{double} é de uns 15 a 16 algarismos significativos, e acima de $2^{53}$ a soma de 1 se perde. O \code{integer.max} é
+$2^{31}-1=2\,147\,483\,647$, porque o tipo \code{integer} usa 32 bits, um deles para o sinal.
+
+\begin{atento}
+Nunca compare resultados decimais com \code{==}: use \code{all.equal} ou uma tolerância, como
+\code{abs(x - 1) < 1e-9}. O \code{==} só é seguro com inteiros pequenos e com frações cujo
+denominador é potência de 2, como 0,25 e 0,125.
+\end{atento}
+
+\begin{conexao}
+Muitas funções de estatística do R escrevem \code{p-value < 2.2e-16} quando o resultado é
+menor do que conseguem mostrar: esse limite é o \code{.Machine\$double.eps}. Valores menores
+que ele, ao lado de 1, simplesmente não aparecem.
+\end{conexao}
+
+\subsection{Raízes e a função raiz()}
+A raiz $n$-ésima de $a$ é o número que elevado a $n$ dá $a$; ela é a potência de expoente
+fracionário $a^{1/n}$. Com índice par, só existe raiz real de $a\ge0$; com índice ímpar, a raiz
+de um negativo é negativa ($\sqrt[3]{-8}=-2$). No R:
+
+<<c5_raizes, titulo="Expoentes fracionários">>=
+c(8^(1/3), 81^(1/4), 8^(2/3))      # raiz cúbica, raiz quarta e 8^(2/3)
+(-8)^(1/3)                         # NaN: base negativa com expoente fracionário
+c(sign(-8), sign(0), sign(5))      # o sinal: -1, 0 ou 1
+sign(-8) * abs(-8)^(1/3)           # a raiz cúbica de -8
+@
+
+Com base negativa, o R não calcula expoente fracionário e devolve \code{NaN}, mesmo quando a raiz
+existe. A saída é separar o sinal: \code{sign(x)} dá $-1$, 0 ou 1, e a raiz é calculada sobre
+\code{abs(x)}. A função \code{raiz} junta a regra e a proteção contra o caso sem raiz real:
+
+<<c5_raiz, titulo="A função raiz()">>=
+raiz <- function(x, n) {
+  if (any(x < 0 & n %% 2 == 0)) {
+    stop("raiz de índice par de número negativo")
+  }
+  sign(x) * abs(x)^(1 / n)
+}
+raiz(-8, 3)
+raiz(c(27, -27, 32, 16), c(3, 3, 5, 4))   # vetorizada, como o ^
+@
+
+\begin{definicao}[\ -- \code{stop}]
+\code{stop("mensagem")} interrompe a função na hora e mostra a mensagem como erro. Use-o para
+recusar entradas inválidas em vez de devolver um resultado sem sentido: \code{raiz(-16, 4)} para
+com o erro \code{raiz de índice par de número negativo}, e o resto da função não roda.
+\end{definicao}
+
+O \code{any} permite que \code{x} e \code{n} sejam vetores: a função para se \textbf{algum} par
+for inválido. Como no resto do capítulo, as raízes também são arredondadas:
+
+<<c5_raiz_igual, titulo="Raízes e o ==">>=
+raiz(64, 3) == 4
+sprintf("%.20f", raiz(64, 3))
+round(raiz(64, 3)) == 4            # arredondar resolve quando a raiz é inteira
+@
+
+\subsubsection{Propriedades e racionalização conferidas}
+Propriedades dos radicais e racionalizações viram comparações numéricas. Racionalizar troca uma
+fração com raiz no denominador por outra igual, sem raiz embaixo, como $\frac1{\sqrt2}=\frac{\sqrt2}2$;
+o R confere que as duas formas dão o mesmo valor:
+
+<<c5_racional, titulo="Conferindo radicais e racionalizações">>=
+all.equal(sqrt(72), 6 * sqrt(2))                  # simplificação de radical
+c(sqrt(9 + 16), sqrt(9) + sqrt(16))               # a raiz NÃO distribui na soma
+all.equal(1 / sqrt(2), sqrt(2) / 2)
+all.equal(1 / (sqrt(3) - 1), (sqrt(3) + 1) / 2)   # com o conjugado
+all.equal(1 / raiz(3, 3), raiz(9, 3) / 3)         # completando o índice
+@
+
+A conferência numérica não substitui a conta, mas pega na hora um sinal trocado ou um índice
+errado: se as duas formas não fossem iguais, \code{all.equal} mostraria a diferença.
+
+\subsection{Exercícios}
+\begin{desafio}
+(a) Escreva \code{potencias(b, n)}, que devolve $b^0, b^1, \ldots, b^n$ (esperado:
+\code{potencias(3, 4)} dá \code{1 3 9 27 81}). (b) Com ela e um filtro, mostre as potências de 2
+entre 100 e 1000 (esperado: \code{128 256 512}).
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{quase\_igual(x, y)}, que devolve \code{abs(x - y) < 1e-9}, elemento a elemento.
+Use-a para conferir, para \code{a <- seq(0.5, 5, by = 0.5)}: (a) que $(3a)^7=3^7a^7$ (esperado:
+todos \code{TRUE}); (b) que $\frac1{\sqrt n-1}=\frac{\sqrt n+1}{n-1}$ para \code{n <- 2:20}
+(esperado: todos \code{TRUE}).
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{cientifica(x)}, que devolve \code{c(mantissa = , expoente = )} da notação
+científica de \code{x}, com o expoente \code{floor(log10(abs(x)))}. Esperado:
+\code{cientifica(0.00034)} dá 3,4 e $-4$; \code{cientifica(-1500)} dá $-1{,}5$ e 3. Compare com
+\code{format(x, scientific = TRUE)}.
+\end{desafio}
+
+\begin{desafio}
+(a) Escreva \code{bin\_para\_dec(b)}, que recebe o binário escrito como número, como
+\code{1101}, separa os bits com \code{digitos} (Capítulo 4) e soma as potências de 2 (esperado:
+13 para \code{1101} e 255 para \code{11111111}). (b) Com um \code{for}, confira que
+\code{strtoi(dec\_para\_bin(n), base = 2)} devolve \code{n} para todo \code{n} de 0 a 30.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{uns(n)}, que conta os bits iguais a 1 no binário de \code{n} com um \code{while},
+\code{\%\%} e \code{\%/\%}, sem montar o texto (esperado: 3 para 13 e 8 para 255). Com um
+\code{for}, liste os números de 1 a 100 que têm um único bit 1 (esperado:
+\code{1 2 4 8 16 32 64}, as potências de 2).
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{soma\_repetida(x, k)}, que soma \code{x} a si mesmo \code{k} vezes com um
+\code{for}. Compare com \code{==}: \code{soma\_repetida(0.1, 10) == 1} e
+\code{soma\_repetida(0.125, 8) == 1} (esperado: \code{FALSE} e \code{TRUE}). Mostre o primeiro
+resultado com \code{sprintf("\%.20f", ...)} e explique a diferença.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{eh\_potencia(x, n)}, que diz se \code{x} é uma potência $n$-ésima exata de um
+inteiro: arredonde \code{raiz(x, n)} e eleve de volta. Esperado: \code{TRUE} para 64 e 3,
+\code{FALSE} para 50 e 2, \code{TRUE} para $-125$ e 3. Com um \code{for}, liste os cubos perfeitos
+de 1 a 1000 (esperado: 10 números, de 1 a 1000).
+\end{desafio}
+
+\begin{desafio}
+A média geométrica de $n$ números positivos é a raiz $n$-ésima do produto deles. Escreva
+\code{media\_geo(x)}, que para com \code{stop} se algum valor for $\le0$, multiplica os valores
+num \code{for} e usa \code{raiz} (esperado: 4 para \code{c(2, 8)}). Uma aplicação rendeu 10\%,
+20\% e $-5$\% em três anos (fatores 1,10, 1,20 e 0,95): compare a média geométrica dos fatores
+(esperado: cerca de 1,078) com a média aritmética.
+\end{desafio}
+
+\precisa{20\baselineskip}
+\subsection{Desafios}
+Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
+
+\begin{desafio}[\ -- Qualquer base de 2 a 16]
+Use os algarismos \code{simbolos <- c(0:9, "A", "B", "C", "D", "E", "F")}: o algarismo de valor
+\code{v} é \code{simbolos[v + 1]}. (a) Escreva \code{dec\_para\_base(n, b)}, que devolve o texto
+de \code{n} na base \code{b} (esperado: \code{"FF"} para 255 na base 16, \code{"7EA"} para 2026 na
+base 16 e \code{"3752"} na base 8). (b) Escreva \code{base\_para\_dec(s, b)}, que recebe os
+algarismos separados, como \code{c("7", "E", "A")}, acha o valor de cada um com
+\code{(0:15)[simbolos == s[i]]} e soma as potências de \code{b} (esperado: 2026). (c) Com dois
+\code{for}, confira com \code{strtoi} as 4515 conversões de \code{n} de 0 a 300 nas bases 2 a 16.
+\end{desafio}
+
+\begin{desafio}[\ -- Onde o double perde a conta]
+(a) Com um \code{while}, ache o menor \code{k} em que \code{2\^{}k + 1 == 2\^{}k} (esperado: 53).
+(b) Comece com \code{eps <- 1} e divida por 2 enquanto \code{1 + eps / 2 != 1}; conte as divisões
+e confira que o resultado é \code{.Machine\$double.eps} (esperado: 52 divisões). (c) Mostre com
+\code{sprintf("\%.0f", ...)} os valores de $2^{53}+1$ e $2^{53}+2$ e explique o que aconteceu.
+\end{desafio}
+
+\begin{desafio}[\ -- Raiz quadrada por laço]
+(a) Escreva \code{raiz\_newton(a)} para $a>0$: comece com \code{x <- max(1, a)} e troque
+\code{x} por \code{(x + a / x) / 2} enquanto \code{abs(x\^{}2 - a) > 1e-12 * a}; devolva
+\code{c(raiz = , passos = )}. (b) Escreva \code{bissecao(a)}: comece com o intervalo
+$[0;\,\max(1,a)]$ e, enquanto ele for maior que $10^{-12}$, fique com a metade que contém a raiz
+(se o quadrado do ponto médio passa de \code{a}, a raiz está na metade da esquerda). (c) Para
+\code{a} igual a 2, 10 e 1000, escreva numa linha a raiz e os passos de cada método e confira
+as duas raízes com \code{sqrt} (esperado para 2: 5 passos de Newton e 41 da bisseção).
+\end{desafio}

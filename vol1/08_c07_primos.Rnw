@@ -1,0 +1,373 @@
+% =====================================================================
+\capitulo{Primos, polinômios e equações}{Testes de primalidade com eh\_primo() e break, crivo com vetor lógico e which, sapply, fatora(), set.seed e runif, raizes\_2grau(), polyroot, uniroot e divisão de polinômios}
+
+Neste capítulo você vai testar se um número é primo com um laço que para cedo, gerar todos os
+primos até um limite com o crivo de Eratóstenes e aplicar uma função a um vetor inteiro com
+\code{sapply}. Depois, vai procurar primos de Mersenne e números perfeitos, fatorar números em
+primos, sortear números com o gerador do R e resolver equações: com funções próprias, com
+\code{polyroot} e com \code{uniroot}. No fim, a divisão de polinômios vira uma função.
+
+\subsection{Testando se um número é primo}
+Um inteiro $n>1$ é \textbf{primo} quando seus únicos divisores positivos são 1 e ele mesmo. Para
+testar, basta procurar um divisor entre 2 e $\sqrt n$. Achado um divisor, não há mais o que
+procurar.
+
+\begin{definicao}[\ -- \code{break} e \code{next}]
+Dentro de um \code{while} ou de um \code{for}, \code{break} encerra o laço na hora, e o R segue
+para a linha depois dele. Já \code{next} pula o resto da volta atual e passa para a próxima.
+\end{definicao}
+
+<<c7_eh_primo, titulo="A função eh_primo()">>=
+eh_primo <- function(n) {
+  if (n < 2) return(FALSE)          # 0 e 1 não são primos
+  primo <- TRUE
+  d <- 2
+  while (d <= sqrt(n)) {            # só até a raiz de n
+    if (n %% d == 0) {
+      primo <- FALSE                # achou um divisor
+      break                         # não precisa testar os outros
+    }
+    d <- d + 1
+  }
+  primo
+}
+c(eh_primo(1), eh_primo(2), eh_primo(91), eh_primo(97))
+@
+
+Para 91, o laço para em $d=7$, porque $91=7\cdot13$. Para 97, testa de 2 a 9 ($\sqrt{97}\approx9{,}8$)
+sem achar divisor, e a função devolve \code{TRUE}. A \code{eh\_primo} recebe \textbf{um} número:
+o \code{if} e o \code{while} precisam de uma única condição.
+
+\begin{definicao}[\ -- \code{sapply}]
+\code{sapply(x, f)} chama a função \code{f} para cada elemento de \code{x} e junta os resultados
+num vetor. A função pode ser escrita ali mesmo, sem nome:
+\code{sapply(1:5, function(k) k\^{}2)} dá \code{1 4 9 16 25}.
+\end{definicao}
+
+<<c7_sapply, titulo="Aplicando eh_primo() a um vetor">>=
+x <- 1:30
+teste <- sapply(x, eh_primo)        # um TRUE/FALSE para cada número
+x[teste]                            # os primos até 30
+sum(sapply(1:1000, eh_primo))       # quantos primos há até 1000
+@
+
+O vetor lógico \code{teste} tem 30 valores, um para cada número, e filtra \code{x}: há 10 primos
+até 30 e 168 até 1000.
+
+\subsection{O crivo de Eratóstenes}
+O crivo acha todos os primos até $n$ de uma vez: começa supondo que todos são primos e, para cada
+primo $p$, risca os múltiplos de $p$ a partir de $p^2$. No R, as marcações ficam num vetor
+lógico, e \code{which} devolve as posições que ficaram \code{TRUE}:
+
+<<c7_crivo, titulo="A função crivo()">>=
+crivo <- function(n) {                     # n >= 4
+  primo <- rep(TRUE, n)                    # primo[k] diz se k ainda não foi riscado
+  primo[1] <- FALSE
+  for (p in 2:floor(sqrt(n))) {
+    if (!primo[p]) next                    # p já foi riscado: não é primo
+    primo[seq(p * p, n, by = p)] <- FALSE  # risca p^2, p^2 + p, ...
+  }
+  which(primo)                             # as posições que sobraram
+}
+crivo(50)
+length(crivo(10000))
+all(crivo(1000) == (1:1000)[sapply(1:1000, eh_primo)])
+@
+
+O \code{next} pula os números já riscados, porque os múltiplos deles já foram riscados também.
+Uma única atribuição, \code{primo[seq(...)] <- FALSE}, risca todos os múltiplos de uma vez. Há
+1229 primos até 10\,000, e o crivo concorda com a \code{eh\_primo} até 1000.
+
+\begin{observacao}
+\code{which(v)} devolve as posições em que o vetor lógico \code{v} vale \code{TRUE}:
+\code{which(c(FALSE, TRUE, TRUE))} dá \code{2 3}. No crivo, a posição é o próprio número.
+\end{observacao}
+
+\subsection{Primos de Mersenne e números perfeitos}
+Um \textbf{número de Mersenne} é $2^p-1$; quando ele é primo, é um \textbf{primo de Mersenne}.
+Uma busca com \code{sapply} mostra quais expoentes de 2 a 31 dão primos:
+
+<<c7_mersenne, titulo="Procurando primos de Mersenne">>=
+p <- 2:31
+M <- 2^p - 1
+p[sapply(M, eh_primo)]
+c(eh_primo(11), eh_primo(2^11 - 1))
+@
+
+Todos os expoentes encontrados são primos, mas nem todo primo serve: 11 é primo e
+$2^{11}-1=2047$ não é ($2047=23\cdot89$).
+
+Um número é \textbf{perfeito} quando é igual à soma dos seus divisores menores que ele, como
+$6=1+2+3$. A busca abaixo testa todos os números de 2 a 10\,000:
+
+<<c7_perfeitos, titulo="Procurando números perfeitos">>=
+soma_div <- function(n) {
+  d <- 1:(n %/% 2)                         # nenhum divisor próprio passa de n/2
+  sum(d[n %% d == 0])
+}
+(2:10000)[sapply(2:10000, function(n) soma_div(n) == n)]
+p <- c(2, 3, 5, 7)                         # os expoentes que deram primos
+2^(p - 1) * (2^p - 1)
+@
+
+Os quatro perfeitos até 10\,000 são 6, 28, 496 e 8128, e cada um é $2^{p-1}(2^p-1)$ para um
+primo de Mersenne $2^p-1$. A função sem nome dentro do \code{sapply} devolve \code{TRUE} ou
+\code{FALSE} para cada \code{n}, e o resultado filtra o vetor \code{2:10000}.
+
+\subsection{Fatoração em primos}
+Todo inteiro $n>1$ é um produto de primos, de um único jeito (a menos da ordem). A
+\code{fatora} divide \code{n} pelo menor divisor enquanto puder; cada divisor achado assim é
+primo:
+
+<<c7_fatora, titulo="A função fatora()">>=
+fatora <- function(n) {
+  fatores <- numeric(0)
+  d <- 2
+  while (n > 1) {
+    if (n %% d == 0) {
+      fatores <- c(fatores, d)            # guarda o fator
+      n <- n / d                          # e continua com o que sobrou
+    } else {
+      d <- d + 1
+    }
+  }
+  fatores
+}
+f <- fatora(360)
+f
+prod(f)                                   # o produto confere
+unique(f)
+sapply(unique(f), function(p) sum(f == p))  # o expoente de cada primo
+@
+
+\code{prod(f)} multiplica os elementos do vetor e devolve 360, o que confere a fatoração. Como os
+fatores saem em ordem crescente, \code{unique} dá os primos, e \code{sum(f == p)} conta quantas
+vezes cada um aparece: $360=2^3\cdot3^2\cdot5$.
+
+\subsection{Números aleatórios e o Mersenne-Twister}
+O R sorteia números com um gerador \textbf{pseudoaleatório}: uma conta que, a partir de uma
+\textbf{semente}, produz uma sequência que parece aleatória. O gerador padrão é o
+Mersenne-Twister, cujo período, $2^{19937}-1$, é um primo de Mersenne.
+
+<<c7_runif, titulo="set.seed, runif e o gerador padrão">>=
+RNGkind()[1]                  # o nome do gerador em uso
+set.seed(42)                  # fixa a semente
+runif(3)                      # 3 números entre 0 e 1
+set.seed(42)
+runif(3)                      # mesma semente, mesmos números
+set.seed(1)
+floor(runif(10, 1, 7))        # 10 lançamentos de um dado
+@
+
+\code{runif(n)} sorteia \code{n} números entre 0 e 1, e \code{runif(n, a, b)} entre \code{a} e
+\code{b}. Com \code{floor}, os números entre 1 e 7 viram inteiros de 1 a 6, como num dado. Depois
+de \code{set.seed(42)}, a sequência é sempre a mesma: é isso que torna um sorteio reproduzível.
+
+\begin{conexao}
+O Mersenne-Twister é o gerador padrão do R e foi por muito tempo o do NumPy. Simulações, amostras e a divisão dos dados
+em treino e teste dependem dele; o \code{set.seed} no começo do script garante que outra pessoa
+(ou você, amanhã) obtenha exatamente os mesmos resultados.
+\end{conexao}
+
+\subsection{Equações do 1º e do 2º grau como funções}
+A equação $ax+b=0$, com $a\neq0$, tem a raiz $x=-b/a$. Já $ax^2+bx+c=0$, com $a\neq0$, depende de
+$\Delta=b^2-4ac$: duas raízes reais, $(-b\pm\sqrt\Delta)/(2a)$, se $\Delta>0$; uma, se
+$\Delta=0$; nenhuma real, se $\Delta<0$. O \code{if} escolhe o caso:
+
+<<c7_2grau, titulo="As funções raiz_1grau() e raizes_2grau()">>=
+raiz_1grau <- function(a, b) {
+  if (a == 0) stop("a não pode ser 0")
+  -b / a
+}
+raizes_2grau <- function(a, b, c) {
+  delta <- b^2 - 4 * a * c
+  if (delta < 0) return(numeric(0))        # nenhuma raiz real
+  if (delta == 0) return(-b / (2 * a))     # uma raiz
+  sort(c(-b - sqrt(delta), -b + sqrt(delta)) / (2 * a))
+}
+raiz_1grau(3, -12)
+raizes_2grau(1, -5, 6)
+raizes_2grau(1, -4, 4)
+raizes_2grau(1, 0, 1)
+r <- raizes_2grau(2, -3, -2)
+r
+avalia_pol(c(-2, -3, 2), r)                # conferindo: 2x^2 - 3x - 2
+@
+
+A \code{raizes\_2grau} sempre devolve um vetor numérico, com 2, 1 ou 0 elementos; assim,
+\code{length} conta as raízes reais. O \code{sort} entrega as raízes em ordem crescente, e
+a \code{avalia\_pol} (Capítulo 6) confere que $-0{,}5$ e 2 zeram o polinômio.
+
+\begin{atento}
+O teste \code{delta == 0} é seguro com coeficientes inteiros. Com decimais, um $\Delta$ que
+deveria ser 0 pode sair \code{1e-17} ou \code{-1e-17} (Capítulo 3), e a função responderia ``duas
+raízes'' ou ``nenhuma''.
+\end{atento}
+
+\subsection{Raízes de polinômios: polyroot e uniroot}
+A função \code{polyroot} acha todas as raízes de um polinômio, inclusive as complexas. Os
+coeficientes vão em ordem crescente de grau, como na \code{avalia\_pol}:
+
+<<c7_polyroot, titulo="Raízes com polyroot">>=
+z <- polyroot(c(-1, 0, 0, 0, 1))          # x^4 - 1
+round(z, 3)
+typeof(z)
+Re(z)
+Im(z)
+Re(z)[abs(Im(z)) < 1e-9]                  # só as raízes reais
+round(Re(polyroot(c(-6, 11, -6, 1))), 6)  # x^3 - 6x^2 + 11x - 6
+@
+
+O resultado é do tipo \code{complex}: cada raiz tem parte real e parte imaginária, como
+\code{0+1i}. \code{Re} e \code{Im} separam as duas partes. As contas deixam restos minúsculos, como
+\code{-6.046735e-17}, no lugar de 0; por isso uma raiz é real quando \code{abs(Im(z))} é menor que
+uma tolerância, e não quando é igual a 0. As raízes reais de $x^4-1$ são $-1$ e 1.
+
+Quando só interessa uma raiz real num intervalo, \code{uniroot(f, c(a, b))} a procura entre
+\code{a} e \code{b}. A função precisa ter sinais opostos nas duas pontas:
+
+<<c7_uniroot, titulo="Uma raiz num intervalo com uniroot">>=
+f <- function(x) x^3 - 2*x - 5
+c(f(2), f(3))                             # sinais opostos: há raiz entre 2 e 3
+r <- uniroot(f, c(2, 3))$root
+r
+f(r)
+uniroot(f, c(2, 3), tol = 1e-10)$root     # mais precisão
+@
+
+O \code{uniroot} devolve vários resultados; o \code{\$} (Capítulo 5) pega a raiz pelo nome
+\code{root}. Ela é aproximada: \code{f(r)} dá cerca de $-0{,}0001$. O argumento \code{tol}
+pede mais precisão, e a raiz fica $2{,}094551$.
+
+\subsection{Divisão de polinômios}
+Dividir $p(x)$ por $d(x)$ é achar o quociente $q(x)$ e o resto $r(x)$ com $p=q\cdot d+r$ e o grau
+de $r$ menor que o de $d$. A cada passo, o termo de maior grau de \code{p} dividido pelo de
+\code{d} dá um termo de \code{q}, e \code{q[k]} vezes \code{d}, deslocado para as posições certas,
+sai de \code{p}:
+
+<<c7_divide, titulo="A função divide_pol()">>=
+divide_pol <- function(p, d) {             # grau de p >= grau de d
+  n <- length(p)
+  m <- length(d)
+  g <- n - m + 1                           # tamanho do quociente
+  q <- numeric(g)
+  for (k in g:1) {                         # do maior grau do quociente ao menor
+    q[k] <- p[k + m - 1] / d[m]            # termo de maior grau de p sobre o de d
+    i <- k:(k + m - 1)
+    p[i] <- p[i] - q[k] * d                # tira q[k] x^(k-1) d(x) de p
+  }
+  q
+}
+p <- c(-6, 11, -6, 1)                      # x^3 - 6x^2 + 11x - 6
+q <- divide_pol(p, c(-1, 1))               # dividido por x - 1
+q
+p - mult_pol(c(-1, 1), q)                  # o resto: p - d * q
+raizes_2grau(q[3], q[2], q[1])             # raízes do quociente
+p <- c(5, 2, 0, 1)                         # x^3 + 2x + 5
+q <- divide_pol(p, c(1, 0, 1))             # dividido por x^2 + 1
+q
+p - mult_pol(c(1, 0, 1), q)
+@
+
+Na primeira divisão, o quociente é $x^2-5x+6$ e o resto é zero: $x-1$ divide $p$, e as raízes de
+$p$ são 1 e as raízes do quociente, 2 e 3. Na segunda, o quociente é $x$ e o resto, $x+5$
+(\code{5 1 0 0}). A \code{mult\_pol} do Capítulo 6 confere a divisão: $p-d\cdot q$ é o resto.
+
+\subsection{Exercícios}
+\begin{desafio}
+Escreva \code{divisores(n)}, que devolve os divisores positivos de \code{n} com um filtro em
+\code{1:n} (esperado: \code{divisores(28)} dá \code{1 2 4 7 14 28}). Depois escreva
+\code{eh\_primo2(n)}, que testa se \code{n} tem exatamente dois divisores, e confira com
+\code{sapply} que ela concorda com \code{eh\_primo} para todos os números de 1 a 200.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{primos\_entre(a, b)}, que devolve os primos de \code{a} a \code{b} usando
+\code{sapply} e \code{eh\_primo} (esperado: \code{primos\_entre(90, 110)} dá
+\code{97 101 103 107 109}). Depois escreva \code{proximo\_primo(n)}, que devolve, com um
+\code{while}, o menor primo maior que \code{n} (esperado: 101, 127 e 2 para \code{n} igual a 100,
+113 e 1).
+\end{desafio}
+
+\begin{desafio}
+Com a \code{crivo}, conte com um \code{for} quantos primos há em cada bloco de mil números até
+10\,000 (de 1 a 1000, de 1001 a 2000 etc.) e guarde as contagens num vetor. Esperado:
+\code{168 135 127 120 119 114 117 107 110 112}: os primos ficam mais raros.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{fatora\_texto(n)}, que usa \code{fatora} e devolve a fatoração como texto, com o
+expoente só quando ele passa de 1 (esperado: \code{"2\^{}3 * 3\^{}2 * 5"} para 360, \code{"97"} para
+97 e \code{"2\^{}10"} para 1024). Junte os termos com \code{paste(termos, collapse = " * ")}.
+Depois escreva \code{n\_div(n)}, que dá o número de divisores como o produto dos
+(expoente + 1) da fatoração, e confira que \code{n\_div(360)} e \code{length(divisores(360))} dão 24.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{dado(n)}, que devolve \code{n} lançamentos de um dado com \code{runif}. Com
+\code{set.seed(7)}, lance o dado 6000 vezes, conte com \code{sapply} quantas vezes saiu cada
+face (esperado: \code{1019 975 1011 988 1036 971}) e calcule a média dos lançamentos (esperado:
+cerca de 3,49, perto do valor teórico 3,5).
+\end{desafio}
+
+\begin{desafio}
+Com \code{raizes\_2grau} e dois \code{for}, percorra as equações $x^2+bx+c=0$ com \code{b} e
+\code{c} de $-5$ a 5 e conte quantas têm duas, uma e nenhuma raiz real (esperado: 85, 5 e 31, num
+total de 121). Dica: guarde as contagens num vetor \code{cont <- numeric(3)} e some 1 na posição
+\code{length(r) + 1}.
+\end{desafio}
+
+\begin{desafio}
+A equação $2^x=x+3$ tem duas soluções reais. Escreva \code{f <- function(x) 2\^{}x - x - 3}, confira
+os sinais de \code{f} nas pontas dos intervalos $[-4,0]$ e $[0,4]$ e use \code{uniroot} com
+\code{tol = 1e-10} em cada um. Esperado: $x\approx-2{,}8625$ e $x\approx2{,}4449$, com \code{f}
+quase 0 nas duas.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{resto\_pol(p, d)}, que usa \code{divide\_pol} e \code{mult\_pol} e devolve só o
+resto, com \code{length(d) - 1} coeficientes (esperado: \code{5 1} para $p=x^3+2x+5$ e
+$d=x^2+1$). Com um \code{for}, confira que o resto da divisão de $p(x)=x^3+3x^2-4$ por $x-a$ é
+igual a \code{avalia\_pol(p, a)} para \code{a} de $-3$ a 3, e diga para quais \code{a} o resto é
+zero (esperado: $-2$ e 1).
+\end{desafio}
+
+\precisa{20\baselineskip}
+\subsection{Desafios}
+Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
+
+\begin{desafio}[\ -- Conjectura de Goldbach]
+Todo número par maior que 2 parece ser a soma de dois primos. (a) Escreva
+\code{goldbach(n, primos)}, que percorre o vetor \code{primos} com um \code{for} e devolve o par
+\code{c(p, n - p)} com o menor \code{p} tal que \code{n - p} também é primo (use \code{\%in\%} e
+pare com \code{break} quando \code{p} passar de $n/2$); se não houver par, devolva
+\code{numeric(0)}. Esperado: \code{3 97} para 100 e \code{31 9967} para 9998, com
+\code{primos <- crivo(10000)}. (b) Com \code{sapply}, confira que todos os números pares de 4 a
+10\,000 (são 4999) têm um par de primos. (c) Ache o número par cujo menor \code{p} é o maior de
+todos (esperado: 7426, com $p=173$) e conte quantos números pares têm $p=3$ (esperado: 1228).
+\end{desafio}
+
+\begin{desafio}[\ -- Coprimos ao acaso]
+Dois inteiros sorteados ao acaso são coprimos com probabilidade próxima de $6/\pi^2\approx0{,}6079$.
+(a) Escreva \code{coprimos(n)}, que sorteia \code{n} pares de inteiros de 1 a 1000 com
+\code{floor(runif(n, 1, 1001))} e devolve a proporção de pares com \code{mdc} (Capítulo 4) igual a 1
+(use \code{sapply} sobre \code{seq\_len(n)}; sorteie primeiro os \code{n} primeiros números dos
+pares e depois os \code{n} segundos). (b) Depois de \code{set.seed(2026)}, chame
+\code{coprimos} com \code{n} igual a 100, 1000 e 10\,000, nessa ordem, num \code{for} (esperado:
+\code{0.65}, \code{0.605} e \code{0.6039}). (c) Mostre a distância de cada estimativa até
+$6/\pi^2$ (esperado: cerca de 0,042, 0,003 e 0,004). Com 100 pares o erro é grande; com mais
+pares ele fica pequeno, mas, por ser sorteio, não diminui a cada passo.
+\end{desafio}
+
+\begin{desafio}[\ -- Todas as raízes reais]
+(a) Escreva \code{raizes\_reais(p)}, que usa \code{polyroot}, guarda as partes reais das
+raízes com \code{abs(Im(z)) < 1e-8}, ordena-as, confere com \code{avalia\_pol} que todas zeram o
+polinômio (use \code{stop} se alguma der mais que \code{1e-6} em valor absoluto) e devolve as
+raízes com 6 casas. Esperado: \code{-1 1} para $x^4-1$, \code{1 2 3} para $x^3-6x^2+11x-6$,
+\code{numeric(0)} para $x^2+1$ e \code{0 0 1} para $x^3-x^2$ (a raiz dupla aparece duas vezes).
+(b) Para $x^5-x-1$, confira que a única raiz real (esperado: \code{1.167304}) é a mesma que
+\code{uniroot} acha em $[1,2]$ com \code{tol = 1e-10}. (c) Com dois \code{for}, percorra
+$x^2+bx+c$ com \code{b} e \code{c} de $-5$ a 5 e conte em quantas equações
+\code{raizes\_reais} e \code{raizes\_2grau} devolvem quantidades diferentes de raízes (esperado:
+5). Mostre os pares \code{(b, c)} com \code{cat} e explique a diferença.
+\end{desafio}

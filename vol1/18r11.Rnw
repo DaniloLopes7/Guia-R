@@ -1,0 +1,158 @@
+\respcap{11}{Sistemas de equações II}
+\resp{11.1}
+<<r11_1, titulo="Matriz quadrada e simétrica">>=
+quadrada <- function(M) dim(M)[1] == dim(M)[2]
+simetrica <- function(M) {
+  if (!quadrada(M)) return(FALSE)     # M - t(M) daria erro
+  all(abs(M - t(M)) < 1e-10)
+}
+S <- matrix(c(1, 2, 2, 5), nrow = 2, byrow = TRUE)
+c(quadrada(matrix(1:6, nrow = 2)), simetrica(S),
+  simetrica(matrix(1:4, nrow = 2, byrow = TRUE)))
+@
+Se \code{M} não for quadrada, \code{M} e \code{t(M)} têm tamanhos diferentes e a subtração
+daria erro: por isso o \code{if} testa \code{quadrada} antes.
+
+\resp{11.2}
+<<r11_2, titulo="Médias ponderadas com o produto de matrizes">>=
+notas <- matrix(c(7, 8, 6,  5, 9, 8,  10, 6, 7), nrow = 3, byrow = TRUE)
+pesos <- c(0.2, 0.3, 0.5)
+c(notas %*% pesos)                    # c() mostra a coluna numa linha só
+(notas * pesos)[1, ]                  # a 1ª linha de notas * pesos
+@
+O \code{\%*\%} faz, em cada linha, nota vezes peso e soma. Já \code{notas * pesos} recicla o vetor
+pela coluna: a 1ª linha inteira é multiplicada por $0{,}2$ (\code{7 * 0.2}, \code{8 * 0.2}, \dots),
+a 2ª por $0{,}3$, e nada é somado.
+
+\resp{11.3}
+<<r11_3, titulo="Quando o produto comuta">>=
+comutam <- function(A, B) all(abs(A %*% B - B %*% A) < 1e-10)
+A <- matrix(c(1, 2, 0, 3), nrow = 2, byrow = TRUE)
+B <- matrix(c(2, 0, 1, 1), nrow = 2, byrow = TRUE)
+c(comutam(A, B), comutam(A, diag(2)), comutam(A, 5 * diag(2)))
+@
+A identidade e seus múltiplos comutam com qualquer matriz quadrada do mesmo tamanho.
+
+\resp{11.4}
+<<r11_4, titulo="Potência de uma matriz">>=
+pot_matriz <- function(A, k) {
+  R <- diag(nrow(A))                  # A^0 = identidade
+  for (i in seq_len(k)) R <- R %*% A
+  R
+}
+Fib <- matrix(c(1, 1, 1, 0), nrow = 2, byrow = TRUE)
+pot_matriz(Fib, 10)
+c(Fib^10)                             # cada elemento elevado a 10
+@
+Começar da identidade faz \code{pot\_matriz(A, 0)} devolver $I$. O \code{\^{}} age elemento a
+elemento, como o \code{*}.
+
+\resp{11.5}
+<<r11_5, titulo="Inversa com teste">>=
+inversa_segura <- function(A) {
+  if (abs(det(A)) < 1e-10) { cat("matriz sem inversa\n"); return(invisible(NULL)) }
+  Ai <- solve(A)
+  if (!all(abs(A %*% Ai - diag(nrow(A))) < 1e-10)) stop("a conferência falhou")
+  Ai
+}
+inversa_segura(matrix(c(1, 2, 3, 4), nrow = 2, byrow = TRUE))
+inversa_segura(matrix(c(2, 4, 1, 2), nrow = 2, byrow = TRUE))
+@
+A segunda matriz tem uma linha que é o dobro da outra: determinante 0. Nesse caso a função avisa
+com o \code{cat} e devolve \code{NULL} de forma invisível, em vez de parar com erro.
+
+\resp{11.6}
+<<r11_6, titulo="Vários sistemas com a mesma matriz">>=
+precos_dias <- function(totais) {
+  A <- matrix(c(2, 1, 3, 2), nrow = 2, byrow = TRUE)
+  solve(A) %*% totais                 # uma inversa para todas as colunas
+}
+precos_dias(cbind(c(17, 28), c(23, 38), c(11, 18)))
+resolver(c(2, 1, 3, 2), c(23, 38))
+@
+Cada coluna do resultado é a solução de um dia: a inversa é calculada uma vez e serve para todos.
+
+\resp{11.7}
+<<r11_7, titulo="A reta de mínimos quadrados">>=
+reta_mq <- function(x, y) {
+  X <- cbind(1, x)
+  beta <- solve(t(X) %*% X, t(X) %*% y)
+  c(b0 = beta[1], b1 = beta[2])
+}
+x <- c(1, 2, 3, 4)
+y <- c(1.1, 1.9, 3.2, 3.8)
+c(reta_mq(x, y), coef(lm(y ~ x)))
+@
+A reta é $y=0{,}15+0{,}94x$, igual à do \code{lm}.
+
+\resp{11.8}
+<<r11_8, titulo="Polinômio de mínimos quadrados">>=
+ajusta_pol <- function(x, y, g) {
+  X <- x^0                            # a coluna de 1
+  for (k in seq_len(g)) X <- cbind(X, x^k)
+  c(solve(t(X) %*% X, t(X) %*% y))    # c() tira os nomes e a forma de matriz
+}
+x <- 0:5
+y <- 1 + 2*x - 0.5*x^2
+ajusta_pol(x, y, 2)
+set.seed(3)
+round(ajusta_pol(x, y + runif(6, -0.3, 0.3), 2), 3)
+@
+Sem ruído, os pontos estão sobre a parábola e o ajuste a recupera; com ruído, os coeficientes
+ficam perto dos verdadeiros: \code{0.911 2.047 -0.504}.
+
+\resp{11.9}
+<<r11_9, titulo="Mensagem cifrada com uma matriz">>=
+codifica <- function(msg, K) {
+  if (abs(det(K)) < 1e-10) stop("a chave precisa ter inversa")
+  n <- nrow(K)
+  falta <- (n - length(msg) %% n) %% n           # zeros para completar o bloco
+  blocos <- matrix(c(msg, rep(0, falta)), nrow = n)
+  c(K %*% blocos)
+}
+decodifica <- function(cod, K, n) {
+  round(c(solve(K) %*% matrix(cod, nrow = nrow(K))))[1:n]   # round limpa os resíduos
+}
+msg <- c(4, 1, 4, 15, 19)                        # DADOS
+K <- matrix(c(2, 1, 3, 2), nrow = 2, byrow = TRUE)
+cod <- codifica(msg, K)
+cod
+decodifica(cod, K, 5)
+K3 <- matrix(c(1, 2, 0,  0, 1, 3,  1, 0, 1), nrow = 3, byrow = TRUE)
+decodifica(codifica(msg, K3), K3, 5)
+@
+O segundo \code{\%\% n} faz \code{falta} valer 0 quando o tamanho já é múltiplo de \code{n}.
+
+\resp{11.10}
+<<r11_10, fig.show="hide", titulo="O tempo amanhã">>=
+P <- matrix(c(0.7, 0.2, 0.1,  0.3, 0.4, 0.3,  0.2, 0.3, 0.5), nrow = 3, byrow = TRUE)
+c(P %*% rep(1, 3))                    # cada linha soma 1
+d <- c(1, 0, 0)
+chuva <- numeric(15)
+for (dia in 1:15) { d <- d %*% P; chuva[dia] <- d[3] }   # d vira a do dia seguinte
+plot(1:15, chuva, type = "b", xlab = "dia", ylab = "P(chuva)")
+S <- t(P) - diag(3)
+S[3, ] <- 1                           # troca a última equação por e1 + e2 + e3 = 1
+e <- solve(S, c(0, 0, 1))
+round(e, 4)
+all(abs(d - e) < 1e-4)
+@
+O gráfico não é mostrado aqui. A probabilidade de chuva sobe de $0{,}1$ e se estabiliza perto de
+$0{,}26$: a distribuição converge para o equilíbrio.
+
+\resp{11.11}
+<<r11_11, fig.show="hide", titulo="Uma regressão do começo ao fim">>=
+set.seed(7)
+x <- 1:20
+y <- round(3 + 0.5*x + runif(20, -2, 2), 1)
+beta <- reta_mq(x, y)
+round(c(beta, coef(lm(y ~ x))), 4)
+prev <- c(cbind(1, x) %*% beta)       # valores previstos
+res <- y - prev                       # resíduos
+c(soma_res = sum(res), R2 = 1 - sum(res^2) / sum((y - mean(y))^2))
+plot(x, y, pch = 19)
+abline(a = beta[1], b = beta[2])
+for (i in 1:20) lines(c(x[i], x[i]), c(y[i], prev[i]), lty = 3)
+unname(beta[1] + beta[2] * 25)        # previsão em x = 25
+@
+O gráfico não é mostrado aqui. A soma dos resíduos é zero sempre que o modelo tem intercepto.

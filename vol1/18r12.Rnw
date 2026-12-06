@@ -1,0 +1,152 @@
+\respcap{12}{Funções II}
+\resp{12.1}
+<<r12_1, titulo="Duas vezes a mesma função e a imagem">>=
+duas_vezes <- function(f) function(x) f(f(x))
+imagem <- function(f, x) sort(unique(f(x)))
+c(duas_vezes(function(x) x + 3)(1), duas_vezes(sqrt)(81))
+imagem(function(x) x %% 3, 0:10)
+@
+\code{duas\_vezes(f)} é uma função, e o \code{(1)} logo depois a chama. Os restos da divisão por
+3 só podem ser 0, 1 e 2.
+
+\resp{12.2}
+<<r12_2, titulo="Produto e quociente de funções">>=
+prod_f <- function(f, g) function(x) f(x) * g(x)
+quoc_f <- function(f, g) function(x) ifelse(g(x) == 0, NaN, f(x) / g(x))
+f <- function(x) x^2; g <- function(x) x - 3
+prod_f(f, g)(1:3)
+quoc_f(f, g)(1:3)
+@
+O \code{ifelse} troca por \code{NaN} a posição em que $g(x)=0$, que fica fora do domínio de $f/g$.
+
+\resp{12.3}
+<<r12_3, titulo="As composições comutam na grade?">>=
+comutam <- function(f, g, x) all(abs(compor(f, g)(x) - compor(g, f)(x)) < 1e-12)
+x <- -5:5
+c(comutam(function(x) x + 1, function(x) x + 5, x),
+  comutam(function(x) x^2, function(x) x - 3, x),
+  comutam(function(x) 2 * x, function(x) x / 2, x))
+@
+Somar 1 e somar 5 dá o mesmo em qualquer ordem, e $2x$ e $x/2$ se desfazem. Já $(x-3)^2$ e
+$x^2-3$ são funções diferentes.
+
+\resp{12.4}
+<<r12_4, titulo="O domínio de uma composição na grade">>=
+dominio_grade <- function(f, x) {
+  v <- f(x)
+  x[!is.nan(v) & abs(v) < Inf]          # nem NaN nem infinito
+}
+x <- -5:5
+dominio_grade(compor(raiz_seg, function(x) x + 3), x)
+dominio_grade(compor(function(u) 1 / u, function(x) x^2 - 1), x)
+dominio_grade(compor(raiz_seg, function(x) 4 - x^2), x)
+@
+A \code{raiz\_seg} transforma o radicando negativo em \code{NaN}, e $1/0$ dá \code{Inf}: o filtro
+descarta os dois casos.
+
+\resp{12.5}
+<<r12_5, titulo="Um pipeline com Reduce">>=
+soma1 <- function(x) x + 1
+arred <- function(x) round(x, 2)
+p1 <- Reduce(compor, c(arred, log10, soma1))   # soma 1, log10, arredonda
+p1(c(0, 9, 99, 999))
+p1(c(4, 49))
+p2 <- Reduce(compor, c(arred, soma1, log10))   # log10, soma 1, arredonda
+p2(c(0, 9, 99, 999))
+@
+A última função da sequência é a primeira aplicada. Na segunda ordem, o 0 passa primeiro pelo
+\code{log10}, que dá \code{-Inf}, e somar 1 não muda isso.
+
+\resp{12.6}
+<<r12_6, titulo="A inversa numérica de f">>=
+f <- function(x) x^5 + x
+finv <- inversa(f, -3, 3)
+finv(c(-2, 0, 2, 34))
+y <- seq(-10, 10, by = 2.5)
+all(abs(f(finv(y)) - y) < 1e-8)
+inversa(f, -4, 4)(300)
+@
+Em $[-3,3]$, a $f$ vai de $f(-3)=-246$ a $f(3)=246$; o 300 fica fora, e o \code{uniroot} não acha sinais
+opostos nas pontas. Com $[-4,4]$, a busca alcança 1028 e acha $x\approx3{,}12$.
+
+\resp{12.7}
+<<r12_7, fig.show="hide", titulo="A cúbica e a sua inversa numérica">>=
+cinv <- inversa(function(x) x^3, -3, 3)
+curve(x^3, -1.3, 1.3, xlim = c(-2, 2), ylim = c(-2, 2), asp = 1, ylab = "y")
+curve(cinv(x), -2, 2, add = TRUE, col = "red")
+abline(0, 1, lty = 2)
+legend("topleft", c("x^3", "inversa", "y = x"), col = c(1, 2, 1), lty = c(1, 1, 2))
+y <- seq(-2, 2, by = 0.5)
+all(abs(cinv(y) - raiz(y, 3)) < 1e-8)
+@
+O gráfico não é mostrado aqui. A busca da \code{inversa} funciona também para $y<0$, que é o caso
+que obrigou a \code{raiz} a usar \code{sign} e \code{abs}.
+
+\resp{12.8}
+<<r12_8, fig.show="hide", titulo="Deslocando a parábola">>=
+transforma <- function(f, h, k) function(x) f(x - h) + k
+f <- function(x) x^2
+t34 <- transforma(f, 3, -4)
+o <- optimize(t34, c(-2, 6))
+round(c(o$minimum, o$objective), 4)
+op <- par(mfrow = c(1, 2))
+curve(f(x), -2, 6, main = "x^2")
+curve(t34(x), -2, 6, main = "(x - 3)^2 - 4")
+points(o$minimum, o$objective, pch = 19)
+par(op)
+@
+O gráfico não é mostrado aqui. O vértice sai da origem e vai 3 unidades para a direita e 4 para
+baixo.
+
+\resp{12.9}
+<<r12_9, fig.show="hide", titulo="Detetive de funções">>=
+ficha <- function(f, x) {
+  simetria <- if (all(abs(f(-x) - f(x)) < 1e-12)) "par" else
+              if (all(abs(f(-x) + f(x)) < 1e-12)) "ímpar" else "sem simetria"
+  d <- diff(f(x))
+  monotonia <- if (all(d > 0)) "crescente" else
+               if (all(d < 0)) "decrescente" else "nem crescente nem decrescente"
+  paste(simetria, monotonia, sep = ", ")
+}
+x <- c(-3:-1, 1:3)
+fs <- c(function(x) x^3, function(x) x^2, exp, function(x) exp(-x^2), sigmoide,
+        function(x) 1/x)
+sapply(fs, ficha, x = x)
+op <- par(mfrow = c(2, 3))
+for (f in fs) curve(f, -3, 3, n = 100, main = ficha(f, x))
+par(op)
+@
+O gráfico não é mostrado aqui. O \code{fs} guarda as seis funções, como no \code{Reduce} do
+capítulo. A $1/x$ decresce em cada ramo, mas na grade o salto de $-1$ para
+1 faz o valor subir de $-1$ para 1; por isso ela sai ``nem crescente nem decrescente''.
+
+\resp{12.10}
+<<r12_10, fig.show="hide", titulo="Quanto tempo até a meta?">>=
+montante <- function(C, i) function(t) C * (1 + i)^t
+tempo_para <- function(C, i) inversa(montante(C, i), 0, 1000)
+M <- c(1500, 2000, 3000)
+round(tempo_para(1000, 0.01)(M), 2)
+round(log(M / 1000) / log(1.01), 2)                  # conferência
+taxas <- c(0.005, 0.01, 0.015, 0.02)
+round(sapply(taxas, function(i) tempo_para(1000, i)(2000)), 2)
+curve(montante(1000, 0.01)(x), 0, 120, xlab = "meses", ylab = "R$")
+abline(h = 2000, lty = 2)
+points(tempo_para(1000, 0.01)(2000), 2000, pch = 19)
+@
+O gráfico não é mostrado aqui. A 1\% ao mês, o capital dobra em 69,66 meses; a 2\%, em 35 meses.
+A inversa numérica e a conta com logaritmos dão os mesmos números.
+
+\resp{12.11}
+<<r12_11, fig.show="hide", titulo="Uma rede neural de brinquedo">>=
+camada <- function(a, b) function(x) relu(a * x + b)
+rede <- Reduce(compor, c(sigmoide, camada(-1, 3), camada(2, -1)))
+round(rede(c(-2, 0.5, 1, 1.5, 2, 3)), 4)
+curve(rede(x), -1, 3)
+abline(h = 0.7, lty = 2)
+uniroot(function(x) rede(x) - 0.7, c(1, 2), tol = 1e-8)$root
+rede2 <- Reduce(compor, c(sigmoide, camada(2, -1), camada(-1, 3)))
+round(rede2(c(-2, 0.5, 1, 1.5, 2, 3)), 4)
+@
+O gráfico não é mostrado aqui. Abaixo de $x=0{,}5$, a primeira camada dá 0, e a rede vale sempre
+$\sigma(3)$; acima de $x=2$, a segunda camada zera, e a rede vale $\sigma(0)=0{,}5$. Trocando as
+camadas, a função muda.

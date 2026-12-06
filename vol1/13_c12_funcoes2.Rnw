@@ -1,0 +1,346 @@
+% =====================================================================
+\capitulo{Funções II: operações, composição, inversa e catálogo}{Funções que recebem e devolvem funções, compor e Reduce, domínio da composição com NaN, inversa numérica com uniroot, reflexão com asp = 1, catálogo com curve, exp e log e transformações com par(mfrow)}
+
+No R, uma função é um valor como outro qualquer: pode ser guardada numa variável, passada para
+outra função e devolvida como resultado. Neste capítulo você vai usar isso para somar e compor
+funções, encadear várias com \code{Reduce}, conferir o domínio de uma composição, construir a
+inversa de uma função com \code{uniroot}, explorar o catálogo das funções mais usadas com
+\code{curve} e transformar gráficos.
+
+\subsection{Funções como valores}
+Uma função associa a cada entrada do domínio uma única saída, e a \textbf{imagem} é o conjunto das
+saídas que de fato aparecem. No R, o nome de uma função sem parênteses é a própria função: ela
+pode ir como argumento para outra.
+
+<<c12_valores, titulo="Uma função como argumento">>=
+quadrado <- function(x) x^2
+imagem <- function(f, x) sort(unique(f(x)))         # as saídas, sem repetição
+imagem(quadrado, -2:2)
+imagem(abs, -3:3)                                   # funções do R também servem
+imagem(function(x) 2*x + 1, 1:4)                    # função sem nome
+@
+
+\begin{definicao}[\ -- função como argumento e função sem nome]
+Em \code{imagem(quadrado, -2:2)}, o parâmetro \code{f} passa a ser a \code{quadrado}, e
+\code{f(x)} a executa: a imagem de $x^2$ em $\{-2,\dots,2\}$ é $\{0,1,4\}$ (duas entradas
+podem ter a mesma saída, mas cada entrada tem uma só). Qualquer função serve, inclusive as do R,
+como \code{abs}. Uma \code{function(x) 2*x + 1} escrita direto na chamada é uma \textbf{função
+sem nome} (anônima): ela existe só durante aquela chamada. Você já fez isso com \code{sapply} e
+\code{uniroot} (Capítulo 7) e com \code{optimize} (Capítulo 9).
+\end{definicao}
+
+\subsection{Operações e composição}
+Somar, multiplicar ou dividir duas funções dá uma função nova, calculada ponto a ponto:
+$(f+g)(x)=f(x)+g(x)$. Na \textbf{composição} $(g\circ f)(x)=g\big(f(x)\big)$, a saída de $f$ vira a
+entrada de $g$: primeiro $f$, depois $g$. Em R, as duas ideias viram funções que
+\textbf{devolvem} funções.
+
+<<c12_compor, titulo="Funções que devolvem funções">>=
+soma_f <- function(f, g) function(x) f(x) + g(x)
+compor <- function(g, f) function(x) g(f(x))   # devolve a função g o f
+f <- function(x) x + 1
+g <- function(x) x^2
+s <- soma_f(f, g)
+s(2)                                          # f(2) + g(2) = 3 + 4
+gof <- compor(g, f)                           # primeiro f, depois g
+fog <- compor(f, g)                           # primeiro g, depois f
+c(gof = gof(2), fog = fog(2))
+gof(0:3)                                      # (x + 1)^2, vetorizada
+@
+
+A \code{compor} não calcula nada na hora: devolve uma \code{function(x)} nova, que guarda
+\code{g} e \code{f} e só faz a conta quando for chamada. Por isso \code{gof} é usada como
+qualquer função, inclusive com um vetor, já que $f$ e $g$ são vetorizadas. Em $x=2$, a
+\code{gof} dá $g(3)=9$, e a \code{fog} dá $f(4)=5$: a ordem importa. Os argumentos seguem a
+notação, e \code{compor(g, f)} é $g\circ f$, que aplica \code{f} \textbf{primeiro}.
+
+\subsection{O domínio da composição}
+Para calcular $g(f(x))$, o $x$ precisa estar no domínio de $f$, e a saída $f(x)$ precisa estar no
+domínio de $g$. Em vez de resolver isso à mão, troque as entradas proibidas por \code{NaN} (como
+no Capítulo 9) e deixe a grade mostrar o domínio.
+
+<<c12_dominio, titulo="O domínio da composição numa grade">>=
+raiz_seg <- function(u) sqrt(ifelse(u >= 0, u, NaN))   # raiz sem aviso
+menos1 <- function(x) x - 1
+h1 <- compor(raiz_seg, menos1)                         # raiz de (x - 1)
+h2 <- compor(menos1, raiz_seg)                         # (raiz de x) - 1
+x <- -2:4
+h1(x)
+x[!is.nan(h1(x))]                                      # domínio de h1 na grade
+x[!is.nan(h2(x))]                                      # domínio de h2 na grade
+@
+
+As duas composições de \code{raiz\_seg} e \code{menos1} têm domínios diferentes: $\sqrt{x-1}$
+começa em $x=1$, e $\sqrt x-1$ começa em $x=0$. Uma divisão por zero na composição daria
+\code{Inf}, que também se filtra (Exercício 12.4). A grade só mostra os pontos testados; para um intervalo contínuo, use uma
+grade mais fina, como a \code{no\_dominio} do Capítulo 9.
+
+\subsection{Várias funções em sequência: Reduce}
+A composição se encadeia: $(h\circ g\circ f)(x)=h\big(g(f(x))\big)$. O \code{Reduce} do Capítulo 8,
+que juntava vários números dois a dois com \code{mdc}, junta várias funções dois a dois com
+\code{compor}.
+
+<<c12_reduce, titulo="Compondo várias funções com Reduce">>=
+f <- function(x) x + 1
+g <- function(x) x^2
+h <- function(x) 3 * x
+hgf <- Reduce(compor, c(h, g, f))     # compor(compor(h, g), f): h(g(f(x)))
+hgf(2)                                # f(2) = 3, g(3) = 9, h(9) = 27
+fgh <- Reduce(compor, c(f, g, h))     # f(g(h(x)))
+fgh(2)                                # h(2) = 6, g(6) = 36, f(36) = 37
+@
+
+Em \code{c(h, g, f)}, as funções vêm na ordem da notação $h\circ g\circ f$: a última da sequência
+é a primeira a ser aplicada. Mudar a ordem muda o resultado (27 contra 37). Um vetor do R não
+guarda funções: \code{c(h, g, f)} cria uma \emph{lista}, estrutura que este volume não estuda;
+aqui ela só serve para levar as funções até o \code{Reduce}.
+
+\begin{conexao}
+Um \emph{pipeline} de dados é uma composição: limpar, transformar (por exemplo, aplicar o
+logaritmo), padronizar e só então entregar ao modelo. Escrever cada etapa como uma função e
+juntá-las com \code{Reduce(compor, ...)} deixa cada passo fácil de testar e trocar. Uma rede
+neural também é uma longa composição de funções simples, as camadas (Desafio 12.11).
+\end{conexao}
+
+\subsection{A inversa numérica e a reflexão em y = x}
+A \textbf{inversa} $f^{-1}$ desfaz $f$: se $f(x)=y$, então $f^{-1}(y)=x$. Ela existe num intervalo
+em que cada saída vem de uma única entrada (por exemplo, quando $f$ só cresce). Achar $f^{-1}(y)$
+é resolver $f(x)-y=0$, e isso o \code{uniroot} (Capítulo 7) faz sem fórmula nenhuma.
+
+<<c12_inversa, titulo="A função inversa()">>=
+inversa <- function(f, a, b) {
+  function(y) sapply(y, function(v)                    # para cada y pedido ...
+    uniroot(function(x) f(x) - v, c(a, b), tol = 1e-10)$root)   # ... o x com f(x) = y
+}
+c2f <- function(c) 9/5 * c + 32                        # Celsius -> Fahrenheit
+f2c <- inversa(c2f, -100, 200)
+f2c(c(32, 98.6, 212))
+f <- function(x) x^3 + 2*x + 1                         # inversa sem fórmula fácil
+finv <- inversa(f, -5, 5)
+y <- c(-2, 1, 4, 13)
+finv(y)
+all(abs(f(finv(y)) - y) < 1e-8)                        # f desfaz a finv
+@
+
+A \code{inversa} recebe a função e o intervalo $[a,b]$ onde procurar, e devolve outra função. Para
+cada \code{v} pedido, o \code{uniroot} acha o zero de $f(x)-v$; o \code{sapply} repete isso para
+um vetor de valores, e \code{tol = 1e-10} pede mais precisão que o padrão. A \code{f2c} devolveu
+0, 37 e 100\,°C, e a \code{finv} devolveu $-1$, 0, 1 e 2. A conferência compara
+\code{f(finv(y))} com \code{y} usando uma tolerância, nunca \code{==}: a resposta do
+\code{uniroot} é aproximada.
+
+\begin{atento}
+O \code{uniroot} exige que $f(a)-y$ e $f(b)-y$ tenham sinais opostos, isto é, que $y$ esteja entre
+$f(a)$ e $f(b)$. Fora disso, ele para com um erro (por isso essa chamada não é executada aqui).
+Com $f(x)=x^2$ em $[-3,3]$, o $y=4$ vem de $x=-2$ e de $x=2$, e $f(-3)-4$ e $f(3)-4$ são ambos
+positivos: não há inversa. Restringindo a busca a $[0,3]$, onde $x^2$ só cresce, a inversa existe e
+é a raiz quadrada.
+\end{atento}
+
+No gráfico, a inversa é uma \textbf{reflexão}: se $(a;\,b)$ está no gráfico de $f$, então
+$(b;\,a)$ está no de $f^{-1}$, e o gráfico da inversa é o espelho do de $f$ na reta $y=x$. Como a \code{inversa} devolve uma função vetorizada, ela vai
+direto para o \code{curve}.
+
+<<c12_reflexao, fig.height=2.8, fig.width=2.8, out.width="26%", fig.show="hold", titulo="A inversa como reflexão em y = x">>=
+lninv <- inversa(exp, -5, 2)                      # inversa de e^x, pelo uniroot
+curve(exp(x), -2.5, 1.2, xlim = c(-2.5, 2.5), ylim = c(-2.5, 2.5), asp = 1,
+      lwd = 2, col = "#2F5D50", xlab = "x", ylab = "y")
+curve(lninv(x), 0.05, 2.5, add = TRUE, lwd = 2, col = "#A4512B")
+abline(0, 1, lty = 2, col = "gray50")             # a reta y = x
+abline(h = 0, v = 0, col = "gray85")
+points(c(0, 1), c(1, 0), pch = 19)                # (0, 1) e o reflexo (1, 0)
+all(abs(lninv(c(0.5, 1, 2)) - log(c(0.5, 1, 2))) < 1e-8)
+@
+
+Em \code{curve}, \code{asp = 1} usa a mesma escala nos dois eixos; sem isso, a figura fica
+esticada e a simetria em relação a $y=x$ não aparece. Em \code{abline(0, 1)}, o primeiro número é
+o valor em $x=0$ e o segundo a inclinação. A inversa numérica de $e^x$ coincide com \code{log}, o
+logaritmo natural, como confirma a última linha.
+
+\subsection{Catálogo de funções com curve}
+Cada família do catálogo tem uma forma característica, e o \code{curve} desenha qualquer uma com
+uma linha de código. Uma função auxiliar evita repetir os argumentos em cada painel:
+
+<<c12_catalogo, fig.height=3.4, fig.width=7, fig.show="hold", titulo="O catálogo em doze painéis">>=
+painel <- function(f, a, b, titulo) {
+  curve(f, a, b, lwd = 2, col = "#2F5D50", main = titulo, xlab = "", ylab = "")
+}
+relu <- function(x) ifelse(x > 0, x, 0)           # zero para negativos
+sigmoide <- function(x) 1 / (1 + exp(-x))
+op <- par(mfrow = c(3, 4), mar = c(2.2, 2.2, 1.6, 0.6))
+painel(function(x) 2*x-1, -3, 3, "afim"); painel(function(x) x^2, -3, 3, "quadrática")
+painel(function(x) x^3, -3, 3, "cúbica");   painel(sqrt, 0, 9, "raiz quadrada")
+painel(function(x) raiz(x, 3), -8, 8, "raiz cúbica")   # raiz() do Capítulo 5
+painel(abs, -3, 3, "modular")
+curve(1/x, -5, -0.2, xlim = c(-5, 5), ylim = c(-5, 5), lwd = 2, col = "#2F5D50",
+      main = "racional 1/x", xlab = "", ylab = "")
+curve(1/x, 0.2, 5, add = TRUE, lwd = 2, col = "#2F5D50")   # o outro ramo
+painel(exp, -2, 2, "exponencial");   painel(log, 0.05, 5, "logarítmica")
+painel(function(x) exp(-x^2), -3, 3, "gaussiana")
+painel(sigmoide, -6, 6, "sigmoide"); painel(relu, -3, 3, "ReLU")
+par(op)
+@
+
+O \code{curve} aceita o nome de uma função (\code{sqrt}, \code{exp}, a \code{f} da
+\code{painel}) ou uma expressão em \code{x} (\code{1/x}). A $1/x$ é desenhada em dois ramos,
+deixando de fora o zero, onde ela não existe. As três últimas, gaussiana (o sino), sigmoide (o
+``S'') e ReLU (a rampa), são as ``estrelas'' da Ciência de Dados.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+\bfseries Família & \bfseries No R & \bfseries Onde aparece em dados\\\midrule
+afim e quadrática & \code{a*x + b}, \code{a*x\^{}2 + b*x + c} & modelo linear; custo quadrático\\
+potências e raízes & \code{x\^{}n}, \code{sqrt(x)}, \code{raiz(x, 3)} & termos $x^2$ num modelo; RMSE\\
+modular e racional & \code{abs(x)}, \code{1/x} ($x\neq0$) & erro absoluto; taxas\\
+exponencial e log & \code{exp(x)}, \code{log(x)} ($x>0$) & crescimento; escalas logarítmicas\\
+gaussiana & \code{exp(-x\^{}2)} & semelhança entre pontos\\
+sigmoide & \code{1/(1 + exp(-x))} & classificação (regressão logística)\\
+ReLU & \code{ifelse(x > 0, x, 0)} & ativação em redes neurais\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Exponencial e logaritmo}
+O logaritmo é a inversa da exponencial: $\log_a y=x$ quando $a^x=y$. É o par de inversas mais
+usado em dados, e o R já traz as duas (Capítulo 1).
+
+<<c12_explog, titulo="Exponencial e logaritmo">>=
+c(exp(1), log(exp(1)))                           # e, e ln(e) = 1
+c(log10(1e6), log(8, base = 2))                  # outras bases
+all.equal(log(3 * 7), log(3) + log(7))           # logaritmo do produto
+log(2) / log(1.01)                               # meses para dobrar a 1% ao mês
+t2 <- inversa(function(t) 1.01^t, 0, 200)        # o mesmo, pela inversa
+t2(2)
+@
+
+O logaritmo transforma produto em soma, e por isso responde ``quanto tempo'' num crescimento
+exponencial: a 1\% ao mês, um valor dobra em 69,66 meses, e a \code{inversa} chega ao mesmo
+número.
+
+\begin{atento}
+\code{log(x)} é o logaritmo \textbf{natural} ($\ln$); para a base 10, use \code{log10}. E
+\code{log(0)} dá \code{-Inf}, e o de um negativo dá \code{NaN}: confira o domínio antes.
+\end{atento}
+
+\subsection{Transformações de gráficos}
+Somar, subtrair ou trocar sinais na fórmula move o gráfico de modo previsível: $f(x)+k$ sobe
+$k$ unidades, $-f(x)$ reflete no eixo $x$ e $|f(x)|$ rebate para cima a parte negativa. Com
+\code{curve} e \code{par(mfrow=)}, a função e cinco transformações ficam lado a lado, cada uma
+com um título que diz o que mudou.
+
+<<c12_transf, fig.height=3.1, fig.width=7, fig.show="hold", titulo="Transformações de f(x) = √x - 1">>=
+f <- function(x) sqrt(x) - 1
+op <- par(mfrow = c(2, 3), mar = c(3, 3, 2, 1))
+curve(f(x),      0, 4, lwd = 2, col = "#2F5D50", main = "f(x)", ylab = "")
+curve(-f(x),     0, 4, lwd = 2, col = "#2F5D50", main = "-f(x): eixo x", ylab = "")
+curve(f(-x),    -4, 0, lwd = 2, col = "#2F5D50", main = "f(-x): eixo y", ylab = "")
+curve(f(x - 2),  2, 6, lwd = 2, col = "#2F5D50", main = "f(x-2): direita", ylab = "")
+curve(f(x) + 1,  0, 4, lwd = 2, col = "#2F5D50", main = "f(x)+1: cima", ylab = "")
+curve(abs(f(x)), 0, 4, lwd = 2, col = "#2F5D50", main = "|f(x)|: rebate", ylab = "")
+par(op)
+@
+
+Em cada \code{curve}, o intervalo acompanha o domínio da função transformada: $f(-x)$ só existe
+para $x\le0$, e $f(x-2)$ só para $x\ge2$.
+
+\begin{atento}
+O deslocamento horizontal é ``ao contrário'': em $f(x-2)$ o gráfico vai para a \textbf{direita},
+porque o ponto que estava em $x=0$ aparece onde $x-2=0$, isto é, em $x=2$.
+\end{atento}
+
+\subsection{Exercícios}
+\begin{desafio}
+Escreva \code{duas\_vezes(f)}, que devolve a função $f(f(x))$, e \code{imagem(f, x)}, que devolve
+as saídas de \code{f} na grade \code{x}, em ordem e sem repetição. Esperado:
+\code{duas\_vezes(function(x) x + 3)(1)} dá 7, \code{duas\_vezes(sqrt)(81)} dá 3 e
+\code{imagem(function(x) x \%\% 3, 0:10)} dá \code{0 1 2}.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{prod\_f(f, g)} e \code{quoc\_f(f, g)}, que devolvem as funções $f\cdot g$ e $f/g$.
+A do quociente devolve \code{NaN} onde $g(x)=0$ (use \code{ifelse}). Com $f(x)=x^2$ e $g(x)=x-3$,
+em \code{x <- 1:3}, o esperado é \code{-2 -4 0} e \code{-0.5 -4 NaN}.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{comutam(f, g, x)}, que devolve \code{TRUE} se $f\circ g$ e $g\circ f$ (feitas com a
+\code{compor}) dão o mesmo resultado em toda a grade \code{x}, a menos de \code{1e-12}. Teste em
+\code{-5:5} com $x+1$ e $x+5$ (esperado: \code{TRUE}), com $x^2$ e $x-3$ (\code{FALSE}) e com
+$2x$ e $x/2$ (\code{TRUE}).
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{dominio\_grade(f, x)}, que devolve os \code{x} em que \code{f(x)} não é \code{NaN}
+nem infinito. Use-a com a \code{compor} em \code{-5:5}: (a) $\sqrt{x+3}$, com a
+\code{raiz\_seg} (esperado: de $-3$ a 5); (b) $1/(x^2-1)$ (esperado: todos menos $-1$ e 1);
+(c) $\sqrt{4-x^2}$ (esperado: de $-2$ a 2).
+\end{desafio}
+
+\begin{desafio}
+Monte com \code{Reduce} e \code{compor} um \emph{pipeline} que soma 1, aplica \code{log10} e
+arredonda com 2 casas, nessa ordem. Esperado: \code{c(0, 9, 99, 999)} vira \code{0 1 2 3}, e
+\code{c(4, 49)} vira \code{0.7 1.7}. Depois troque a ordem para ``\code{log10}, soma 1,
+arredonda'' e mostre o que acontece com o 0.
+\end{desafio}
+
+\begin{desafio}
+Com a \code{inversa}, crie a inversa de $f(x)=x^5+x$ em $[-3,3]$. (a) Calcule
+\code{finv(c(-2, 0, 2, 34))} (esperado: \code{-1 0 1 2}). (b) Confira, com uma tolerância, que
+\code{f(finv(y))} volta para \code{y} numa grade \code{y <- seq(-10, 10, by = 2.5)}. (c) Explique
+por que \code{finv(300)} daria erro e corrija o intervalo para que funcione.
+\end{desafio}
+
+\begin{desafio}
+Desenhe no mesmo gráfico, com \code{asp = 1}, $f(x)=x^3$ em $[-1{,}3;\ 1{,}3]$, a sua inversa
+numérica (feita com a \code{inversa}) em $[-2,2]$ e a reta $y=x$, com legenda. Confira que a
+inversa numérica coincide com \code{raiz(y, 3)} (Capítulo 5) em \code{y <- seq(-2, 2, by = 0.5)},
+a menos de \code{1e-8}.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{transforma(f, h, k)}, que devolve a função $f(x-h)+k$. Com
+\code{par(mfrow = c(1, 2))}, desenhe $x^2$ e \code{transforma(f, 3, -4)} em $[-2,6]$ e, no segundo
+painel, marque com \code{points} o vértice achado pelo \code{optimize} (esperado:
+$(3;\,-4)$). Restaure o \code{par} no fim.
+\end{desafio}
+
+\subsection{Desafios}
+Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
+Estes são os últimos desafios do Volume 1; os desafios de revisão do Apêndice A juntam os temas
+dos Capítulos 1 a 8.
+
+\begin{desafio}[\ -- Detetive de funções]
+Escreva \code{ficha(f, x)}, que recebe uma função e uma grade simétrica \code{x} (sem o zero) e
+devolve um texto como \code{"par, nem crescente nem decrescente"}: (a) a simetria é
+\code{"par"} se $f(-x)=f(x)$, \code{"ímpar"} se $f(-x)=-f(x)$ ou \code{"sem simetria"},
+testada com uma tolerância; (b) a
+monotonia é \code{"crescente"}, \code{"decrescente"} ou \code{"nem crescente nem
+decrescente"}, testada com \code{diff} (\code{x} em ordem crescente); (c) junte as duas partes
+com \code{paste}. (d) Aplique a \code{ficha} a $x^3$, $x^2$, $e^x$, a gaussiana, a sigmoide e
+$1/x$ em \code{c(-3:-1, 1:3)} e confira cada resposta com o gráfico (cuidado com a $1/x$: a grade
+salta o zero). (e) Desenhe as seis funções com \code{par(mfrow = c(2, 3))}, cada uma com a sua
+ficha como título (\code{main}), e restaure o \code{par}.
+\end{desafio}
+
+\begin{desafio}[\ -- Quanto tempo até a meta?]
+Um capital $C$ aplicado a juros compostos de taxa $i$ ao mês vale $C(1+i)^t$ depois de $t$ meses.
+(a) Escreva \code{montante(C, i)}, que devolve a função de $t$. (b) Escreva
+\code{tempo\_para(C, i)}, que devolve, com a \code{inversa} em $[0, 1000]$, a função que diz em
+quantos meses o capital chega a um valor. (c) Com $C=1000$ e $i=0{,}01$, ache os meses até
+R\$ 1\,500, R\$ 2\,000 e R\$ 3\,000 e confira com $\log(M/C)/\log(1+i)$. (d) Com \code{sapply},
+monte a tabela do tempo para dobrar o capital nas taxas $0{,}5\%$, $1\%$, $1{,}5\%$ e $2\%$
+(esperado para 1\%: cerca de 69,66 meses). (e) Desenhe o montante de 0 a 120 meses, com
+\code{abline(h = 2000, lty = 2)} e um ponto no instante em que ele dobra.
+\end{desafio}
+
+\begin{desafio}[\ -- Uma rede neural de brinquedo]
+Uma rede neural é uma composição de camadas. (a) Escreva \code{camada(a, b)}, que devolve a
+função $\mathrm{ReLU}(ax+b)$, com a \code{relu} vetorizada por \code{ifelse}. (b) Com
+\code{Reduce} e \code{compor}, monte \code{rede}, que aplica \code{camada(2, -1)}, depois
+\code{camada(-1, 3)} e por último a \code{sigmoide}. (c) Calcule a rede em
+\code{c(-2, 0.5, 1, 1.5, 2, 3)} e explique por que ela é constante abaixo de $x=0{,}5$ e acima de
+$x=2$. (d) Desenhe a rede em $[-1,3]$ com \code{curve} e uma linha em $y=0{,}7$. (e) Com
+\code{uniroot}, ache o $x$ entre 1 e 2 em que a rede vale $0{,}7$ (esperado: cerca de 1,576).
+(f) Troque a ordem das camadas no \code{Reduce} e mostre que a rede muda.
+\end{desafio}
+

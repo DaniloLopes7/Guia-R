@@ -1,0 +1,166 @@
+% =====================================================================
+\apendices
+\capitulo{Desafios de revisão}{Desafios de programação que juntam os Capítulos 1 a 8, com uma bateria de inequações resolvidas no R}
+
+Estes desafios combinam os recursos dos Capítulos 1 a 8: cada um pede uma função ou um pequeno
+programa e usa ferramentas de mais de um capítulo. Reaproveite as funções do guia, como
+\code{mdc}, \code{simplifica}, \code{fatora} e \code{mult\_pol}, sem reescrevê-las. As respostas
+comentadas estão no Apêndice B.
+
+\subsection{Conjuntos e números}
+\begin{desafio}[\ -- Inscrições em duas oficinas]
+As matrículas das oficinas de Python e de SQL vieram com repetições e falhas de leitura:\par
+\code{py <- c(101, 105, 102, NA, 110, 105, 108, 101, 112)}\par
+\code{sq <- c(105, 103, 108, 115, NA, 103, 112, 120)}\par
+Escreva \code{turmas(A, B)}, que retira os \code{NA} e as repetições e devolve o vetor nomeado
+\code{c(so\_A = , so\_B = , ambos = , total = )}, com quantas matrículas estão só em \code{A}, só
+em \code{B}, nas duas e em pelo menos uma. Esperado para \code{turmas(py, sq)}: 3, 3, 3 e 9.
+Confira o total pela inclusão--exclusão.
+\end{desafio}
+
+\begin{desafio}[\ -- Que número é este?]
+Escreva \code{tipo\_num(x)}, que recebe um valor e devolve \code{"faltando"} para \code{NA},
+\code{"infinito"} para \code{Inf} ou \code{-Inf}, \code{"decimal"} quando há parte fracionária,
+\code{"natural"} para um inteiro $\ge0$ e \code{"inteiro"} para um inteiro negativo. Teste com
+\code{sapply} em \code{c(-5, 0, 3/7, sqrt(16), NA, 1/0, -2.5)}. Esperado: \code{"inteiro"
+"natural" "decimal" "natural" "faltando" "infinito" "decimal"}. A ordem dos testes importa.
+\end{desafio}
+
+\begin{desafio}[\ -- De decimal para fração]
+Escreva \code{fracao\_de(x, max\_den = 1000)}, que procura, com \code{den} de 1 a
+\code{max\_den}, o primeiro denominador em que \code{x * den} fica a menos de \code{1e-9} de um
+inteiro e devolve a fração com a \code{simplifica}; se nenhum servir, devolve \code{NA}.
+Esperado: \code{fracao\_de(0.375)} dá 3/8, \code{fracao\_de(1/6)} dá 1/6,
+\code{fracao\_de(-2.75)} dá $-11/4$, \code{fracao\_de(0.1 * 3)} dá 3/10 e \code{fracao\_de(pi)}
+dá \code{NA}.
+\end{desafio}
+
+\begin{desafio}[\ -- Números de Niven em binário]
+Um número é \textbf{de Niven} quando é divisível pela soma dos seus algarismos, como 21
+($2+1=3$). (a) Com \code{digitos} e \code{sapply}, liste os números de Niven de 1 a 50 (esperado:
+23 números, de 1 a 9 e mais 14). (b) Escreva \code{bin\_palindromo(n)}, que transforma
+\code{dec\_para\_bin(n)} em número com \code{as.integer}, separa os bits com \code{digitos} e
+testa se eles se leem igual nos dois sentidos com \code{rev}. Esperado entre os números de Niven:
+\code{1 3 5 7 9 21 27 45}.
+\end{desafio}
+
+\subsection{Potências, raízes e polinômios}
+\begin{desafio}[\ -- Potência perfeita]
+Escreva \code{potencia\_perfeita(n)}, que devolve \code{c(base = , expoente = )} com o maior
+expoente possível. Use a \code{fatora}, conte o expoente de cada primo com \code{sapply} e tome o
+MDC desses expoentes com \code{Reduce}. Esperado, com \code{paste(..., collapse = "\^{}")}:
+\code{"6\^{}5" "2\^{}10" "60\^{}2" "72\^{}1"} para 7776, 1024, 3600 e 72. Confira cada caso com a
+\code{raiz} do Capítulo 5, com tolerância.
+\end{desafio}
+
+\begin{desafio}[\ -- O polinômio das raízes]
+Escreva \code{pol\_de\_raizes(r)}, que multiplica, num \code{for}, os fatores $x-r_i$ (o vetor
+\code{c(-r[i], 1)}) com a \code{mult\_pol} e devolve os coeficientes em ordem crescente de grau.
+Esperado: \code{pol\_de\_raizes(c(1, 2, 3))} dá \code{-6 11 -6 1}. Confira com a
+\code{avalia\_pol} que ele zera nas raízes, recupere as raízes de \code{pol\_de\_raizes(c(-2, 5))}
+com a \code{raizes\_2grau} e as de \code{pol\_de\_raizes(c(-1, 0.5, 4))} com \code{polyroot}.
+\end{desafio}
+
+\begin{desafio}[\ -- Radical duplo]
+Às vezes $\sqrt{a+2\sqrt b}$ é igual a $\sqrt x+\sqrt y$, com $x+y=a$ e $xy=b$ inteiros.
+Escreva \code{desaninha(a, b)}, que procura, num \code{for} com $x$ de \code{a} até 1, o par
+\code{c(x = , y = )} e devolve \code{NULL} se ele não existir. Esperado: \code{2 1} para
+\code{(3, 2)}, \code{4 3} para \code{(7, 12)} e \code{NULL} para \code{(5, 7)}. Confira o caso
+\code{(7, 12)} com \code{all.equal}.
+\end{desafio}
+
+\subsection{Primos, MDC, MMC e proporções}
+\begin{desafio}[\ -- Primos gêmeos]
+Primos gêmeos são primos que diferem por 2, como 11 e 13. Com \code{eh\_primo} e \code{sapply},
+guarde em \code{P} os primos até 200 (esperado: 46). Com \code{intersect(P, P + 2)}, ache o menor
+primo de cada par (esperado: 15 pares, de 3 a 197) e confira com \code{all} que, a partir do par
+$(5;\,7)$, o número do meio é sempre múltiplo de 6.
+\end{desafio}
+
+\begin{desafio}[\ -- MDC e MMC pela fatoração]
+Escreva \code{mdc\_mmc\_fat(a, b)}, que devolve \code{c(mdc = , mmc = )} a partir da
+\code{fatora}: o MDC multiplica os primos comuns (\code{intersect}) com o menor expoente, e o MMC
+multiplica todos os primos (\code{union}) com o maior. Esperado: 12 e 2520 para
+\code{(360, 84)}; 1 e 630 para \code{(35, 18)}. Compare com a \code{mdc} e a \code{mmc} nos pares
+\code{(360, 84)}, \code{(35, 18)}, \code{(1001, 715)} e \code{(96, 128)}. Acumule os produtos
+em laços \code{for}, para que um par sem primos comuns dê MDC igual a 1.
+\end{desafio}
+
+\begin{desafio}[\ -- Engrenagens]
+Duas engrenagens acopladas têm \code{dA} e \code{dB} dentes, e a primeira gira a \code{rpmA}
+voltas por minuto. Escreva \code{engrenagens(dA, dB, rpmA)}, que devolve um vetor nomeado com a rotação da segunda
+(\code{rpm\_B}, com a \code{regra3\_inversa}), as voltas de cada uma até duas marcas pintadas se
+reencontrarem (\code{voltas\_A} e \code{voltas\_B}, com a \code{mmc} dos dentes) e o tempo disso
+(\code{segundos}). Esperado: \code{engrenagens(12, 18, 30)} dá 20, 3, 2 e 6.
+\end{desafio}
+
+\begin{desafio}[\ -- Divisão proporcional]
+Escreva \code{divide\_prop(total, pesos, inversa = FALSE)}, que reparte \code{total} em partes
+proporcionais aos \code{pesos} com a \code{regra3\_direta} ou, com \code{inversa = TRUE},
+inversamente proporcionais (troque cada peso pelo seu inverso). Arredonde para centavos.
+Esperado: \code{divide\_prop(1200, c(2, 3, 5))} dá \code{240 360 600} e
+\code{divide\_prop(1200, c(2, 3, 6), inversa = TRUE)} dá \code{600 400 200}. Confira que as
+partes somam o total.
+\end{desafio}
+
+\begin{desafio}[\ -- Frações egípcias]
+Toda fração $\frac{num}{den}$ entre 0 e 1 é uma soma de frações $\frac1k$ diferentes. Escreva
+\code{egipcia(num, den)}, que, num \code{while}, tira a maior $\frac1k$ que cabe
+(\mbox{\code{k <- ceiling(den / num)}}), subtrai com a \code{mmc} como denominador comum,
+simplifica com a
+\code{mdc} e repete até sobrar zero; devolva os \code{k}. Esperado: \code{4 18 468} para 4/13,
+\code{2 3} para 5/6 e \code{3 8 120} para 7/15. Confira que \code{sum(1 / k)} volta a 4/13.
+\end{desafio}
+
+\begin{desafio}[\ -- Uma cifra RSA de brinquedo]
+(a) Com \code{p <- 61} e \code{q <- 53}, confira com \code{eh\_primo} que os dois são primos e
+calcule \mbox{\code{n <- p * q}} e \mbox{\code{phi <- (p - 1) * (q - 1)}}. (b) Com um
+\code{while}, ache o
+menor \code{e > 1} coprimo com \code{phi} e, com \code{which}, o \code{d} de 1 a \code{phi} em que
+\code{(d * e) \%\% phi == 1} (esperado: \code{e = 7} e \code{d = 1783}). (c) Escreva
+\code{potmod(b, e, m)}, que calcula $b^e$ módulo \code{m} multiplicando e tirando o resto a cada
+volta. Cifre \code{c(82, 79, 83, 65)} com \mbox{\code{potmod(m, e, n)}} e decifre com
+\mbox{\code{potmod(z, d, n)}}: os códigos originais devem voltar.
+\end{desafio}
+
+\subsection{Inequações no R}
+\begin{desafio}[\ -- Qual plano de dados?]
+Três planos custam \code{A = 30 + 4 * g}, \code{B = 50 + 2 * g} e \code{C = 90} reais por mês,
+com \code{g} em GB. Escreva \code{custo(g)}, que devolve os três preços com nomes. Numa grade
+\code{seq(0, 40, by = 0.5)}, guarde com \code{sapply} e \code{which} o plano mais barato em cada
+ponto (no empate, o primeiro) e use \code{diff} para mostrar com \code{cat} os trechos de cada
+plano. Esperado: \code{A: de 0 a 10 GB}, \code{B: de 10.5 a 20 GB}, \code{C: de 20.5 a 40 GB}.
+Confira os empates em 10 e em 20 GB.
+\end{desafio}
+
+\begin{desafio}[\ -- Sistema de inequações como interseção]
+Resolva o sistema $x^2-5x+6\ge0$ e $x^2-4<0$ como conjuntos. Numa grade \code{(-500:500) / 100},
+guarde em \code{S1} e \code{S2} os pontos que satisfazem cada inequação e tome
+\code{S <- intersect(S1, S2)}. Mostre o \code{range} e o tamanho de \code{S} (esperado:
+\code{-1.99 1.99} e 399), confira com \code{which}, \code{\%in\%} e \code{diff} que \code{S} é um
+pedaço só e teste a fronteira $x=2$ direto nas duas inequações.
+\end{desafio}
+
+\begin{desafio}[\ -- Positiva para todo x]
+Para quais inteiros \code{k} de $-10$ a 10 a expressão $x^2+kx+4$ é positiva para todo $x$?
+Responda de dois jeitos: (a) com a \code{raizes\_2grau}, guardando os \code{k} em que ela devolve
+um vetor vazio; (b) numa grade \code{(-2000:2000) / 100}, guardando os \code{k} em que
+\code{all(x\^{}2 + k*x + 4 > 0)}. Esperado: \code{-3 -2 -1 0 1 2 3}; confira com
+\code{setequal} que os dois jeitos concordam.
+\end{desafio}
+
+\begin{desafio}[\ -- Faixa de lucro]
+O lucro de uma fábrica é $L(x)=-x^2+10x-16$ (em mil reais), com $x$ em milhares de unidades.
+Ache as fronteiras de $L(x)>0$ com a \code{raizes\_2grau} (esperado: 2 e 8), os extremos da
+solução numa grade \code{(0:1000) / 100} (esperado: \code{2.01 7.99}) e, com \code{which}
+e \code{max}, a produção de lucro máximo (esperado: 5, com lucro 9). Desenhe $L$ com
+\code{curve}, o eixo com \code{abline(h = 0)} e as fronteiras com \code{abline(v = ...)}.
+\end{desafio}
+
+\begin{desafio}[\ -- Quanto preciso tirar?]
+Escreva \code{p2\_minima(p1, meta = 6)}, que testa a inequação
+\code{media\_final(p1, p2) >= meta} numa grade \code{seq(0, 10, by = 0.1)} de notas \code{p2} e
+devolve a menor nota que basta, ou \code{NA} se nem 10 basta. Use uma folga de \code{1e-9} na
+comparação. Esperado: \code{sapply(c(7, 4, 1.5, 9, 2), p2\_minima)} dá \code{5 8 NA 3 10} e, com
+\code{meta = 7}, \code{7 10 NA 5 NA}.
+\end{desafio}

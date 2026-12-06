@@ -1,0 +1,308 @@
+% =====================================================================
+\capitulo{Conjuntos numéricos}{Tipos double e integer, testes de intervalo, valores especiais (Inf, NaN, NA) e ponto flutuante}
+
+Naturais, inteiros, racionais e reais são conjuntos da matemática; no R, todo número fica guardado
+num de dois tipos, \code{double} ou \code{integer}. Neste capítulo você vai descobrir o tipo de um
+valor, testar se ele é inteiro, verificar se ele cai num intervalo, lidar com os valores especiais
+\code{Inf}, \code{NaN} e \code{NA} e comparar números decimais sem cair nas armadilhas do ponto
+flutuante.
+
+\subsection{Os conjuntos numéricos e os tipos do R}
+Os conjuntos numéricos estão encaixados:
+$\mathbb{N}\subset\mathbb{Z}\subset\mathbb{Q}\subset\mathbb{R}$. O R não tem um tipo para cada
+conjunto: ele guarda os números como \code{double} (o padrão, que aceita casas decimais) ou como
+\code{integer} (só inteiros, criados com o sufixo \code{L}).
+
+<<c3_tipos, titulo="Os dois tipos numéricos">>=
+typeof(5)                          # um número digitado assim é double
+typeof(5L)                         # com o sufixo L, é integer
+typeof(1:3)                        # o operador : também gera inteiros
+c(class(5), class(5L))             # a classe dos doubles é "numeric"
+c(is.numeric(5), is.numeric(5L))   # os dois tipos são numéricos
+c(is.integer(5), is.integer(5L))   # mas só o 5L é do tipo integer
+typeof(7L / 2L)                    # a divisão / sempre devolve double
+typeof(7L %/% 2L)                  # a divisão inteira de dois inteiros fica inteira
+typeof(c(2L, 3.5))                 # misturando os dois tipos, tudo vira double
+@
+
+\begin{definicao}[\ -- tipos numéricos]
+\code{typeof(x)} diz como o R guarda \code{x}: \code{"double"} ou \code{"integer"}.
+\code{class(x)} diz como o R trata \code{x}: os doubles têm a classe \code{"numeric"} e os
+inteiros, a classe \code{"integer"}. \code{is.numeric(x)} dá \code{TRUE} para os dois tipos, e
+\code{is.integer(x)} só para o tipo \code{integer}.
+\end{definicao}
+
+\precisa{14\baselineskip}
+\subsubsection{Inteiro no tipo e inteiro no valor}
+\code{is.integer(3)} dá \code{FALSE}, embora 3 seja um número inteiro: ele foi guardado como
+double. Para saber se um \textbf{valor} pertence a $\mathbb{Z}$, compare-o com o seu
+arredondamento:
+
+<<c3_valor_inteiro, titulo="Quem é inteiro no valor">>=
+x <- c(7, -4, 5/3, 0.25, sqrt(9), sqrt(3), pi)
+x == round(x)                    # TRUE quando o valor não tem parte decimal
+x[x == round(x)]                 # os elementos de Z
+x[x == round(x) & x >= 0]        # os elementos de N
+as.integer(c(3.9, -3.9))         # converte para integer cortando a parte decimal
+typeof(as.integer(3.9))
+@
+
+O teste \code{x == round(x)} olha o valor, e não o tipo: \code{sqrt(9)} é um double, mas vale
+exatamente 3. Os filtros são os do Capítulo 2. Já \code{as.integer} muda o tipo cortando a parte
+decimal em direção ao zero, como \code{trunc}: 3,9 vira 3 e $-3{,}9$ vira $-3$. Ele não arredonda.
+
+\begin{atento}
+O R não distingue racionais de irracionais. Um double guarda só cerca de 15 a 16 algarismos
+significativos, então \code{sqrt(3)} e \code{pi} viram decimais finitos, que são aproximações.
+\end{atento}
+
+\subsection{Intervalos e testes de pertinência}
+O intervalo $[a,b]$ reúne os reais $x$ com $a\le x\le b$; o parêntese exclui o extremo, e
+$[a,b)$ reúne os $x$ com $a\le x<b$. No R, cada extremo vira uma comparação, e o \code{\&} exige
+as duas ao mesmo tempo:
+
+<<c3_seq, titulo="Quem está no intervalo [2, 5)">>=
+x <- seq(0, 6, by = 0.5)
+dentro <- x >= 2 & x < 5          # [2, 5): inclui o 2 e exclui o 5
+x[dentro]
+sum(dentro)                       # quantos valores caem no intervalo
+x[x < 2 | x >= 5]                 # o complementar: fora de [2, 5)
+@
+
+O \code{>=} inclui o extremo e o \code{>} o exclui. O complementar troca cada comparação pela
+oposta e o \code{\&} pelo \code{|}: estar fora de $[2,5)$ é ficar abaixo de 2 \textbf{ou} a partir
+de 5. O mesmo filtro sai com \code{x[!dentro]}. Um teste usado muitas vezes merece uma função:
+
+<<c3_funcao_intervalo, titulo="Uma função para intervalos fechados">>=
+no_fechado <- function(x, a, b) {
+  x >= a & x <= b                 # TRUE quando x está em [a, b]
+}
+notas <- c(4.5, 6, 7.25, 10, 5.99, 8)
+no_fechado(notas, 6, 10)
+notas[no_fechado(notas, 6, 10)]   # as notas de aprovação
+@
+
+\subsubsection{Intervalos ilimitados e Inf}
+O R tem os valores \code{Inf} e \code{-Inf}, maiores e menores que qualquer número. Com eles, a
+mesma função testa intervalos ilimitados: \code{no\_fechado(x, -Inf, 3)} é o intervalo
+$(-\infty,3]$.
+
+<<c3_ilimitado, titulo="Inf e intervalos ilimitados">>=
+c(Inf > 10^300, -Inf < -10^300)        # Inf passa de qualquer número
+c(1 / 0, -1 / 0)                       # dividir por 0 dá Inf ou -Inf
+10^309                                 # grande demais para um double: vira Inf
+no_fechado(c(-50, 3, 1000), -Inf, 3)   # o intervalo (-Inf, 3]
+@
+
+\begin{exemplo}[\ -- faixas de IMC]
+As faixas do IMC são intervalos: abaixo do peso em $(-\infty;\,18{,}5)$, normal em
+$[18{,}5;\,25)$, sobrepeso em $[25;\,30)$ e obesidade em $[30,+\infty)$. Como \code{TRUE} vale 1,
+somar os testes dos extremos dá a posição da faixa de cada pessoa num vetor de rótulos:
+
+<<c3_imc, titulo="Classificando por faixas">>=
+imc <- c(17.2, 22.5, 25, 31.8, 18.5, 29.9)
+rotulos <- c("abaixo", "normal", "sobrepeso", "obesidade")
+pos <- 1 + (imc >= 18.5) + (imc >= 25) + (imc >= 30)   # de 1 a 4
+pos
+rotulos[pos]
+sum(pos == 2)                                  # quantos na faixa normal
+@
+\end{exemplo}
+
+Um IMC de 25 passa nos testes \code{imc >= 18.5} e \code{imc >= 25}, fica com posição 3 e recebe o
+rótulo \code{"sobrepeso"}: o extremo 25 pertence a $[25;\,30)$, como deve ser.
+
+\begin{conexao}
+Antes de analisar dados, confere-se se cada valor está numa faixa plausível: idades em
+$[0;\,120]$, porcentagens em $[0;\,100]$, preços em $(0,+\infty)$. Um filtro como
+\code{idade[idade < 0 | idade > 120]} mostra na hora os registros com erro de digitação.
+\end{conexao}
+
+\subsection{Valores especiais: Inf, NaN e NA}
+Além dos números, um vetor numérico pode guardar três tipos de valor especial:
+
+<<c3_especiais, titulo="Inf, NaN e NA">>=
+c(10 / 2, 1 / 0, -1 / 0, 0 / 0)   # um número, Inf, -Inf e NaN
+Inf - Inf                         # NaN: o resultado não é um número
+typeof(c(Inf, NaN))               # os valores especiais são do tipo double
+idades <- c(23, NA, 31, 45, NA)   # NA: um valor que falta
+is.na(idades)
+sum(is.na(idades))                # quantos valores faltam
+@
+
+\begin{definicao}[\ -- \code{Inf}, \code{NaN} e \code{NA}]
+\code{Inf} e \code{-Inf} representam os infinitos. \code{NaN} (\emph{not a number}) é o resultado
+de uma conta sem valor definido, como $0/0$. \code{NA} (\emph{not available}) marca um dado que
+falta. \code{is.na(x)} dá \code{TRUE} tanto para \code{NA} quanto para \code{NaN}; a função que
+separa os dois aparece no Capítulo 9.
+\end{definicao}
+
+Um \code{NA} contamina as contas: se um valor é desconhecido, o resultado também é, e até uma
+comparação com ele devolve \code{NA}. Para trabalhar só com os valores presentes, filtre com
+\code{!is.na(x)}:
+
+<<c3_na, titulo="O NA se espalha">>=
+mean(idades)                          # com um NA, a média também é NA
+idades > 30                           # comparar com NA dá NA
+idades[idades > 30]                   # o filtro devolve NA nas posições sem valor
+validas <- idades[!is.na(idades)]     # fica só com os valores presentes
+mean(validas)
+idades[!is.na(idades) & idades > 30]  # o filtro certo
+c(NA & FALSE, NA | TRUE)
+@
+
+A última linha explica o filtro certo: seja qual for o valor que falta, \code{NA \& FALSE} é
+\code{FALSE} e \code{NA | TRUE} é \code{TRUE}. Por isso \code{!is.na(idades) \& idades > 30} dá
+\code{FALSE} nas posições sem valor, e o filtro devolve só 31 e 45.
+
+\begin{atento}
+Não teste \code{x == NA}: comparar qualquer coisa com \code{NA} dá \code{NA}, até
+\code{NA == NA}. Para achar os valores que faltam, use sempre \code{is.na(x)}.
+\end{atento}
+
+\begin{conexao}
+Dados reais quase sempre têm valores faltantes: um sensor que falhou, uma pergunta sem resposta,
+um campo em branco. O primeiro passo de uma análise é contar os \code{NA} de cada variável, com
+\code{sum(is.na(x))}, e decidir o que fazer com eles antes de calcular médias e totais.
+\end{conexao}
+
+\precisa{14\baselineskip}
+\subsection{Como o computador guarda um número real}
+Um double guarda o número em base 2, com cerca de 15 a 16 algarismos significativos. Nem todo
+decimal tem representação exata em base 2: 0,1 vira uma dízima infinita e é arredondado. Daí vêm
+pequenos erros nas contas:
+
+<<c3_float, titulo="Cuidado com o ponto flutuante">>=
+0.1 + 0.2 == 0.3                 # FALSE!
+print(0.1 + 0.2, digits = 17)    # o valor guardado não é exatamente 0.3
+0.1 + 0.2 - 0.3                  # a diferença é minúscula
+all.equal(0.1 + 0.2, 0.3)        # compara com tolerância: TRUE
+print(pi, digits = 3)            # digits muda só a exibição
+@
+
+\code{print(x, digits = k)} mostra \code{x} com \code{k} algarismos significativos, sem mudar o
+valor guardado; com 17 algarismos aparece o erro escondido em \code{0.1 + 0.2}. A diferença
+\code{5.551115e-17} está em notação científica e vale $5{,}55\times10^{-17}$ (a notação volta no
+Capítulo 5). A função \code{all.equal(a, b)} considera iguais os números cuja diferença é
+desprezível.
+
+Para filtrar um vetor, porém, é preciso um teste que dê \code{TRUE} ou \code{FALSE} em cada
+posição. A saída é comparar a distância entre os números com uma tolerância:
+
+<<c3_tolerancia, titulo="Comparando com tolerância">>=
+x <- seq(0, 1, by = 0.1)
+x[x == 0.3]                      # nenhum elemento é exatamente 0.3
+quase_igual <- function(a, b) {
+  abs(a - b) < 10^-9             # TRUE quando a diferença é desprezível
+}
+x[quase_igual(x, 0.3)]
+all.equal(1, 1.1)                # quando os números diferem, devolve um texto
+@
+
+O primeiro filtro devolve um vetor numérico vazio, de comprimento 0: o quarto elemento da grade foi calculado como
+$3\times0{,}1$ e não é exatamente o número 0,3 que o R guarda. Com a tolerância, ele é encontrado.
+
+\begin{atento}
+Quando os números diferem, \code{all.equal} não devolve \code{FALSE}: devolve um texto que descreve
+a diferença. Por isso ele serve para conferir um resultado, mas não para filtros nem para
+\code{\&} e \code{|}. Nesses casos, use \code{abs(a - b) < tol}, como em \code{quase\_igual}.
+\end{atento}
+
+\begin{conexao}
+Somas de milhões de valores acumulam esses pequenos erros. Compare números reais com tolerância,
+nunca com \code{==}, e guarde dinheiro em centavos inteiros sempre que contas exatas forem
+necessárias.
+\end{conexao}
+
+\subsection{Exercícios}
+\begin{desafio}
+Escreva \code{descreve(x)}, que devolve um texto com o tipo e a classe de \code{x}, como
+\code{"double / numeric"}, usando \code{paste}. Aplique-a a \code{5}, \code{5L}, \code{1:3},
+\code{7L / 2L}, \code{7L \%/\% 2L} e \code{c(2L, 3.5)} e diga quais resultados são inteiros.
+\end{desafio}
+
+\begin{desafio}
+Com \code{v <- c(3.7, -3.7, 2.5, -0.2, 8)}: (a) mostre \code{as.integer(v)} e \code{floor(v)};
+(b) filtre os elementos de \code{v} em que os dois resultados diferem (esperado: $-3{,}7$ e
+$-0{,}2$) e explique por quê; (c) mostre o tipo de cada um dos dois resultados.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{eh\_inteiro(x)}, que devolve \code{TRUE} para cada valor de \code{x} sem parte
+decimal. Com \code{medidas <- c(2, 2.5, -3, 0, 7.1, 10, -0.5)}, mostre: (a) o resultado de
+\code{eh\_inteiro(medidas)}; (b) os elementos de $\mathbb{Z}$; (c) quantos elementos estão em
+$\mathbb{N}$ (esperado: 3); (d) o resultado de \code{is.integer(medidas)}, explicando a diferença.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{no\_aberto(x, a, b)}, para $(a,b)$, e \code{no\_semi(x, a, b)}, para $[a,b)$. Com
+\code{x <- c(0, 2, 3.5, 5, 7)}, mostre os elementos de \code{x} em $[2,5]$ (use a
+\code{no\_fechado} da seção), em $(2,5)$ e em $[2,5)$. Esperado: \code{2 3.5 5}, \code{3.5} e
+\code{2 3.5}.
+\end{desafio}
+
+\begin{desafio}
+As temperaturas de uma semana foram
+\code{temp <- c(17.5, 22, 26, 31.2, 18, 15.8, 24.9, 27)}, e a faixa de conforto é $[18,26]$.
+(a) Filtre as temperaturas fora da faixa usando \code{|}. (b) Faça o mesmo com \code{!} e
+\code{no\_fechado} e confira que os dois resultados são iguais. (c) Conte as temperaturas no
+intervalo $(26,+\infty)$ usando \code{Inf} (esperado: 2).
+\end{desafio}
+
+\begin{desafio}
+Seja \code{r <- c(8 / 4, 5 / 0, -3 / 0, 0 / 0, NA, 0 / 7)}. (a) Mostre \code{r} e o seu tipo.
+(b) Mostre \code{is.na(r)} e diga quais posições dão \code{TRUE}. (c) Conte os infinitos com
+\code{abs}, sem que o \code{NA} estrague a conta (esperado: 2). (d) Filtre os valores que são
+números comuns, nem faltantes nem infinitos (esperado: \code{2 0}).
+\end{desafio}
+
+\begin{desafio}
+As vendas diárias de uma loja foram \code{vendas <- c(120, NA, 95, 130, NA, 88, 140)}, com dois dias
+sem registro. Mostre: (a) que \code{mean(vendas)} dá \code{NA}, e por quê; (b) quantos dias estão
+sem registro e que porcentagem isso representa, com uma casa decimal; (c) a média dos dias com
+registro; (d) os valores dos dias com vendas acima de 100, sem nenhum \code{NA} na resposta.
+\end{desafio}
+
+\begin{desafio}
+Escreva \code{iguais\_tol(a, b, tol)}, que devolve \code{TRUE} quando a distância entre \code{a} e
+\code{b} é menor que \code{tol}. Com \code{a <- c(0.1 * 3, 1 - 0.9, sqrt(2)\^{}2)} e
+\code{b <- c(0.3, 0.1, 2)} (os pares \code{0.1 * 3} e \code{0.3}, \code{1 - 0.9} e \code{0.1},
+\code{sqrt(2)\^{}2} e \code{2}), mostre: (a) o resultado de \code{==}; (b) o de
+\code{iguais\_tol} com \code{tol = 10\^{}-9}; (c) o de \code{all.equal(a, b)}; (d) o valor de
+\code{1 - 0.9} com 17 algarismos.
+\end{desafio}
+
+\precisa{24\baselineskip}
+\subsection{Desafios}
+Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
+
+\begin{desafio}[\ -- Raio-X de um vetor]
+Escreva \code{raio\_x(x, a, b)}, que devolve o vetor com: o total de valores; quantos faltam
+(\code{NA} ou \code{NaN}); quantos são infinitos; e, só entre os valores finitos, quantos são
+negativos, quantos são inteiros no valor e quantos estão em $[a,b]$, nessa ordem. Dica: monte
+antes o vetor lógico \code{finito}. (a) Aplique-a a
+\code{dados <- c(3, -2.5, NA, 7, Inf, 0, NaN, 4.5, -Inf, 10, -1)} com $[0,5]$ (esperado:
+\code{11 2 2 2 5 3}). (b) Confira que o total (posição 1) é a soma dos faltantes (posição 2), dos
+infinitos (posição 3) e dos finitos, contados à parte com o mesmo teste do vetor \code{finito}. (c) Aplique-a a \code{1:10} com $[2,4]$.
+\end{desafio}
+
+\begin{desafio}[\ -- Controle de qualidade]
+Parafusos de 10 mm são medidos por um sensor que às vezes falha:\par
+\code{med <- c(10.02, 9.71, 10.35, NA, 9.98, 10.6, 9.4, 10.18, NA, 9.85, 10.21)}\par
+Uma peça é \emph{aprovada} em $[9{,}8;\,10{,}2]$, vai para \emph{retrabalho} em
+$[9{,}5;\,9{,}8)\cup(10{,}2;\,10{,}5]$ e é \emph{refugo} fora de $[9{,}5;\,10{,}5]$. (a) Conte as
+leituras que falharam e guarde as válidas. (b) Com dois testes de intervalo e um vetor de
+rótulos, classifique cada leitura válida. (c) Conte as peças de cada classe e confira que a soma
+dá o número de leituras válidas. (d) Que porcentagem das peças medidas foi aprovada?
+\end{desafio}
+
+\begin{desafio}[\ -- Caixa do mercado]
+Os preços de uma compra, em reais, são \code{precos <- c(0.10, 0.20, 1.15, 2.30)}. (a) Mostre que
+\code{sum(precos) == 3.75} dá \code{FALSE}, exiba a soma com 17 algarismos e confira o total com
+\code{all.equal}. (b) Converta os preços para centavos com \code{as.integer(precos * 100)} e
+filtre os preços que viraram um valor errado. (c) Corrija a conversão com \code{round} antes do
+\code{as.integer}, mostre o tipo do resultado e confira o total com \code{==} em centavos.
+(d) O cliente paga com 5 reais: calcule o troco em centavos e mostre-o como
+\code{"R\$ 1.25"} com \code{sprintf("R\$ \%.2f", valor)}, com \code{valor} em reais: o \code{\%.2f} é trocado pelo
+\code{valor}, escrito com duas casas decimais.
+\end{desafio}

@@ -1,0 +1,173 @@
+\respcap{7}{Primos, polinômios e equações}
+\resp{7.1}
+<<r07_1, titulo="Divisores e um segundo teste de primo">>=
+divisores <- function(n) {
+  d <- 1:n
+  d[n %% d == 0]                       # os que deixam resto 0
+}
+divisores(28)
+eh_primo2 <- function(n) length(divisores(n)) == 2
+all(sapply(1:200, eh_primo2) == sapply(1:200, eh_primo))
+@
+Um primo tem exatamente dois divisores, 1 e ele mesmo; o 1 tem só um, e por isso fica de fora.
+
+\resp{7.2}
+<<r07_2, titulo="Primos num intervalo e o próximo primo">>=
+primos_entre <- function(a, b) {
+  x <- a:b
+  x[sapply(x, eh_primo)]
+}
+primos_entre(90, 110)
+proximo_primo <- function(n) {
+  n <- n + 1
+  while (!eh_primo(n)) n <- n + 1      # avança até achar um primo
+  n
+}
+c(proximo_primo(100), proximo_primo(113), proximo_primo(1))
+@
+O \code{while} não sabe de antemão quantas voltas vai dar: para no primeiro primo.
+
+\resp{7.3}
+<<r07_3, titulo="Primos em blocos de mil">>=
+primos <- crivo(10000)
+cont <- numeric(10)
+for (k in 1:10) {
+  cont[k] <- sum(primos > (k - 1) * 1000 & primos <= k * 1000)
+}
+cont
+@
+O filtro lógico marca os primos do bloco \code{k}, e o \code{sum} conta os \code{TRUE}.
+
+\resp{7.4}
+<<r07_4, titulo="Fatoração por extenso e número de divisores">>=
+fatora_texto <- function(n) {
+  f <- fatora(n)
+  termos <- NULL
+  for (p in unique(f)) {
+    e <- sum(f == p)                                  # expoente de p
+    termos <- c(termos, if (e == 1) p else paste0(p, "^", e))
+  }
+  paste(termos, collapse = " * ")
+}
+c(fatora_texto(360), fatora_texto(97), fatora_texto(1024))
+n_div <- function(n) {
+  f <- fatora(n)
+  prod(sapply(unique(f), function(p) sum(f == p)) + 1)
+}
+c(n_div(360), length(divisores(360)))
+@
+O \code{prod} dos (expoente + 1) conta as combinações de expoentes e dá os mesmos 24 divisores
+que o filtro de \code{divisores(360)}.
+
+\resp{7.5}
+<<r07_5, titulo="Simulando um dado">>=
+set.seed(7)
+dado <- function(n) floor(runif(n, 1, 7))   # inteiros de 1 a 6
+x <- dado(6000)
+sapply(1:6, function(face) sum(x == face))
+mean(x)
+@
+Cada face aparece perto de 1000 vezes, e a média fica perto de 3,5, mas não exatamente.
+
+\resp{7.6}
+<<r07_6, titulo="Contando raízes reais">>=
+cont <- numeric(3)                     # nenhuma, uma e duas raízes
+for (b in -5:5) {
+  for (k in -5:5) {                    # k é o termo constante
+    r <- raizes_2grau(1, b, k)
+    cont[length(r) + 1] <- cont[length(r) + 1] + 1
+  }
+}
+cont[3:1]                              # duas, uma e nenhuma
+sum(cont)
+@
+O número de raízes (0, 1 ou 2), mais 1, é a posição do contador.
+
+\resp{7.7}
+<<r07_7, titulo="Duas raízes com uniroot">>=
+f <- function(x) 2^x - x - 3
+c(f(-4), f(0), f(4))                   # o sinal troca nos dois intervalos
+r1 <- uniroot(f, c(-4, 0), tol = 1e-10)$root
+r2 <- uniroot(f, c(0, 4), tol = 1e-10)$root
+r <- c(r1, r2)
+round(r, 4)
+f(r)
+@
+Cada \code{uniroot} só acha uma raiz; um intervalo para cada troca de sinal dá as duas.
+
+\resp{7.8}
+<<r07_8, titulo="O resto da divisão">>=
+resto_pol <- function(p, d) {
+  r <- p - mult_pol(d, divide_pol(p, d))   # zeros nos graus altos
+  r[seq_len(length(d) - 1)]
+}
+resto_pol(c(5, 2, 0, 1), c(1, 0, 1))
+p <- c(-4, 0, 3, 1)                    # x^3 + 3x^2 - 4
+restos <- numeric(7)
+for (a in -3:3) restos[a + 4] <- resto_pol(p, c(-a, 1))
+all(restos == avalia_pol(p, -3:3))
+(-3:3)[restos == 0]
+@
+O resto da divisão por $x-a$ é $p(a)$; quando ele é 0, $a$ é raiz: $p(x)=(x-1)(x+2)^2$.
+
+\resp{7.9}
+<<r07_9, titulo="Conjectura de Goldbach">>=
+goldbach <- function(n, primos) {                          # (a)
+  for (p in primos) {
+    if (p > n / 2) break
+    if ((n - p) %in% primos) return(c(p, n - p))
+  }
+  numeric(0)
+}
+primos <- crivo(10000)
+c(goldbach(100, primos), goldbach(9998, primos))
+pares <- seq(4, 10000, by = 2)                             # (b)
+menor <- sapply(pares, function(n) goldbach(n, primos)[1])
+length(pares)
+all(!is.na(menor))
+c(pares[menor == max(menor)], max(menor), sum(menor == 3)) # (c)
+@
+Se algum número par não tivesse decomposição, \code{goldbach(n, primos)[1]} seria \code{NA}; não há
+nenhum até 10\,000.
+
+\resp{7.10}
+<<r07_10, titulo="Coprimos ao acaso">>=
+coprimos <- function(n) {                                  # (a)
+  a <- floor(runif(n, 1, 1001))
+  b <- floor(runif(n, 1, 1001))
+  mean(sapply(seq_len(n), function(i) mdc(a[i], b[i]) == 1))
+}
+set.seed(2026)                                             # (b)
+ns <- c(100, 1000, 10000)
+est <- numeric(3)
+for (k in 1:3) est[k] <- coprimos(ns[k])
+est
+round(abs(est - 6 / pi^2), 4)                              # (c)
+@
+A média de um vetor lógico é a proporção de \code{TRUE}. O erro de uma estimativa por sorteio cai,
+em média, com \code{n}, mas oscila de uma amostra para outra.
+
+\resp{7.11}
+<<r07_11, titulo="Todas as raízes reais">>=
+raizes_reais <- function(p) {                           # (a)
+  z <- polyroot(p)
+  r <- sort(Re(z)[abs(Im(z)) < 1e-8])
+  if (any(abs(avalia_pol(p, r)) > 1e-6)) stop("raiz não confere")
+  round(r, 6)
+}
+raizes_reais(c(-1, 0, 0, 0, 1))
+c(raizes_reais(c(-6, 11, -6, 1)), raizes_reais(c(0, 0, -1, 1)))
+raizes_reais(c(1, 0, 1))
+g <- function(x) x^5 - x - 1                               # (b)
+c(raizes_reais(c(-1, -1, 0, 0, 0, 1)), uniroot(g, c(1, 2), tol = 1e-10)$root)
+difere <- 0                                                # (c)
+for (b in -5:5) for (k in -5:5) {                          # k é o termo constante
+  if (length(raizes_reais(c(k, b, 1))) != length(raizes_2grau(1, b, k))) {
+    difere <- difere + 1
+    cat(paste0("(", b, "; ", k, ") "))
+  }
+}
+difere
+@
+As cinco equações têm $\Delta=0$: o \code{polyroot} devolve a raiz dupla duas vezes, e a
+\code{raizes\_2grau}, uma vez só.

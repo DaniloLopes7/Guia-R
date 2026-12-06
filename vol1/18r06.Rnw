@@ -1,0 +1,163 @@
+\respcap{6}{Regra de três, produtos notáveis e fatoração}
+\resp{6.1}
+<<r06_1, titulo="Receita em escala">>=
+escala_receita <- function(ingredientes, pessoas_base, pessoas) {
+  regra3_direta(pessoas_base, ingredientes, pessoas)
+}
+receita <- c(farinha = 500, ovos = 3, leite = 250)
+escala_receita(receita, 4, 6)
+@
+O vetor de ingredientes entra no lugar de \code{b}; a conta vetorizada mantém os nomes.
+
+\resp{6.2}
+<<r06_2, titulo="Tempo de viagem">>=
+v <- seq(60, 120, by = 20)
+tempo <- regra3_inversa(80, 3, v)       # velocidade x tempo é constante
+tempo
+v[tempo <= 2.5]
+@
+O filtro usa o vetor de tempos para escolher as posições do vetor de velocidades.
+
+\resp{6.3}
+<<r06_3, titulo="Dias de obra">>=
+dias_obra <- function(operarios, horas) {
+  regra3_composta(6, c(5, 8), c(operarios, horas), c(TRUE, TRUE))
+}
+dias_obra(4, 6)
+for (op in 2:6) for (h in c(6, 8, 10)) {
+  d <- dias_obra(op, h)
+  if (d <= 8) cat(op, "x", h, "h; ", sep = "")       # operários x horas por dia
+}
+@
+O \code{for} de fora fixa a equipe, o de dentro percorre as horas e o \code{if} filtra; o
+\code{sep = ""} tira os espaços que o \code{cat} poria entre os itens, como no \code{paste}.
+
+\resp{6.4}
+<<r06_4, titulo="Maior diferença">>=
+maior_dif <- function(a, b) max(abs(a - b))
+x <- seq(-5, 5, by = 0.25)
+y <- 2
+a <- maior_dif((x - y)^3, x^3 - 3*x^2*y + 3*x*y^2 - y^3)
+b <- maior_dif((x + y)^2 - (x - y)^2, 4*x*y)
+dc <- maior_dif((x + y)^3, x^3 + y^3)
+c(a, b, dc)                                             # (a), (b) e (c)
+x[abs((x + y)^3 - (x^3 + y^3)) < 1e-9]
+@
+A diferença em (c) é $3xy(x+y)$, que só zera em $x=0$ e $x=-2$.
+
+\resp{6.5}
+<<r06_5, titulo="Método de Horner">>=
+horner <- function(p, x) {
+  r <- 0
+  for (k in length(p):1) r <- r * x + p[k]    # do maior grau para o menor
+  r
+}
+p <- c(-6, 11, -6, 1)
+horner(p, 0:5)
+all.equal(horner(p, 0:5), avalia_pol(p, 0:5))
+(0:5)[horner(p, 0:5) == 0]
+@
+Com inteiros, o \code{==} é seguro; $p(x)=(x-1)(x-2)(x-3)$.
+
+\resp{6.6}
+<<r06_6, titulo="Soma de polinômios">>=
+soma_pol <- function(p, q) {
+  n <- max(length(p), length(q))
+  r <- c(p, numeric(n - length(p))) + c(q, numeric(n - length(q)))
+  while (length(r) > 1 & r[length(r)] == 0) r <- r[-length(r)]   # zeros do fim
+  r
+}
+soma_pol(c(1, 2, 3), c(4, -2))
+soma_pol(c(1, 1, 1), c(0, 0, -1))
+soma_pol(c(2, 1), c(-2, -1))
+@
+Os zeros acrescentados alinham os graus; \code{length(r) > 1} deixa ao menos um coeficiente.
+
+\resp{6.7}
+<<r06_7, titulo="Fator comum em evidência">>=
+evidencia <- function(p) {
+  k <- 1
+  while (p[k] == 0) k <- k + 1         # o primeiro termo presente
+  m <- 0
+  for (a in p) m <- mdc(m, a)       # mdc(0, a) é |a|
+  c(mdc = m, grau = k - 1)
+}
+c(evidencia(c(0, 0, -9, 6)), evidencia(c(0, 4, 8, 0, 12)))
+@
+O acumulador começa em 0, porque $\mathrm{mdc}(0,a)=|a|$.
+
+\resp{6.8}
+<<r06_8, titulo="Comparando turmas">>=
+padroniza <- function(x) (x - mean(x)) / sd(x)
+za <- padroniza(c(5, 6.5, 7.5, 6, 4.5, 8, 5.5, 7))
+zb <- padroniza(c(8, 9, 7.5, 8.5, 9.5, 8, 7, 8.5))
+c(ana = za[3], bruno = zb[1])
+c(all.equal(mean(za), 0), all.equal(sd(za), 1))
+@
+Bruno tirou a nota maior, mas ficou abaixo da média da turma dele: Ana foi melhor.
+
+\resp{6.9}
+<<r06_9, titulo="Polinômio por extenso">>=
+pol_texto <- function(p) {
+  txt <- ""
+  for (k in length(p):1) {
+    a <- p[k]
+    if (a != 0) {
+      x_k <- if (k == 1) "" else if (k == 2) "x" else paste0("x^", k - 1)
+      num <- if (abs(a) == 1 & k > 1) "" else abs(a)      # sem o 1 de 1x
+      parte <- paste0(num, x_k)
+      if (txt == "") txt <- paste0(if (a < 0) "-" else "", parte)
+      else txt <- paste0(txt, if (a < 0) " - " else " + ", parte)
+    }
+  }
+  if (txt == "") "0" else txt
+}
+c(pol_texto(c(2, -3, 1)), pol_texto(c(0, -1, 0, 4)))
+c(pol_texto(-5), pol_texto(c(0, 0)))
+pol_texto(mult_pol(c(-1, 1), c(1, 1, 1)))
+@
+O sinal e o valor absoluto são tratados à parte; o \code{if (a != 0)} pula os coeficientes nulos.
+
+\resp{6.10}
+<<r06_10, titulo="Binômio e triângulo de Pascal">>=
+binomio <- function(a, n) {                                  # (a)
+  r <- 1
+  for (i in seq_len(n)) r <- mult_pol(r, c(a, 1))
+  r
+}
+binomio(2, 5)
+pascal <- function(n) {                                      # (b)
+  linha <- 1
+  for (i in seq_len(n)) linha <- c(linha, 0) + c(0, linha)
+  linha
+}
+pascal(5)
+ok <- logical(10)                                            # (c)
+for (n in 1:10) ok[n] <- all(binomio(1, n) == pascal(n))
+x <- seq(-3, 1, by = 0.25)                                   # (d)
+c(all(ok), all(binomio(2, 5) == pascal(5) * 2^(5:0)))
+all.equal(avalia_pol(binomio(2, 5), x), (x + 2)^5)
+@
+Somar a linha com ela deslocada soma cada par de vizinhos, a regra do triângulo.
+
+\resp{6.11}
+<<r06_11, titulo="Fatorador de trinômios">>=
+raizes_inteiras <- function(p, q) {                          # (a)
+  if (q == 0) return(sort(c(0, -p)))
+  sort(-soma_produto(p, q))
+}
+raizes_inteiras(2, -15)
+fatora_trinomio <- function(p, q) {                          # (b)
+  r <- raizes_inteiras(p, q)
+  if (length(r) == 0) return("não fatora nos inteiros")
+  if (any(avalia_pol(c(q, p, 1), r) != 0)) stop("raiz errada")
+  paste0("(", pol_texto(c(-r[1], 1)), ")(", pol_texto(c(-r[2], 1)), ")")
+}
+c(fatora_trinomio(2, -15), fatora_trinomio(-4, 0), fatora_trinomio(1, 1))
+total <- 0                                                   # (c)
+for (p in -10:10) for (q in -10:10) {
+  total <- total + (length(raizes_inteiras(p, q)) > 0)
+}
+total
+@
+Se $x^2+px+q=(x+r)(x+s)$, as raízes são $-r$ e $-s$; com inteiros, o \code{!=} é seguro.
