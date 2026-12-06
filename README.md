@@ -7,7 +7,7 @@ matemática do primeiro ciclo (conjuntos, números, potências, polinômios, fun
 ponto de partida para um recurso do R: vetores, decisões e laços, funções, gráficos e matrizes.
 Todo o código do guia foi executado de verdade, e as saídas que aparecem no PDF são as do R.
 
-📄 **Baixe o PDF:** [`pdf/Linguagem_R_Volume1_Primeiro_Ciclo_rev21.pdf`](pdf/Linguagem_R_Volume1_Primeiro_Ciclo_rev22.pdf)
+📄 **Baixe o PDF:** [`pdf/Linguagem_R_Volume1_Primeiro_Ciclo_rev22.pdf`](pdf/Linguagem_R_Volume1_Primeiro_Ciclo_rev22.pdf)
 (205 páginas, Rev. 21, dezembro de 2026)
 
 ## O que tem no guia
