@@ -7,7 +7,7 @@ matemática do primeiro ciclo (conjuntos, números, potências, polinômios, fun
 ponto de partida para um recurso do R: vetores, decisões e laços, funções, gráficos e matrizes.
 Todo o código do guia foi executado de verdade, e as saídas que aparecem no PDF são as do R.
 
-📄 **Baixe o PDF:** [`pdf/Linguagem_R_Volume1_Primeiro_Ciclo_rev21.pdf`](pdf/Linguagem_R_Volume1_Primeiro_Ciclo_rev21.pdf)
+📄 **Baixe o PDF:** [`pdf/Linguagem_R_Volume1_Primeiro_Ciclo_rev21.pdf`](pdf/Linguagem_R_Volume1_Primeiro_Ciclo_rev22.pdf)
 (205 páginas, Rev. 21, dezembro de 2026)
 
 ## O que tem no guia
@@ -26,11 +26,8 @@ Apêndice B.
 
 ```
 .
-├── vol1/      fontes do Volume 1 (arquivos .Rnw do knitr, scripts de build e verificadores)
-├── livro/     fontes do guia completo, versão anterior (Rev. 1, modelo antigo)
 ├── pdf/       PDF compilado do Volume 1
-├── docs/      documento de design e plano da reescrita com foco no R (Rev. 20)
-└── AGENTS.md  contexto completo do projeto: regras de conteúdo e layout, convenções e histórico
+├── vol1/      fontes do Volume 1 (arquivos .Rnw do knitr, scripts de build e verificadores)
 ```
 
 ## Como compilar
