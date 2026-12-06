@@ -11,7 +11,19 @@ um polinômio num vetor de coeficientes, avaliá-lo e multiplicá-lo com laços 
 Se $a$ corresponde a $b$, o valor que corresponde a $c$ é $bc/a$ quando as grandezas são
 diretamente proporcionais (a razão é constante) e $ab/c$ quando são inversamente proporcionais (o
 produto é constante). A \code{regra3} do Capítulo 4 escolhia o caso com um argumento lógico; aqui
-cada caso ganha uma função com nome próprio:
+cada caso ganha uma função com nome próprio. As duas recebem os mesmos três argumentos:
+
+\begin{center}\small
+\begin{tabular}{c l l}
+\toprule
+\bfseries Argumento & \bfseries O que é & \bfseries Nas canetas\\\midrule
+\code{a} & o valor conhecido da 1ª grandeza & 4 canetas\\
+\code{b} & o valor da 2ª grandeza que corresponde a \code{a} & R\$ 10\\
+\code{c} & o novo valor da 1ª grandeza & 6 canetas\\\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent A função devolve o valor da 2ª grandeza que corresponde a \code{c}:
 
 <<c6_regra3, titulo="As funções regra3_direta() e regra3_inversa()">>=
 regra3_direta  <- function(a, b, c) b * c / a    # razão constante
@@ -21,9 +33,33 @@ regra3_inversa(6, 10, 4)      # 6 operários levam 10 dias; quanto levam 4?
 regra3_direta(4, 10, 1:8)     # a tabela de preços de 1 a 8 canetas
 @
 
-As duas funções são vetorizadas: com \code{c = 1:8}, a conta é feita para cada quantidade, e sai
-a tabela inteira de preços, de R\$ 2,50 em R\$ 2,50. Como na \code{regra3}, quem usa a função é
-que decide se as grandezas são diretas ou inversas.
+\begin{observacao}
+As duas funções não têm chaves porque o corpo de cada uma é uma conta só (Capítulo 4):
+\code{function(a, b, c) b * c / a} é o mesmo que \code{function(a, b, c) \{ b * c / a \}}.
+\end{observacao}
+
+As duas primeiras saídas, \code{\#\# [1] 15}, dizem que 6 canetas custam R\$ 15 e que 4 operários
+levam 15 dias. A terceira tem 8 números porque as funções são \textbf{vetorizadas}: o \code{*} e o
+\code{/} trabalham posição por posição, então, com \code{c = 1:8}, a conta é feita para cada
+quantidade, e sai a tabela inteira de preços, de R\$ 2,50 em R\$ 2,50. Como na \code{regra3}, quem
+usa a função é que decide se as grandezas são diretas ou inversas.
+
+\begin{observacao}
+Usar \code{c} como nome de argumento não estraga a função \code{c()}: dentro da função,
+\code{c} é um número, mas, quando o R encontra \code{c(}, com o parêntese, ele procura uma
+\emph{função} com esse nome e continua achando a de sempre.
+\end{observacao}
+
+Os argumentos também podem ser passados \textbf{por nome}, como o \code{inversa = TRUE} do
+Capítulo 4. Com o nome, a ordem deixa de importar:
+
+<<c6_por_nome, titulo="Argumentos por posição e por nome">>=
+regra3_direta(4, 10, 6)              # por posição: a = 4, b = 10, c = 6
+regra3_direta(c = 6, a = 4, b = 10)  # por nome, em outra ordem: a mesma conta
+@
+
+\noindent As duas chamadas dão 15. Na primeira, o R liga os valores aos argumentos pela ordem em
+que aparecem; na segunda, pelo nome escrito antes do \code{=}.
 
 \subsubsection{Regra de três composta}
 Com mais de duas grandezas, comparamos cada uma com a grandeza procurada, uma de cada vez. Se 5
@@ -37,9 +73,17 @@ d1
 regra3_inversa(8, d1, 6)        # 2ª etapa: as horas passam de 8 para 6
 @
 
-Com 4 operários a 8 h/dia seriam 7,5 dias; reduzindo as horas para 6, são 10 dias. Um \code{for}
-faz as etapas para qualquer número de grandezas: \code{antes} e \code{depois} guardam os valores
-de cada grandeza e o vetor lógico \code{inversa} diz o tipo de cada uma.
+Com 4 operários a 8 h/dia seriam 7,5 dias; reduzindo as horas para 6, são 10 dias. Repare que a
+saída da 1ª etapa, guardada em \code{d1}, entra como \code{b} na 2ª. Um \code{for} faz essas etapas
+para qualquer número de grandezas.
+
+\begin{definicao}[\ -- \code{regra3\_composta}]
+\code{regra3\_composta(valor, antes, depois, inversa)} resolve a regra de três composta:
+\code{valor} é o valor conhecido da grandeza procurada (os 6 dias); \code{antes} e \code{depois}
+são vetores com os valores de cada outra grandeza na situação conhecida e na nova
+(\code{c(5, 8)} e \code{c(4, 6)}); \code{inversa} é um vetor lógico que diz, para cada grandeza,
+se ela é inversa (\code{TRUE}) ou direta (\code{FALSE}). Os três vetores têm o mesmo tamanho.
+\end{definicao}
 
 <<c6_composta2, titulo="A função regra3_composta()">>=
 regra3_composta <- function(valor, antes, depois, inversa) {
@@ -55,14 +99,32 @@ regra3_composta <- function(valor, antes, depois, inversa) {
 regra3_composta(6, antes = c(5, 8), depois = c(4, 6), inversa = c(TRUE, TRUE))
 @
 
-A cada volta, o \code{valor} é corrigido por uma grandeza; a ordem das etapas não muda o
-resultado. O Capítulo 8 usa a \code{regra3\_composta} num caso com quatro grandezas.
+O \code{seq\_along(antes)} (Capítulo 4) dá as posições \code{1 2}, uma por grandeza. Dentro da
+função, o argumento \code{valor} funciona como uma variável comum: a cada volta, ele é trocado pelo
+resultado da etapa, e o \code{if} escolhe a função certa para aquela grandeza.
+
+\begin{center}\small
+\begin{tabular}{c c c c c c}
+\toprule
+\bfseries Volta & \bfseries \code{antes[i]} & \bfseries \code{depois[i]} &
+\bfseries \code{inversa[i]} & \bfseries \code{valor} antes & \bfseries \code{valor} depois\\\midrule
+1 & 5 & 4 & \code{TRUE} & 6   & 7,5\\
+2 & 8 & 6 & \code{TRUE} & 7,5 & 10\\\bottomrule
+\end{tabular}
+\end{center}
+
+A última linha da função, \code{valor}, devolve o resultado: \code{\#\# [1] 10}, os mesmos 10 dias
+das etapas feitas à parte. A ordem das etapas não muda o resultado. Na chamada, os nomes
+\code{antes =}, \code{depois =} e \code{inversa =} não são obrigatórios, mas deixam claro qual vetor
+é qual. O Capítulo 8 usa a \code{regra3\_composta} num caso com quatro grandezas.
 
 \subsection{Produtos notáveis conferidos num vetor}
 Um produto notável é uma identidade que vale para todo $x$, como $(x+3)^2=x^2+6x+9$. No R, os dois
-lados podem ser calculados para muitos valores de $x$ de uma vez e comparados com
-\code{all.equal} (Capítulo 3); a maior diferença absoluta, \code{max(abs(esq - dir))}, mede o
-tamanho do erro quando a identidade é falsa:
+lados podem ser calculados para muitos valores de $x$ de uma vez, num vetor, e comparados com
+\code{all.equal} (Capítulo 3), que responde \code{TRUE} quando os dois vetores são iguais, a menos
+de erros de arredondamento. Para medir o tamanho do erro quando a identidade é falsa, usamos a
+maior diferença absoluta entre os dois lados, \code{max(abs(esq - dir))}: o \code{esq - dir}
+subtrai posição por posição, o \code{abs} tira o sinal e o \code{max} pega a maior.
 
 <<c6_notaveis, titulo="Conferindo produtos notáveis">>=
 x <- seq(-3, 3, by = 0.5)
@@ -75,9 +137,15 @@ max(abs((x + 3)^2 - errado))
 x[abs((x + 3)^2 - errado) < 1e-9]             # onde os dois lados coincidem
 @
 
-Cada \code{all.equal} compara os 13 valores de \code{x} e devolve um único \code{TRUE}. A forma
-errada falha: a maior diferença é 18, em $x=\pm3$, e os dois lados só coincidem em $x=0$, onde o termo $6x$ que faltou
-vale zero. A comparação com tolerância, \code{abs(...) < 1e-9}, evita o \code{==} entre decimais.
+O vetor \code{x} tem 13 valores, de $-3$ a 3 de meio em meio. Cada \code{all.equal} compara os 13
+pares de uma vez e devolve um único \code{TRUE}. Com a forma errada, o \code{all.equal} não
+devolve \code{FALSE}: devolve um \textbf{texto} que descreve a diferença
+(\code{"Mean relative difference: ..."}, ``diferença relativa média''). Por isso, para decidir
+num \code{if}, o seguro é olhar a maior diferença. Ela é 18, em $x=\pm3$.
+
+A última linha filtra (\code{x[condição]}, Capítulo 2) os valores de \code{x} em que os dois lados coincidem: só
+$x=0$, onde o termo $6x$ que faltou vale zero. A comparação com tolerância,
+\code{abs(...) < 1e-9} (\code{1e-9} é 0,000000001, Capítulo 5), evita o \code{==} entre decimais.
 
 \begin{atento}
 Conferir em muitos valores não prova uma identidade, mas derruba na hora uma identidade falsa:
@@ -86,10 +154,31 @@ vetor de teste, porque muitos erros só aparecem neles.
 \end{atento}
 
 \subsection{Polinômios como vetores de coeficientes}
-Um polinômio como $p(x)=2-3x+x^2$ fica guardado no vetor dos seus coeficientes, em ordem
-\textbf{crescente} de grau: \code{c(2, -3, 1)}. A posição \code{k} guarda o coeficiente de
-$x^{k-1}$. É a mesma convenção que o R usa para achar as raízes de um polinômio, no
-Capítulo 7.
+Um polinômio é uma soma de termos do tipo ``número vezes potência de $x$'', como
+$p(x)=2-3x+x^2$. Para o R, basta guardar os números que multiplicam as potências, os
+\textbf{coeficientes}.
+
+\begin{definicao}[\ -- polinômio como vetor de coeficientes]
+O polinômio fica num vetor com os coeficientes em ordem \textbf{crescente} de grau: primeiro o
+termo sem $x$, depois o de $x$, depois o de $x^2$\ldots{} A posição \code{k} guarda o coeficiente de
+$x^{k-1}$. Um termo que falta entra com 0, para que os outros fiquem na posição certa:
+$x^2-16$ é \code{c(-16, 0, 1)}.
+\end{definicao}
+
+\begin{center}\small
+\begin{tabular}{c c c c}
+\toprule
+\bfseries Posição \code{k} & \bfseries Coeficiente \code{p[k]} & \bfseries Potência & \bfseries Termo\\\midrule
+1 & 2    & $x^0=1$ & $2$\\
+2 & $-3$ & $x^1$   & $-3x$\\
+3 & 1    & $x^2$   & $x^2$\\\bottomrule
+\end{tabular}
+\end{center}
+
+\precisa{10\baselineskip}
+\noindent Assim, $p(x)=2-3x+x^2$ vira \code{p <- c(2, -3, 1)}. É a mesma convenção que o R usa para
+achar as raízes de um polinômio, no Capítulo 7. Para \textbf{avaliar} o polinômio num valor de
+$x$, somamos os termos um a um:
 
 <<c6_avalia, titulo="A função avalia_pol()">>=
 avalia_pol <- function(coef, x) {
@@ -104,9 +193,13 @@ avalia_pol(p, 0:4)
 avalia_pol(c(-16, 0, 1), c(-4, 4))          # x^2 - 16: o x falta, coeficiente 0
 @
 
-O laço percorre os coeficientes, e não os valores de \code{x}: como \code{x\^{}(k - 1)} é
-vetorizado, \code{avalia\_pol} recebe um vetor de valores e devolve um vetor de resultados. Um
-termo que falta entra com coeficiente 0, para que cada coeficiente fique na posição certa.
+A variável \code{total} é um \textbf{acumulador}: começa em 0 e, a cada volta, ganha um termo.
+Com \code{x = 3}, as voltas somam $2\cdot3^0=2$, depois $-3\cdot3^1=-9$ e por fim $1\cdot3^2=9$:
+o total vai de 0 para 2, $-7$ e 2. O laço percorre os coeficientes, e não os valores de \code{x}:
+como \code{x\^{}(k - 1)} é vetorizado, \code{avalia\_pol} recebe um vetor de valores e devolve um
+vetor de resultados. A saída \code{\#\# [1] 2 0 0 2 6} são os valores de $p(0)$ a $p(4)$: o
+polinômio vale zero em $x=1$ e $x=2$. A segunda saída, \code{0 0}, mostra que $x^2-16$ se anula em
+$-4$ e em 4.
 
 \subsubsection{Multiplicar polinômios}
 Multiplicar dois polinômios é multiplicar cada termo de um por cada termo do outro e juntar os
@@ -129,16 +222,44 @@ mult_pol(c(-4, 1), c(4, 1))      # (x - 4)(x + 4) = x^2 - 16
 mult_pol(c(-1, 1), c(1, 1, 1))   # (x - 1)(x^2 + x + 1) = x^3 - 1
 @
 
-Os dois \code{for} encaixados passam por todos os pares \code{(i, j)}: com dois termos em cada
-fator, são 4 produtos. Os resultados são os produtos notáveis da seção anterior, agora como
-vetores de coeficientes.
+O resultado começa como \code{numeric(...)} (Capítulo 4), um vetor só de zeros, com uma posição
+para cada grau do produto: um polinômio de grau 1 vezes outro de grau 1 dá grau 2, ou seja, 3
+coeficientes ($2 + 2 - 1$). Os dois \code{for} encaixados passam por todos os pares
+\code{(i, j)}: para cada \code{i} do laço de fora, o de dentro percorre todos os \code{j}. Em
+$(3+x)\cdot(3+x)$ são 4 produtos:
+
+\begin{center}\small
+\begin{tabular}{c c c c c}
+\toprule
+\bfseries \code{i} & \bfseries \code{j} & \bfseries \code{p[i] * q[j]} &
+\bfseries Posição \code{i + j - 1} & \bfseries \code{r} depois\\\midrule
+1 & 1 & 9 & 1 & \code{9 0 0}\\
+1 & 2 & 3 & 2 & \code{9 3 0}\\
+2 & 1 & 3 & 2 & \code{9 6 0}\\
+2 & 2 & 1 & 3 & \code{9 6 1}\\\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Os dois produtos de grau 1 caem na mesma posição e se somam: é o $6x$. As três saídas são
+os produtos notáveis da seção anterior, agora como vetores de coeficientes: \code{-16 0 1} é
+$x^2-16$, e \code{-1 0 0 1} é $x^3-1$.
 
 \begin{definicao}[\ -- \code{outer}]
 \code{outer(x, y)} multiplica cada elemento de \code{x} por cada elemento de \code{y} e devolve
 uma \textbf{tabela}: a linha \code{i} e a coluna \code{j} guardam \code{x[i] * y[j]}. Com um
-terceiro argumento, como \code{outer(x, y, "+")}, a operação muda. As tabelas (matrizes) são o
-assunto dos Capítulos 10 e 11; por ora, basta que um filtro lógico funciona nelas como num vetor.
+terceiro argumento, o nome de uma operação entre aspas, como em \code{outer(x, y, "+")}, a
+tabela guarda \code{x[i] + y[j]}. As tabelas (matrizes) são o assunto dos Capítulos 10 e 11; por
+ora, basta que um filtro lógico funciona nelas como num vetor.
 \end{definicao}
+
+Um exemplo mínimo, com a ``tabuada'' de \code{1:3} por \code{1:2}:
+
+<<c6_outer_min, titulo="Uma tabela com outer">>=
+outer(1:3, 1:2)
+@
+
+\noindent O R mostra a tabela com rótulos: \code{[2,]} é a linha 2 e \code{[,1]} é a coluna 1. Na
+linha 3, coluna 2, está \code{3 * 2}, que é 6.
 
 O \code{outer} monta de uma vez a ``tabela de multiplicação'' de dois polinômios. Uma segunda
 tabela, feita com \code{"+"}, dá o grau de cada produto, e a soma de cada grau sai com um filtro:
@@ -156,9 +277,11 @@ r
 mult_pol(p, q)
 @
 
-Na tabela \code{graus}, cada casa é a soma dos graus dos dois termos: \code{produtos[graus == 1]}
-pega os dois produtos de grau 1, $-2$ e 0, e a soma vai para a posição 2. O resultado,
-$-1-2x+3x^2+6x^3$, é o mesmo da \code{mult\_pol}.
+Na tabela \code{produtos}, a casa da linha 2, coluna 3, é $2\cdot3=6$: o termo $2x$ vezes o termo
+$3x^2$. Na tabela \code{graus}, a mesma casa vale 3, o grau desse produto: \code{seq\_along(p) - 1}
+dá os graus \code{0 1} de \code{p}, e \code{seq\_along(q) - 1}, os graus \code{0 1 2} de \code{q}.
+O filtro \code{produtos[graus == 1]} pega os dois produtos de grau 1, $-2$ e 0, e a soma vai para
+a posição 2. O resultado, $-1-2x+3x^2+6x^3$, é o mesmo da \code{mult\_pol}.
 
 \begin{observacao}
 Um bom teste para \code{mult\_pol}: o produto avaliado em \code{x} tem de ser igual ao produto
@@ -167,9 +290,20 @@ dos valores, ou seja, \code{avalia\_pol(mult\_pol(p, q), x)} e
 \end{observacao}
 
 \subsection{Fatoração por busca}
-Fatorar o trinômio $x^2+bx+c$ é escrevê-lo como $(x+r)(x+s)$, com $r+s=b$ e $r\cdot s=c$. Se
-existem inteiros $r$ e $s$ assim, $r$ divide $c$; então basta testar os divisores de $c$, positivos
-e negativos, um por um:
+Fatorar o trinômio $x^2+bx+c$ é escrevê-lo como $(x+r)(x+s)$, com $r+s=b$ e $r\cdot s=c$. O
+problema vira: achar dois números de soma $S=b$ e produto $P=c$. Se existem inteiros $r$ e $s$
+assim, $r$ divide $P$; então basta testar os divisores de $P$, positivos e negativos, um por um.
+Primeiro, a lista de candidatos para $P=6$:
+
+<<c6_candidatos, titulo="Os candidatos da busca">>=
+P <- 6
+c(-(abs(P):1), 1:abs(P))     # de -6 a -1 e de 1 a 6, sem o 0
+@
+
+\precisa{10\baselineskip}
+\noindent O \code{abs(P):1} conta de 6 até 1; o sinal de menos na frente troca o sinal de todos, e o
+\code{c} junta esses negativos com \code{1:abs(P)}. O \code{abs} deixa a lista certa também quando
+$P$ é negativo. O 0 fica de fora porque não se divide por zero. A função testa cada candidato:
 
 <<c6_soma_produto, titulo="Procurando dois números pela soma e pelo produto">>=
 soma_produto <- function(S, P) {               # P diferente de 0
@@ -186,10 +320,13 @@ soma_produto(2, -15)                           # x^2 + 2x - 15 = (x - 3)(x + 5)
 soma_produto(1, 1)                             # x^2 + x + 1 não fatora nos inteiros
 @
 
-O \code{return} encerra a busca no primeiro par encontrado. Para $x^2-5x+6$, o par é $-3$ e $-2$,
-e a fatoração é $(x-3)(x-2)$; a \code{mult\_pol} confere, devolvendo os coeficientes
-\code{6 -5 1}. Quando o laço termina sem achar nada, a função devolve um vetor vazio,
-\code{numeric(0)}: $x^2+x+1$ não tem fatores com coeficientes inteiros.
+A condição do \code{if} junta dois testes com \code{\&}: \code{P \%\% r == 0} diz que \code{r}
+divide \code{P} (o resto é zero), e \code{r + P / r == S} diz que \code{r} e o outro fator,
+\code{P / r}, somam \code{S}. O \code{return} (Capítulo 4) encerra a busca no primeiro par
+encontrado. Para $x^2-5x+6$, o par é $-3$ e $-2$, e a fatoração é $(x-3)(x-2)$; a
+\code{mult\_pol} confere, devolvendo os coeficientes \code{6 -5 1}. Quando o laço termina sem achar
+nada, a função chega à última linha e devolve um vetor vazio, \code{numeric(0)}: $x^2+x+1$ não tem
+fatores com coeficientes inteiros.
 
 Fatorar permite simplificar frações algébricas: $(x^2-9)/(x+3)=x-3$, mas só para $x\neq-3$. O R mostra por quê:
 
@@ -199,13 +336,23 @@ avalia_pol(c(-9, 0, 1), x) / avalia_pol(c(3, 1), x)   # (x^2 - 9) / (x + 3)
 x - 3                                                # a forma simplificada
 @
 
-Os dois vetores coincidem em todo ponto, menos em $x=-3$: ali a fração original é $0/0$, e o R
-devolve \code{NaN}. O fator cancelado continua proibindo esse valor.
+Os dois vetores coincidem em todo ponto, menos na segunda posição, que corresponde a $x=-3$: ali a
+fração original é $0/0$, e o R devolve \code{NaN} (``não é um número'', Capítulo 1). O fator
+cancelado continua proibindo esse valor.
 
 \subsection{Padronização (z-score)}
-O \textbf{desvio-padrão} mede o quanto os dados se afastam da média; o R o calcula com
-\code{sd(x)}, que tira a raiz de $\sum(x_i-\bar x)^2/(n-1)$. Padronizar é subtrair a média de cada
-valor e dividir pelo desvio-padrão: $z=(x-\bar x)/s$.
+O \textbf{desvio-padrão} mede o quanto os dados se afastam, em média, da média: dados parecidos
+entre si têm desvio-padrão pequeno; dados espalhados, grande.
+
+\begin{definicao}[\ -- \code{sd}]
+\code{sd(x)} devolve o desvio-padrão dos números do vetor \code{x}. A conta é a raiz de
+$\sum(x_i-\bar x)^2/(n-1)$: a soma dos quadrados das distâncias até a média, dividida pelo
+tamanho menos 1. Exemplo: \code{sd(c(2, 4, 6))} dá 2, e \code{sd(c(5, 5, 5))} dá 0, porque
+ninguém se afasta da média.
+\end{definicao}
+
+\textbf{Padronizar} é subtrair a média de cada valor e dividir pelo desvio-padrão:
+$z=(x-\bar x)/s$. O resultado é o \textbf{z-score}.
 
 <<c6_zscore, titulo="Padronização de um vetor">>=
 notas <- c(4, 8, 6, 5, 3, 7, 9, 6)
@@ -218,9 +365,12 @@ c(media = mean(z), desvio = sd(z))          # viram 0 e 1
 all.equal(mean((notas - m)^2), mean(notas^2) - m^2)
 @
 
-A média das notas é 6 e o desvio-padrão é 2, igual ao da fórmula. O z-score diz quantos
-desvios-padrão cada nota está acima ($z>0$) ou abaixo ($z<0$) da média: a nota 9 tem $z=1{,}5$, e
-a nota 3, $z=-1{,}5$. Depois da padronização, a média é 0 e o desvio-padrão é 1.
+A primeira saída, \code{6 2 2}, mostra a média 6, o desvio-padrão 2 do \code{sd} e o mesmo 2 pela
+fórmula. Em \code{z <- (notas - m) / s}, a subtração e a divisão são vetorizadas: cada nota vira
+o seu z-score. O z-score diz quantos desvios-padrão cada nota está acima ($z>0$) ou abaixo
+($z<0$) da média: a nota 9 tem $z=1{,}5$, e a nota 3, $z=-1{,}5$. A terceira saída é um vetor
+nomeado (Capítulo 4): os nomes \code{media} e \code{desvio} aparecem em cima dos valores, e
+mostram que, depois da padronização, a média é 0 e o desvio-padrão é 1.
 
 \begin{conexao}
 Padronizar põe variáveis de escalas diferentes (altura em metros, renda em reais) na mesma
@@ -270,7 +420,8 @@ Escreva \code{soma\_pol(p, q)}, que soma dois polinômios de tamanhos diferentes
 menor com zeros (\code{numeric(...)}) e, com um \code{while}, retire os zeros do fim, deixando ao
 menos um coeficiente. Esperado: \code{soma\_pol(c(1, 2, 3), c(4, -2))} dá \code{5 0 3},
 \code{soma\_pol(c(1, 1, 1), c(0, 0, -1))} dá \code{1 1} e \code{soma\_pol(c(2, 1), c(-2, -1))}
-dá \code{0}. Dica: \code{r[-length(r)]} é o vetor \code{r} sem o último elemento.
+dá \code{0}. Dica: \code{r[-length(r)]} é o vetor \code{r} sem o último elemento (o índice negativo do
+Capítulo 1).
 \end{desafio}
 
 \begin{desafio}

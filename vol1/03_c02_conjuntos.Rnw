@@ -1,5 +1,5 @@
 % =====================================================================
-\capitulo{Conjuntos e vetores}{Vetores como conjuntos, pertinência, subconjuntos, operações, cardinalidade, produto cartesiano e combinações}
+\capitulo{Conjuntos e vetores}{Vetores como conjuntos com unique, filtros lógicos, pertinência com \%in\% e !, subconjuntos com all, any e setequal, union, intersect e setdiff, cardinalidade com length, produto cartesiano com rep e paste e combinações com combn}
 
 No R, um conjunto finito é guardado num vetor. Neste capítulo você vai usar vetores para tirar
 repetições, testar se um elemento pertence a um conjunto, comparar conjuntos, fazer união,
@@ -21,8 +21,19 @@ vazio <- c()                 # o conjunto vazio
 length(vazio)
 @
 
-As seis respostas formam o conjunto \code{\{sim, não, talvez\}}, de três elementos. Um vetor vazio, criado com \code{c()},
-faz o papel do conjunto vazio: o seu comprimento é 0.
+Leia a saída linha a linha: \code{unique} devolveu \code{"sim" "não" "talvez"}, na ordem em que
+cada valor apareceu pela primeira vez. O vetor tem 6 respostas, mas só 3 valores diferentes.
+Assim, as seis respostas formam o conjunto \code{\{sim, não, talvez\}}, de três elementos.
+
+\begin{definicao}[\ -- \code{unique}]
+\code{unique(x)} devolve os valores de \code{x} sem repetição, cada um uma vez, na ordem da
+primeira aparição. É o jeito de transformar um vetor num conjunto. O número de elementos do
+conjunto é \code{length(unique(x))}: o \code{length} do Capítulo 1 conta as posições, e o
+\code{unique} garante que cada valor ocupa uma só.
+\end{definicao}
+
+O \code{c()} sem nada dentro cria um vetor vazio, que faz o papel do conjunto vazio: o seu
+comprimento é 0.
 
 \subsubsection{Descrever um conjunto por uma propriedade}
 Um conjunto também pode ser descrito por uma propriedade dos seus elementos, como ``os números
@@ -37,8 +48,9 @@ impares
 U[U %% 5 == 0]                 # os múltiplos de 5 do universo
 @
 
-A comparação \code{U \%\% 2 == 1} devolve um valor lógico para cada número de 1 a 20, e os
-colchetes ficam só com os números marcados com \code{TRUE}.
+A comparação \code{U \%\% 2 == 1} devolve um valor lógico para cada número de 1 a 20: a saída
+começa com \code{TRUE FALSE TRUE}, porque o 1 é ímpar, o 2 não e o 3 é. Os colchetes ficam só com
+os números marcados com \code{TRUE}.
 
 \begin{definicao}[\ -- filtro lógico]
 Dentro dos colchetes também pode ir um \textbf{vetor lógico} do mesmo tamanho do vetor:
@@ -47,8 +59,9 @@ O teste costuma ser uma comparação feita com o próprio vetor, como \code{U \%
 \end{definicao}
 
 \subsubsection{Pertinência}
-O operador \code{\%in\%} responde se um elemento pertence a um conjunto. Com um vetor à
-esquerda, ele faz um teste para cada elemento e devolve um vetor lógico do mesmo tamanho:
+O operador \code{\%in\%} (lê-se ``está em'') responde se um elemento pertence a um conjunto. Com
+um vetor à esquerda, ele faz um teste para cada elemento e devolve um vetor lógico do mesmo
+tamanho:
 
 <<c2_pertence, titulo="Pertinência com %in%">>=
 A <- c("Python", "R", "SQL")
@@ -59,9 +72,20 @@ c("R", "Java", "SQL") %in% A     # um teste para cada elemento da esquerda
 sum(c("R", "Java", "SQL") %in% A)   # quantos dos três pertencem a A
 @
 
-O operador \code{!} (lê-se ``não'') inverte um valor lógico: \code{!TRUE} é \code{FALSE}. Assim,
-\code{!(x \%in\% A)} testa se \code{x} não pertence a \code{A}. Como na seção de comparações do
-Capítulo 1, \code{sum} conta os \code{TRUE}.
+Na terceira linha, a saída \code{TRUE FALSE TRUE} se lê na ordem do vetor da esquerda:
+\code{"R"} está em \code{A}, \code{"Java"} não está, \code{"SQL"} está. Como na seção de
+comparações do Capítulo 1, \code{sum} conta os \code{TRUE}: 2 dos 3 nomes pertencem a \code{A}.
+
+\begin{definicao}[\ -- \code{\%in\%} e \code{!}]
+\code{x \%in\% A} procura cada elemento de \code{x} em \code{A}, em qualquer posição, e devolve
+um \code{TRUE} ou \code{FALSE} para cada elemento de \code{x}, na ordem de \code{x}. O
+\code{x} pode ser um valor só ou um vetor; o \code{A} é o conjunto.
+
+\code{!teste} (lê-se ``não'') troca \code{TRUE} por \code{FALSE} e \code{FALSE} por \code{TRUE},
+posição por posição: \code{!c(TRUE, FALSE)} dá \code{FALSE TRUE}. Assim,
+\code{!(x \%in\% A)} testa se \code{x} \emph{não} pertence a \code{A}. Os parênteses deixam claro
+que o \code{!} vale para o resultado do teste inteiro.
+\end{definicao}
 
 \begin{atento}
 Não use \code{==} para testar pertinência: \code{c("R", "Java", "SQL") == A} compara posição com
@@ -92,9 +116,14 @@ any(c(2, 5) %in% B)            # pelo menos um está?
 
 \begin{definicao}[\ -- \code{all} e \code{any}]
 \code{all(teste)} devolve \code{TRUE} quando todos os valores de \code{teste} são \code{TRUE};
-\code{any(teste)} devolve \code{TRUE} quando pelo menos um é. Assim, \code{all(A \%in\% B)} testa
-se $A\subset B$, e \code{any(A \%in\% B)} testa se $A$ e $B$ têm algum elemento em comum.
+\code{any(teste)} devolve \code{TRUE} quando pelo menos um é. Os dois recebem um vetor lógico e
+devolvem um valor só. Assim, \code{all(A \%in\% B)} testa se $A\subset B$, e
+\code{any(A \%in\% B)} testa se $A$ e $B$ têm algum elemento em comum.
 \end{definicao}
+
+Na saída, \code{c(2, 5) \%in\% B} deu \code{TRUE FALSE}: o 2 está em \code{B} e o 5 não. Por
+isso \code{all} deu \code{FALSE} (nem todos estão) e \code{any} deu \code{TRUE} (pelo menos um
+está). Logo, $\{2,\,5\}$ não é subconjunto de \code{B}, mas tem elemento em comum com ele.
 
 Dois conjuntos são iguais quando cada um é subconjunto do outro. Vale a pena guardar esse teste
 numa função:
@@ -111,9 +140,17 @@ contido(x, y) & contido(y, x)    # igualdade: um contido no outro
 setequal(x, y)                   # a função pronta do R faz o mesmo teste
 @
 
-Os vetores \code{x} e \code{y} têm ordem e tamanho diferentes, mas guardam o mesmo conjunto, e
-\code{setequal} confirma isso. Com o vetor vazio, \code{A \%in\% B} não tem nenhum valor, e
-\code{all} de nenhum valor dá \code{TRUE}: não há elemento de \code{A} fora de \code{B}.
+A função \code{contido} só embrulha o teste \code{all(A \%in\% B)} com um nome fácil de ler.
+Os vetores \code{x} e \code{y} têm ordem e tamanho diferentes, mas guardam o mesmo conjunto: as
+duas inclusões dão \code{TRUE}, e o \code{\&} do Capítulo 1 junta as duas. Com o vetor vazio,
+\code{A \%in\% B} não tem nenhum valor, e \code{all} de nenhum valor dá \code{TRUE}: não há
+elemento de \code{A} fora de \code{B}.
+
+\begin{definicao}[\ -- \code{setequal}]
+\code{setequal(A, B)} devolve \code{TRUE} quando \code{A} e \code{B} têm exatamente os mesmos
+elementos, sem levar em conta a ordem nem as repetições. É o teste de igualdade de conjuntos,
+pronto: faz o mesmo que \code{contido(A, B) \& contido(B, A)}.
+\end{definicao}
 
 \begin{atento}
 \code{all(x == y)} não testa igualdade de conjuntos: com \code{x <- c(1, 2, 3)} e
@@ -168,9 +205,18 @@ setdiff(B, A)                  # a ordem dos argumentos importa
 union(c(1, 1, 2), c(2, 2))     # o resultado nunca tem repetições
 @
 
-As três funções devolvem conjuntos: mesmo que os vetores de entrada tenham repetições, cada
-elemento aparece uma vez no resultado. Na diferença a ordem importa: \code{setdiff(A, B)} deu
-\code{1 2} e \code{setdiff(B, A)} deu \code{4 5}.
+\begin{definicao}[\ -- \code{union}, \code{intersect} e \code{setdiff}]
+As três recebem dois vetores e devolvem um vetor sem repetições:
+\code{union(A, B)} junta os elementos dos dois (com \code{A = \{1, 2, 3\}} e
+\code{B = \{3, 4, 5\}}, dá \code{1 2 3 4 5});
+\code{intersect(A, B)} fica só com os que estão nos dois (dá \code{3});
+\code{setdiff(A, B)} fica com os de \code{A} que não estão em \code{B} (dá \code{1 2}).
+\end{definicao}
+
+Mesmo que os vetores de entrada tenham repetições, cada elemento aparece uma vez no resultado:
+\code{union(c(1, 1, 2), c(2, 2))} deu só \code{1 2}. Na união e na interseção a ordem dos
+argumentos não muda o conjunto, mas na diferença muda: \code{setdiff(A, B)} deu \code{1 2} e
+\code{setdiff(B, A)} deu \code{4 5}.
 
 \subsubsection{Complementar e conjuntos disjuntos}
 O R não tem uma função para o complementar, porque ele depende do universo. Basta tirar o
@@ -262,6 +308,42 @@ rep(c("a", "b"), each = 3)       # cada elemento 3 vezes seguidas
 rep(1:3, times = 2)              # o vetor inteiro 2 vezes
 @
 
+\begin{definicao}[\ -- \code{rep}]
+\code{rep(x, each = k)} repete cada elemento de \code{x} \code{k} vezes seguidas;
+\code{rep(x, times = k)} repete o vetor inteiro \code{k} vezes. O \code{x} é o vetor a repetir;
+\code{each} (``cada'') e \code{times} (``vezes'') são argumentos com nome, escritos como
+\code{nome = valor}.
+\end{definicao}
+
+Na saída, \code{each = 3} deu \code{"a" "a" "a" "b" "b" "b"} (cada letra três vezes, uma
+depois da outra), e \code{times = 2} deu \code{1 2 3 1 2 3} (a sequência inteira duas vezes).
+
+Falta juntar os dois vetores num texto, como \code{"(a;1)"}. Quem faz isso são \code{paste} e
+\code{paste0}, que transformam os valores em texto e os colam:
+
+<<c2_paste, titulo="Juntando textos com paste e paste0">>=
+paste("a", 1)                    # junta com um espaço
+paste("a", 1, sep = "-")         # sep escolhe o separador
+paste0("a", 1)                   # paste0 junta sem separador
+paste0("x", 1:3)                 # posição por posição: o "x" se repete
+paste(c("a", "b"), c(1, 2), sep = ";")
+@
+
+\begin{definicao}[\ -- \code{paste} e \code{paste0}]
+\code{paste(a, b, \dots)} junta os seus argumentos num texto, com um espaço entre eles.
+O argumento \code{sep} troca esse separador: \code{sep = "-"} põe um hífen, \code{sep = "+"}
+um sinal de mais. \code{paste0(a, b, \dots)} é o mesmo que \code{paste} com
+\code{sep = ""}: junta sem nada no meio. Os dois trabalham posição por posição: com vetores,
+juntam o 1º com o 1º, o 2º com o 2º\dots, e um texto com uma única posição é repetido em todas
+as posições.
+\end{definicao}
+
+Leia as saídas: \code{"a 1"} tem o espaço do \code{paste}, \code{"a-1"} tem o hífen do
+\code{sep} e \code{"a1"} não tem nada. Em \code{paste0("x", 1:3)}, o \code{"x"} foi usado em
+cada uma das três posições e deu \code{"x1" "x2" "x3"}. Na última linha, os dois vetores foram
+juntados par a par: \code{"a;1"} e \code{"b;2"}. Agora, com \code{rep} e \code{paste0}, o
+produto cartesiano sai em poucas linhas:
+
 <<c2_cartesiano, titulo="O produto cartesiano A x B">>=
 A <- c("a", "b")
 B <- 1:3
@@ -272,14 +354,12 @@ pares
 length(pares) == length(A) * length(B)
 @
 
-\begin{definicao}[\ -- \code{rep}]
-\code{rep(x, each = k)} repete cada elemento de \code{x} \code{k} vezes seguidas;
-\code{rep(x, times = k)} repete o vetor inteiro \code{k} vezes. Com \code{each = length(B)} no
-primeiro vetor e \code{times = length(A)} no segundo, os dois ficam com $|A|\cdot|B|$ elementos e
-cada posição forma um par diferente.
-\end{definicao}
-
-O \code{paste0} junta os textos posição por posição, sem espaço, e monta a notação $(a;\,1)$. A
+Com \code{each = length(B)} no primeiro vetor e \code{times = length(A)} no segundo, os dois
+ficam com $|A|\cdot|B|=6$ posições, e cada posição forma um par diferente: \code{a} com
+\code{1}, \code{a} com \code{2}, e assim por diante. O \code{paste0} recebe cinco argumentos
+(\code{"("}, \code{primeiro}, \code{";"}, \code{segundo} e \code{")"}). Os vetores
+\code{primeiro} e \code{segundo} têm 6 posições; os textos \code{"("}, \code{";"} e \code{")"}
+têm uma só e são repetidos em todas as seis. O resultado é a notação $(a;\,1)$ para cada par. A
 ordem conta: $(a;\,1)$ e $(1;\,a)$ são pares diferentes, e $B\times A$ tem outros pares.
 
 \begin{exemplo}
@@ -291,6 +371,9 @@ tamanhos <- c("P", "M", "G")
 cores <- c("azul", "preta")
 paste(rep(tamanhos, each = 2), rep(cores, times = 3), sep = "-")
 @
+
+Cada tamanho é repetido 2 vezes (o número de cores), e as cores, 3 vezes (o número de
+tamanhos); o \code{sep = "-"} põe o hífen entre os dois. São $3\cdot2=6$ códigos.
 \end{exemplo}
 
 \begin{conexao}
@@ -309,9 +392,21 @@ frutas <- c("maçã", "banana", "uva", "pera")
 combn(frutas, 2)                 # cada coluna é um subconjunto
 @
 
-Cada coluna da saída é um subconjunto de duas frutas; são 6 ao todo. Para trabalhar com os
-subconjuntos, o argumento \code{FUN} aplica uma função a cada um deles, e o resultado é um vetor
-com um valor por subconjunto:
+A saída é uma tabela (o R a chama de matriz; o Capítulo 10 trata delas). Os rótulos
+\code{[1,]} e \code{[2,]} marcam as linhas, e \code{[,1]} a \code{[,6]}, as colunas. Cada
+coluna é um subconjunto de duas frutas: a coluna \code{[,1]} é \code{\{maçã, banana\}}, a
+\code{[,6]} é \code{\{uva, pera\}}. São 6 ao todo, e nenhum par aparece duas vezes em outra ordem.
+
+\begin{definicao}[\ -- \code{combn}]
+\code{combn(x, k)} lista os subconjuntos de \code{k} elementos do vetor \code{x}, um por
+coluna. \code{combn(x, k, FUN = f)} entrega cada subconjunto, como um vetor, à função \code{f}
+(do R, como \code{sum}, ou criada por você com \code{function}); quando \code{f} devolve um só
+valor, o resultado é um vetor com um valor por subconjunto, na mesma ordem das colunas.
+\end{definicao}
+
+Para trabalhar com os subconjuntos, o argumento \code{FUN} recebe o nome de uma função (sem
+parênteses) e o \code{combn} aplica essa função a cada subconjunto. O resultado é um vetor com
+um valor por subconjunto:
 
 <<c2_combn_fun, titulo="Uma função aplicada a cada subconjunto">>=
 precos <- c(4, 7, 9, 12, 15)
@@ -321,8 +416,11 @@ length(somas)                            # quantos trios existem
 sum(somas <= 25)                         # quantos custam até 25
 @
 
-Para ver \textbf{quais} trios custam até 25, uma função própria transforma cada trio num texto, e
-o mesmo filtro lógico escolhe os textos:
+O primeiro valor, 20, é a soma do primeiro trio, \code{4 + 7 + 9}. São 10 trios, e a comparação
+\code{somas <= 25} marca com \code{TRUE} os que cabem no orçamento; o \code{sum} conta 3.
+
+Para ver \textbf{quais} trios custam até 25, uma função própria transforma cada trio num texto
+(com \code{paste} e \code{sep = "+"}), e o mesmo filtro lógico escolhe os textos:
 
 <<c2_rotulos, titulo="Quais trios cabem no orçamento">>=
 rotulo <- function(s) {
@@ -336,12 +434,6 @@ Os vetores \code{somas} e \code{trios} vêm do mesmo \code{combn}, na mesma orde
 de um corresponde à posição $i$ do outro. Por isso o teste feito com \code{somas} serve para
 filtrar \code{trios}. Dos 10 trios, 3 custam até 25.
 
-\begin{definicao}[\ -- \code{combn}]
-\code{combn(x, k)} lista os subconjuntos de \code{k} elementos de \code{x}, um por coluna.
-\code{combn(x, k, FUN = f)} aplica \code{f} a cada subconjunto e, quando \code{f} devolve um só
-valor, o resultado é um vetor com um valor por subconjunto.
-\end{definicao}
-
 Somando o número de subconjuntos de cada tamanho, de 0 a $n$, chega-se a $2^n$:
 
 <<c2_2n, titulo="Contando todos os subconjuntos">>=
@@ -354,6 +446,8 @@ por_tamanho
 sum(por_tamanho) == 2^length(precos)
 @
 
+O \code{FUN = sum} está ali só para o \code{combn} devolver um valor por subconjunto; assim, o
+\code{length} conta subconjuntos. Sem ele, o \code{length} contaria todas as células da tabela.
 Com 5 preços há 1 subconjunto vazio (com \code{k = 0}, o \code{combn} gera só ele, e a soma
 dele dá 0), 5 de um elemento, 10 de dois, 10 de três, 5 de quatro e 1
 com todos: 32 ao todo, que é $2^5$.

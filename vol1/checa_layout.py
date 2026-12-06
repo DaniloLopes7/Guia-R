@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Verifica o layout do PDF: título solto no pé da página, gráfico separado do código que o
 gera, bloco de código partido em lugar proibido (menos de 3 linhas sozinhas no pé ou no topo,
-comando separado da saída, saída de até 5 linhas cortada ao meio) e conteúdo além da margem
-inferior. (O preenchimento das páginas fica com checa_paginas.py.)
+comando separado da saída, saída de até 5 linhas cortada ao meio), frase terminada em ":" no
+pé da página com a tabela, o bloco ou a lista que ela apresenta só na página seguinte e conteúdo
+além da margem inferior. (O preenchimento das páginas fica com checa_paginas.py.)
 
 Uso: python3 checa_layout.py [N|A] [volume1.pdf]    (sem capítulo = PDF todo)
 O intervalo de páginas de cada capítulo vem do volume1.toc, ao lado do PDF.
@@ -68,7 +69,10 @@ def grafico_separado(doc, paginas):
         a = linhas_da_pagina(doc[i - 1], teto=772)
         b = linhas_da_pagina(doc[i], teto=772)
         if a and b and "Mono" in a[-1][3] and b[0][4] < 8.5 and "Mono" not in b[0][3] \
-                and not b[0][2].replace(" ", "").isupper():
+                and not b[0][2].replace(" ", "").isupper() \
+                and not b[0][2].split("–")[0].replace(" ", "").isupper():
+            # a 2ª condição ignora o rótulo de caixa ("DEFINIÇÃO – função", "EXERCÍCIO 6.11 – ..."),
+            # que também é pequeno e não é gráfico
             yield f"layout: p.{i}->p.{i + 1}: gráfico separado do código que o gera ({b[0][2][:30]!r})"
 
 
@@ -166,6 +170,50 @@ def bloco_partido(doc, paginas):
                        f"meio ({n_pe} no pé, {n_topo} no topo; bloco {nome!r})")
 
 
+def linhas_com_spans(pg, teto=MARGEM_INF):
+    """Linhas da área útil com os trechos (spans): [(y0, texto, [(fonte, tamanho), ...])]."""
+    res = []
+    for b in pg.get_text("dict")["blocks"]:
+        for l in b.get("lines", []):
+            t = "".join(s["text"] for s in l["spans"]).strip()
+            y0 = l["bbox"][1]
+            if t and TOPO_UTIL < y0 < teto:
+                res.append((y0, t, [(s["font"], s["size"]) for s in l["spans"] if s["text"].strip()]))
+    return sorted(res, key=lambda r: r[0])
+
+
+def eh_prosa(spans):
+    """Linha de texto corrido: tem um trecho em Newsreader normal no corpo do texto (10,9 pt).
+    Tabelas (\\small, 10 pt), blocos de código (Fira Mono 8 pt), cabeçalhos de bloco (Hanken
+    10 pt), rótulos de caixa e fórmulas destacadas não contam."""
+    return any("Newsreader" in f and "Bold" not in f and t >= 10.5 for f, t in spans)
+
+
+def dois_pontos_no_pe(doc, paginas):
+    """Frase que termina em ":" na última linha de texto da página e o que ela apresenta
+    (tabela, bloco de código, lista, fórmula) só no topo da página seguinte.
+
+    Não acusa quando a página seguinte começa com texto corrido: aí o ":" é só uma quebra de
+    linha no meio da frase ("o resultado:" | "5 e 6") ou a frase continua em prosa, e nada
+    ficou separado do que a frase apresenta."""
+    for i in paginas:
+        if i + 1 >= len(doc) or eh_capa(doc[i]) or eh_capa(doc[i + 1]):
+            continue
+        a = linhas_com_spans(doc[i])
+        b = linhas_com_spans(doc[i + 1])
+        if not a or not b:
+            continue
+        y_fim, t_fim, sp_fim = a[-1]
+        if not (t_fim.endswith(":") and eh_prosa(sp_fim)):
+            continue
+        y_ini = b[0][0]
+        topo = [r for r in b if r[0] - y_ini <= 4]       # células da mesma linha visual
+        if any(eh_prosa(sp) and not re.match(r"^[•–]", t) for y, t, sp in topo):
+            continue
+        yield (f"layout: p.{i + 1}->p.{i + 2}: frase termina em ':' no pé da página e o que ela "
+               f"apresenta começa na seguinte ({t_fim[-50:]!r} -> {topo[0][1][:30]!r})")
+
+
 def margem_invadida(doc, paginas):
     for i in paginas:
         pg = doc[i]
@@ -202,7 +250,8 @@ def main():
     doc = fitz.open(pdf)
     paginas = range(len(doc)) if cap is None else paginas_do_capitulo(cap, pdf, len(doc))
     problemas = []
-    for detector in (titulo_solto, grafico_separado, bloco_partido, margem_invadida):
+    for detector in (titulo_solto, grafico_separado, bloco_partido, dois_pontos_no_pe,
+                     margem_invadida):
         problemas += list(detector(doc, paginas))
     encerra("layout", problemas)
 

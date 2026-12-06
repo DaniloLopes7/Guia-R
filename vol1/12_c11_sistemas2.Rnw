@@ -8,37 +8,30 @@ monta e resolve um sistema a partir dos coeficientes, e chega aos sistemas que n
 exata, resolvidos por \textbf{mínimos quadrados}: a mesma conta que o R faz numa regressão.
 
 \subsection{Criando matrizes: byrow, dim, t e diag}
-No Capítulo 10, \code{matrix} preenchia a matriz coluna por coluna, e era preciso digitar os
-coeficientes de $x$ primeiro. Com \code{byrow = TRUE}, ela é preenchida linha por linha, e o
-código fica com a cara do sistema: uma linha de código por equação.
+No Capítulo 10, \code{matrix(valores, nrow = )} preenchia a matriz coluna por coluna, e era
+preciso digitar primeiro todos os coeficientes de $x$, depois todos os de $y$. Um argumento a mais
+muda isso.
 
-<<c11_criando, titulo="byrow, dim, t e diag">>=
+\begin{definicao}[\ -- \code{byrow} em \code{matrix}]
+\code{matrix(valores, nrow = , byrow = TRUE)} preenche a matriz \textbf{linha por linha}: os
+primeiros valores enchem a 1ª linha, da esquerda para a direita, depois vem a 2ª, e assim por
+diante. Sem o argumento, vale \code{byrow = FALSE}, o preenchimento por coluna do Capítulo 10. Com
+\code{byrow = TRUE}, o código fica com a cara do sistema: uma linha de código por equação.
+\end{definicao}
+
+<<c11_criando, titulo="byrow: uma linha de código por equação">>=
 A <- matrix(c(2,  1,                # 2x + y = 7
               3, -1),               # 3x - y = 8
             nrow = 2, byrow = TRUE)
 A
 M <- matrix(1:6, nrow = 2, byrow = TRUE)
 M
-dim(M)                              # linhas e colunas
-t(M)                                # transposta: linhas viram colunas
-diag(3)                             # identidade 3 x 3
-diag(A)                             # a diagonal principal de A
-diag(c(2, 5))                       # matriz diagonal
-matrix(0, nrow = 2, ncol = 3)       # matriz nula
 @
 
-\code{dim} devolve as dimensões, linhas e colunas, num vetor só (o mesmo que
-\code{c(nrow(M), ncol(M))}). A \textbf{transposta} \code{t(M)} troca linhas por colunas: a
-matriz $2\times3$ virou $3\times2$. A função \code{diag} faz duas coisas, conforme o que recebe:
-com um número $n$, cria a identidade $n\times n$; com uma matriz, devolve os elementos da diagonal
-principal.
-
-\begin{definicao}[\ -- matrizes especiais no R]
-Uma matriz é \textbf{quadrada} quando \code{nrow} e \code{ncol} são iguais. A
-\textbf{identidade} \code{diag(n)} tem 1 na diagonal e 0 fora dela; \code{diag(c(2, 5))} cria uma
-matriz \textbf{diagonal} com esses valores. Na \textbf{matriz nula}
-\code{matrix(0, nrow = 2, ncol = 3)}, um único valor é repetido em todas as posições.
-\end{definicao}
+Na saída de \code{A}, a linha \code{[1,]} é \code{2 1}, os coeficientes da 1ª equação, e a linha
+\code{[2,]} é \code{3 -1}, os da 2ª: é o sistema como está no papel. Em \code{M}, os números de 1
+a 6 encheram a 1ª linha (\code{1 2 3}) antes de passar para a 2ª (\code{4 5 6}). Os espaços a mais
+dentro do \code{c(...)} de \code{A} não mudam nada para o R: só ajudam a ler.
 
 \begin{atento}
 Sem \code{byrow = TRUE}, \code{matrix(1:6, nrow = 2)} daria as linhas \code{1 3 5} e
@@ -46,10 +39,62 @@ Sem \code{byrow = TRUE}, \code{matrix(1:6, nrow = 2)} daria as linhas \code{1 3 
 a matriz impressa antes de resolver o sistema.
 \end{atento}
 
+Três funções medem e reorganizam uma matriz pronta.
+
+\begin{definicao}[\ -- \code{dim}, \code{t} e \code{diag}]
+\code{dim(M)} devolve as \textbf{dimensões}: um vetor com o número de linhas e o de colunas, o
+mesmo que \code{c(nrow(M), ncol(M))}. \code{t(M)} devolve a \textbf{transposta}: a linha 1 vira a
+coluna 1, a linha 2 vira a coluna 2, e assim por diante (o \code{t} vem de ``transpor''). A
+\code{diag} muda de papel conforme o que recebe: com um número \code{n}, cria a
+\textbf{identidade} $n\times n$ (1 na diagonal, 0 fora dela); com uma matriz, devolve os elementos
+da diagonal principal; com um vetor, cria uma matriz com esse vetor na diagonal.
+\end{definicao}
+
+<<c11_dim_t, titulo="dim e t: tamanho e transposta">>=
+dim(M)                              # linhas e colunas
+t(M)                                # transposta: linhas viram colunas
+dim(t(M))
+@
+
+O \code{\#\# [1] 2 3} diz que \code{M} tem 2 linhas e 3 colunas. Em \code{t(M)}, a 1ª linha de
+\code{M} (\code{1 2 3}) aparece como 1ª coluna: a matriz $2\times3$ virou $3\times2$, como
+confirma o último \code{dim}.
+
+<<c11_diag, titulo="diag e a matriz nula">>=
+diag(3)                             # identidade 3 x 3
+diag(A)                             # a diagonal principal de A
+diag(c(2, 5))                       # matriz diagonal
+matrix(0, nrow = 2, ncol = 3)       # matriz nula
+@
+
+\begin{center}\small
+\begin{tabular}{@{}llp{6.2cm}@{}}
+\toprule
+\bfseries Código & \bfseries O que recebe & \bfseries O que devolve aqui\\\midrule
+\code{diag(3)} & um número & a identidade $3\times3$\\
+\code{diag(A)} & uma matriz & o vetor \code{2 -1}, a diagonal de \code{A}\\
+\code{diag(c(2, 5))} & um vetor & a matriz com 2 e 5 na diagonal e 0 fora\\
+\code{matrix(0, nrow = 2, ncol = 3)} & um valor só & a matriz nula $2\times3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A última linha mostra outro uso de \code{matrix}: com um único valor e os dois tamanhos
+(\code{nrow} e \code{ncol}), ela repete esse valor em todas as posições. Uma matriz é
+\textbf{quadrada} quando \code{nrow} e \code{ncol} são iguais, como \code{A} e \code{diag(3)}.
+
 \subsection{Elemento a elemento ou produto de matrizes}
-Matrizes do mesmo tamanho se somam posição por posição, e um número multiplica cada elemento. O
-cuidado está no produto: \code{*} também trabalha posição por posição, enquanto o \textbf{produto
-de matrizes} (linha vezes coluna) é \code{\%*\%}.
+Matrizes do mesmo tamanho se somam posição por posição, e um número multiplica cada elemento,
+como nos vetores do Capítulo 1. O cuidado está na multiplicação de duas matrizes, porque o R tem
+dois operadores para ela.
+
+\begin{definicao}[\ -- \code{*} e \code{\%*\%} entre matrizes]
+\code{A * B} multiplica \textbf{elemento a elemento}: a posição \code{[i, j]} do resultado é
+\code{A[i, j] * B[i, j]}, e as duas matrizes têm de ter o mesmo tamanho. \code{A \%*\% B} é o
+\textbf{produto de matrizes} do Capítulo 10: a posição \code{[i, j]} é a linha \code{i} de
+\code{A} vezes a coluna \code{j} de \code{B}, termo a termo, com os produtos somados. É o
+\code{\%*\%} que corresponde ao sistema $A\mathbf{x}=\mathbf{b}$.
+\end{definicao}
 
 <<c11_operacoes, titulo="Soma, * e %*%">>=
 B <- matrix(c(1, 0,
@@ -64,22 +109,49 @@ A %*% c(3, 1)          # matriz vezes vetor: o lado esquerdo do sistema
 dim(A %*% M)           # (2 x 2) vezes (2 x 3) dá 2 x 3
 @
 
-Em \code{A * B}, a posição \code{[2, 1]} é \code{3 * 2} (saída: 6); em \code{A \%*\% B}, ela soma
-os produtos da linha 2 de \code{A} pelos da coluna 1 de \code{B} (saída: 1). O produto de matrizes
-\textbf{não é comutativo}: \code{B \%*\% A} deu outro resultado. E \code{A \%*\% c(3, 1)} dá
-$(7;\,8)$: $x=3$, $y=1$ resolve o sistema.
+Compare a posição \code{[2, 1]} (linha 2, coluna 1) nas duas multiplicações:
+
+\begin{center}\small
+\begin{tabular}{@{}lp{7.4cm}l@{}}
+\toprule
+\bfseries Operação & \bfseries Conta na posição \code{[2, 1]} & \bfseries Saída\\\midrule
+\code{A * B} & \code{A[2, 1] * B[2, 1]} $=3\cdot2$ & 6\\
+\code{A \%*\% B} & linha 2 de \code{A} (\code{3 -1}) vezes coluna 1 de \code{B} (\code{1 2}):
+  $3\cdot1+(-1)\cdot2$ & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O produto de matrizes \textbf{não é comutativo}: \code{B \%*\% A} deu outro resultado. A
+identidade \code{diag(2)} faz o papel do número 1: \code{A \%*\% diag(2)} devolve \code{A}. Um
+vetor depois do \code{\%*\%} é tratado como uma matriz de uma coluna, e \code{A \%*\% c(3, 1)} dá
+$(7;\,8)$, os termos independentes do sistema: $x=3$, $y=1$ resolve o sistema. Já um vetor
+\emph{antes} do \code{\%*\%} é tratado como uma matriz de uma linha: \code{c(1, 0, 0) \%*\% P},
+com \code{P} de tamanho $3\times3$, dá uma matriz $1\times3$. Por fim,
+\code{dim(A \%*\% M)} mostra que uma matriz $2\times2$ vezes uma $2\times3$ dá uma $2\times3$.
 
 \begin{atento}
 O produto \code{A \%*\% M} só existe quando \code{ncol(A)} é igual a \code{nrow(M)}, e o resultado
 tem \code{nrow(A)} linhas e \code{ncol(M)} colunas. Na ordem inversa, \code{M \%*\% A} para
-com o erro \code{non-conformable arguments}. Já trocar \code{\%*\%} por \code{*} não dá erro nenhum
-entre matrizes do mesmo tamanho: o resultado sai errado em silêncio.
+com o erro \code{non-conformable arguments} (``argumentos de tamanhos incompatíveis''; você verá
+essa mensagem se tentar). Já trocar
+\code{\%*\%} por \code{*} não dá erro nenhum entre matrizes do mesmo tamanho: o resultado sai
+errado em silêncio.
 \end{atento}
 
 \subsection{A forma matricial e a matriz inversa}
 O sistema é $A\mathbf{x}=\mathbf{b}$. A \textbf{inversa} $A^{-1}$ é a matriz com
-$A\,A^{-1}=I$; quando ela existe (determinante diferente de zero), a solução é
-$\mathbf{x}=A^{-1}\mathbf{b}$. Com um argumento só, \code{solve(A)} devolve a inversa.
+$A\,A^{-1}=I$ (a identidade); quando ela existe, a solução é $\mathbf{x}=A^{-1}\mathbf{b}$. Ela
+existe quando o determinante de \code{A} é diferente de zero, e \code{det} (Capítulo 10) calcula
+esse número.
+
+\begin{definicao}[\ -- \code{solve(A)} e \code{solve(A, b)}]
+A função \code{solve} muda de papel conforme o número de argumentos. Com dois,
+\code{solve(A, b)} resolve o sistema $A\mathbf{x}=\mathbf{b}$ e devolve o vetor solução, como no
+Capítulo 10. Com um só, \code{solve(A)} devolve a \textbf{matriz inversa} de \code{A}. Nos dois
+casos, \code{A} tem de ser quadrada e ter determinante diferente de zero; senão, o \code{solve}
+para com erro.
+\end{definicao}
 
 <<c11_inversa, titulo="solve(A): a matriz inversa">>=
 b <- c(7, 8)
@@ -96,12 +168,20 @@ det(M3)
 all(abs(M3 %*% solve(M3) - diag(3)) < 1e-10)   # é a identidade?
 @
 
-A inversa de \code{A} é formada por $0{,}2$, $0{,}2$, $0{,}6$ e $-0{,}4$; multiplicada por
-\code{b}, ela dá de novo a solução $(3;\,1)$. O produto
-\code{A \%*\% Ainv} mostrou \code{-5.551115e-17} no lugar de um zero: resíduo de arredondamento
-(Capítulo 3), que o \code{round(..., 10)} limpa. Para uma conferência sem olhar, a última linha
-compara cada posição de \code{M3 \%*\% solve(M3)} com \code{diag(3)} usando uma tolerância, e
-nunca \code{==}.
+O determinante de \code{A} é $-5$, diferente de zero, então a inversa existe. Ela é formada por
+$0{,}2$, $0{,}2$, $0{,}6$ e $-0{,}4$; multiplicada por \code{b}, dá de novo a solução $(3;\,1)$.
+Para \code{M3}, o determinante é 7 (diferente de zero), e o \code{TRUE} final confirma que
+\code{M3 \%*\% solve(M3)} é a identidade, como explicado a seguir.
+
+O produto \code{A \%*\% Ainv} mostrou \code{-5.551115e-17} no lugar de um zero. É notação
+científica (Capítulo 5): $-5{,}55\cdot10^{-17}$, um número minúsculo, resíduo de arredondamento
+(Capítulo 3). O \code{round(..., 10)} arredonda cada posição para 10 casas e limpa o resíduo.
+
+A última linha faz a mesma conferência sem precisar olhar a saída, peça por peça:
+\code{M3 \%*\% solve(M3) - diag(3)} subtrai a identidade, posição por posição;
+\code{abs(...) < 1e-10} testa, em cada posição, se a diferença é menor que $10^{-10}$; e
+\code{all} (Capítulo 2) devolve \code{TRUE} só se todas as posições passarem. Entre decimais,
+compare sempre com uma tolerância assim, e nunca com \code{==}.
 
 \begin{observacao}
 O determinante de uma matriz $3\times3$ ou maior tem regras de cálculo à mão, que aqui não são
@@ -114,8 +194,9 @@ arredondamento. A inversa compensa quando a mesma matriz serve para vários veto
 \subsection{Uma função para resolver sistemas}
 Juntando tudo, a função \code{resolver} recebe os coeficientes \textbf{por linha}, como se lê o
 sistema, e o vetor \code{b}. Ela monta a matriz quadrada, testa o determinante e, se houver
-solução única, resolve. Senão, devolve a classificação dada pela \code{classifica}
-(Capítulo 10).
+solução única, resolve. Senão, devolve a classificação dada pela \code{classifica}, a função do
+Capítulo 10 que escalona o sistema e devolve um texto: \code{"possível e determinado"},
+\code{"possível e indeterminado"} ou \code{"impossível"}.
 
 <<c11_resolver, titulo="A função resolver()">>=
 resolver <- function(coef, b) {
@@ -134,17 +215,27 @@ resolver(c(1, 1,
            2, 2), c(3, 6))            # a mesma reta
 @
 
-O número de equações sai de \code{length(b)}, e \code{nrow = length(b)} com \code{byrow = TRUE}
-corta o vetor \code{coef} em linhas desse tamanho. O suco custa R\$ 6 e o salgado R\$ 5, como no
-Capítulo 10, e o sistema $3\times3$ tem solução $(1;\,2;\,3)$. Nos dois últimos, o determinante é
-zero: \code{solve} pararia com erro, e o \code{return} sai da função antes dele, com a resposta da
-\code{classifica}, que separa o impossível do indeterminado.
+Linha a linha, a função faz três coisas:
+\begin{itemize}
+\item \code{matrix(coef, nrow = length(b), byrow = TRUE)}: o número de equações é o tamanho de
+  \code{b}, e \code{byrow = TRUE} corta o vetor \code{coef} em linhas, uma por equação;
+\item \code{if (abs(det(A)) < 1e-10)}: um determinante praticamente zero quer dizer que não há
+  solução única; o \code{return} (Capítulo 4) sai da função na hora, devolvendo o texto da
+  \code{classifica};
+\item \code{solve(A, b)}: só chega aqui o sistema com solução única, e a última linha é o valor
+  devolvido.
+\end{itemize}
+
+Nas saídas, o suco custa R\$ 6 e o salgado R\$ 5, como no Capítulo 10, e o sistema $3\times3$ tem
+solução $(1;\,2;\,3)$. Nos dois últimos, o determinante é zero: \code{solve} pararia com erro, e a
+\code{classifica} separa o impossível (retas paralelas) do indeterminado (a mesma reta).
 
 \begin{atento}
 A \code{resolver} serve para sistemas quadrados ($n$ equações e $n$ incógnitas), porque
 \code{det} e \code{solve(A, b)} exigem matriz quadrada. Ela também devolve tipos diferentes: um
 vetor de números ou um texto. Quem usa o resultado pode testar o tipo com \code{is.numeric}
-(Capítulo 3) antes de fazer contas com ele.
+(Capítulo 3) antes de fazer contas com ele. E o argumento \code{coef} é só um nome de variável
+dentro da função: não tem relação com a função \code{coef} que aparece na próxima seção.
 \end{atento}
 
 \subsection{Sem solução exata: mínimos quadrados}
@@ -154,42 +245,83 @@ a reta $y=b_0+b_1x$ que passa pelos três dá três equações $b_0+b_1x_i=y_i$ 
 incógnitas. O \textbf{método dos mínimos quadrados} escolhe a reta que minimiza a soma dos erros
 ao quadrado, resolvendo as \textbf{equações normais} $X^{\top}X\,\boldsymbol\beta=X^{\top}\mathbf{y}$,
 em que $X$ tem uma coluna de 1 e a coluna dos $x$. No R, cada parte da equação vira um comando
-já visto: \code{t(X)} é a transposta, \code{\%*\%} é o produto de matrizes e \code{solve(A, b)}
-resolve o sistema, sem calcular a inversa.
+já visto:
 
-<<c11_minimos, titulo="Mínimos quadrados: equações normais e lm">>=
+\begin{center}\small
+\begin{tabular}{@{}llp{6.6cm}@{}}
+\toprule
+\bfseries Na equação & \bfseries No R & \bfseries O que é\\\midrule
+$X$ & \code{cbind(1, x)} & coluna de 1 ao lado da coluna \code{x} (o 1 é repetido)\\
+$X^{\top}X$ & \code{t(X) \%*\% X} & transposta vezes $X$: uma matriz $2\times2$\\
+$X^{\top}\mathbf{y}$ & \code{t(X) \%*\% y} & transposta vezes \code{y}: uma coluna com 2 números\\
+resolver para $\boldsymbol\beta$ & \code{solve} com os dois lados & o sistema $2\times2$, sem calcular a inversa\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+<<c11_minimos, titulo="Mínimos quadrados: uma reta por três pontos">>=
 x <- c(1, 2, 3)
 y <- c(2, 2.9, 4.2)
 X <- cbind(1, x)                         # coluna de 1 e coluna x
+X
 classifica(X, y)                         # nenhuma reta passa pelos três
+@
+
+No \code{cbind(1, x)} (Capítulo 10), o 1 sozinho é repetido até o tamanho de \code{x}: a 1ª
+coluna de \code{X} é \code{1 1 1}. A 2ª leva o nome \code{x}, herdado da variável; a 1ª fica sem
+nome. A \code{classifica} confirma que o sistema das três equações é impossível. As equações
+normais dão a reta mais próxima dos três pontos:
+
+<<c11_normais, titulo="Equações normais e lm">>=
 beta <- solve(t(X) %*% X, t(X) %*% y)    # equações normais
 beta
 sum((y - X %*% beta)^2)                  # a menor soma possível
 coef(lm(y ~ x))                          # o mesmo, com lm
 @
 
-A \code{classifica} confirma que o sistema é impossível. As equações normais dão $b_0=0{,}8333$ e
-$b_1=1{,}1$: a reta $y=0{,}8333+1{,}1x$, com soma dos erros ao quadrado $0{,}02667$. Nenhuma outra
-reta tem soma menor. A matriz $X^{\top}X$ é $2\times2$, então \code{solve} resolve o sistema
-normalmente; o resultado é uma matriz de uma coluna (a segunda linha leva o nome \code{x},
-herdado da coluna de \code{X}), e \code{beta[1]} e \code{beta[2]} pegam os dois números, como
-no gráfico:
+As equações normais dão $b_0=0{,}8333$ e $b_1=1{,}1$: a reta $y=0{,}8333+1{,}1x$. O
+\code{beta} sai como uma matriz de uma coluna (o \code{solve} recebeu \code{t(X) \%*\% y}, que é
+uma matriz), e a segunda linha leva o nome \code{x}, herdado da coluna de \code{X}. Na linha
+seguinte, \code{X \%*\% beta} dá o valor da reta em cada $x$, \code{y - X \%*\% beta} são os
+erros, e a soma dos quadrados é $0{,}02667$. Nenhuma outra reta tem soma menor. A última linha
+chega aos mesmos dois números com uma função pronta.
+
+\begin{definicao}[\ -- \code{lm}, a fórmula \code{y \~{} x} e \code{coef}]
+\code{lm(y \~{} x)} ajusta um \textbf{modelo linear}, a reta de mínimos quadrados (\code{lm} vem
+de \emph{linear model}). O argumento \code{y \~{} x} é uma \textbf{fórmula}: o til \code{\~{}}
+separa a variável que se quer explicar, à esquerda, da variável usada para explicá-la, à direita,
+e se lê ``$y$ em função de $x$''. O \code{lm} monta sozinho a coluna de 1. A função
+\code{coef(modelo)} extrai os coeficientes do modelo num vetor nomeado: \code{(Intercept)} é
+$b_0$, o valor da reta em $x=0$, e \code{x} é a inclinação $b_1$.
+\end{definicao}
+
+<<c11_lm, titulo="O que o lm devolve">>=
+modelo <- lm(y ~ x)          # ajusta e guarda o modelo
+modelo
+coef(modelo)                 # só os coeficientes, com nomes
+coef(modelo)[2]              # a inclinação
+@
+
+Impresso, o modelo mostra a chamada (\code{Call:}) e os coeficientes (\code{Coefficients:}). O
+\code{coef} devolve um vetor comum, com o nome de cada coeficiente acima do seu valor, e os
+colchetes pegam um deles, como em qualquer vetor. A ordem da fórmula importa: \code{lm(x \~{} y)}
+explicaria $x$ em função de $y$ e daria outra reta.
+
+Para desenhar a reta, \code{beta[1]} e \code{beta[2]} pegam os dois números da matriz
+\code{beta}. Uma matriz de uma coluna também pode ser indexada como vetor, com um índice só:
+\code{beta[1]} é o 1º número (a linha 1) e \code{beta[2]}, o 2º; equivalem a \code{beta[1, 1]}
+e \code{beta[2, 1]}. No \code{abline} (Capítulo 9), \code{a} é o valor em $x=0$ e \code{b}, a
+inclinação:
 
 <<c11_minimos_graf, fig.height=2.4, out.width="60%", titulo="A reta de mínimos quadrados">>=
 plot(x, y, pch = 19)
 abline(a = beta[1], b = beta[2], col = "#2F5D50", lwd = 2)
 @
 
-\begin{definicao}[\ -- \code{lm} e \code{coef}]
-\code{lm(y \~{} x)} ajusta um \textbf{modelo linear}: o \code{\~{}} se lê ``$y$ em função de $x$''.
-A função \code{coef} extrai os coeficientes do modelo: \code{(Intercept)} é $b_0$, o valor em
-$x=0$, e \code{x} é a inclinação $b_1$. O \code{lm} monta a coluna de 1 sozinho.
-\end{definicao}
-
-No Exercício 9.10, a busca por força bruta numa grade de passo 0,01 achou $a=1{,}91$ e $b=1{,}90$
-($a$ é a inclinação e $b$, o valor em $x=0$), com soma 4,7996. Com os mesmos dados, recriados
-pelo mesmo \code{set.seed}, as equações normais dão a resposta exata, sem grade nenhuma, e o
-\code{lm} confere:
+No Exercício 9.10, a busca por força bruta numa grade de passo 0,01 achou inclinação 1,91 e
+valor em $x=0$ igual a 1,90, com soma 4,7996. Com os mesmos dados, recriados
+pelo mesmo \code{set.seed} (Capítulo 7), as equações normais dão a resposta exata, sem grade
+nenhuma, e o \code{lm} confere:
 
 <<c11_forca_bruta, titulo="A reta do Exercício 9.10, sem força bruta">>=
 set.seed(42)
@@ -202,8 +334,9 @@ sum((y - X %*% beta)^2)
 coef(lm(y ~ x))                                 # o mesmo, com lm
 @
 
-O intercepto é 1,908 e a inclinação 1,909273; a soma 4,799396 é um pouco menor que a da grade,
-que só testava valores com duas casas.
+O \code{c(beta)} transforma a matriz de uma coluna num vetor comum, sem os nomes, e mostra os
+dois números numa linha só. O intercepto é 1,908 e a inclinação, 1,909273; a soma 4,799396 é um
+pouco menor que a da grade, que só testava valores com duas casas.
 
 \begin{conexao}
 Isto é a \textbf{regressão linear}. Com mais variáveis, $X$ ganha uma coluna para cada uma e as

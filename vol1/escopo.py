@@ -33,7 +33,9 @@ RECURSOS = {
 
     7: ["break", "next", "sapply", "set.seed", "RNGkind", "runif", "polyroot", "Re", "Im", "uniroot",
         # auxiliar (ruling do pre-flight)
-        "which", "prod"],
+        "which", "prod",
+        # NULL (sempre permitido) é apresentado no Cap. 7, junto com is.null
+        "is.null"],
 
     # curve e abline estreiam no Cap. 8; o restante dos gráficos fica no 9 (ruling do pre-flight)
     8: ["Reduce", "range", "curve", "abline",
@@ -49,7 +51,10 @@ RECURSOS = {
 
     11: ["dim", "t", "diag", "lm", "coef"],
 
-    12: [],     # o Cap. 12 só combina recursos anteriores (Reduce, uniroot, curve, par, ...)
+    # O Cap. 12 só combina funções anteriores (Reduce, uniroot, curve, par, ...); os argumentos
+    # novos asp = 1 (plot) e add = TRUE (curve), ensinados na tabela do Cap. 12, não são
+    # chamadas de função e por isso não entram aqui (o checa_escopo só verifica funções).
+    12: [],
 }
 
 # Inventário do R do Cap. 1 atual (Rev. 19): tudo isso continua no Cap. 1.

@@ -45,9 +45,12 @@ points(s[1], s[2], pch = 19)
 text(s[1], s[2], paste0("(", s[1], "; ", s[2], ")"), pos = 4)
 legend("topright", c("x - y = 1", "2x + y = 8"), col = 2:3, lwd = 2)
 @
-O gráfico não é mostrado aqui. Cada reta foi escrita como $y=a+bx$ para o \code{abline}.
+O gráfico não é mostrado aqui. Cada reta foi escrita como $y=a+bx$ para o \code{abline}. Uma
+cor também pode ser um número da paleta do R: \code{col = 2} é vermelho e \code{col = 3}, verde,
+e \code{col = 2:3} dá as mesmas cores à legenda. O \code{pos = 4} põe o texto à direita do ponto
+(Capítulo 9), e \code{legend("topright", ...)} põe a legenda no canto superior direito.
 
-\resp{10.5}
+\precisa{14\baselineskip}\resp{10.5}
 <<r10_5, titulo="Uma operação nas linhas como função">>=
 soma_mult <- function(M, i, j, k) {
   M[i, ] <- M[i, ] + k * M[j, ]               # Li <- Li + k Lj

@@ -7,7 +7,8 @@ q <- function(x) x^2
 c(eh_crescente(function(x) 3*x - 6, x), eh_crescente(function(x) -2*x + 1, x))
 c(eh_crescente(q, seq(0, 5, by = 0.1)), eh_crescente(q, x))
 @
-O \code{diff} dá a variação entre vizinhos da grade. É um teste na grade: entre dois pontos a
+O \code{diff} (Capítulo 8) dá a diferença entre cada valor e o anterior; se todas forem
+positivas, a função só cresce. É um teste na grade: entre dois pontos a
 função poderia descer sem ser vista.
 
 \resp{9.2}
@@ -18,8 +19,11 @@ v <- g(x)
 c(nan = sum(is.nan(v)), inf = sum(!is.nan(v) & abs(v) == Inf))
 x[!is.nan(v) & abs(v) < Inf]
 @
-O \code{!is.nan(v)} vem antes porque \code{abs(NaN) == Inf} dá \code{NA}, e não \code{FALSE}; com
-o \code{\&}, \code{FALSE \& NA} dá \code{FALSE}.
+O \code{!is.nan(v)} é necessário porque \code{abs(NaN) == Inf} dá \code{NA}, e não
+\code{FALSE}, e o \code{sum} de um vetor com \code{NA} dá \code{NA}. Com o \code{\&},
+\code{FALSE \& NA} dá \code{FALSE}: com um lado \code{FALSE}, o \code{\&} já sabe que a resposta é
+\code{FALSE}, mesmo sem conhecer o outro lado. Assim, as posições com \code{NaN} viram
+\code{FALSE}.
 
 \resp{9.3}
 <<r09_3, titulo="Erro absoluto médio e o pior erro">>=
@@ -133,7 +137,8 @@ v2 <- desenha_parabola(-1, 2, -5)
 par(op)
 c(v1, v2)
 @
-O \code{invisible} devolve o vértice sem imprimi-lo. Sem raiz real, a \code{raizes\_2grau}
+O \code{invisible} devolve o vértice sem imprimi-lo. Na legenda, \code{inset = c(0.08, 0)}
+afasta a caixa da borda em 8\% da largura do gráfico. Sem raiz real, a \code{raizes\_2grau}
 devolve um vetor vazio, e o \code{if} evita marcar pontos. O \code{ylim} dá folga ao gráfico:
 o dobro da altura no lado aberto da parábola, onde fica a legenda, e 40\% do outro lado, onde
 fica o rótulo do vértice, à direita do eixo.

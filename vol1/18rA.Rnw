@@ -14,7 +14,7 @@ r
 (r["so_A"] + r["ambos"]) + (r["so_B"] + r["ambos"]) - r["ambos"] == r["total"]
 @
 O último teste é $|A|+|B|-|A\cap B|=|A\cup B|$; o nome \code{so\_A} na saída vem do primeiro
-termo da conta. A limpeza vem antes de contar: sem o \code{unique}, a matrícula 105 contaria duas vezes em Python.
+termo da conta. A limpeza vem antes de contar: sem o \code{unique}, a matrícula 105 contaria duas vezes na oficina de Python.
 Cada oficina tem 6 matrículas diferentes, e $6+6-3=9$.
 
 \resp{A.2}
@@ -27,8 +27,8 @@ tipo_num <- function(x) {
 }
 sapply(c(-5, 0, 3/7, sqrt(16), NA, 1/0, -2.5), tipo_num)
 @
-O \code{NA} é testado primeiro porque \code{if (NA == Inf)} dá erro. O \code{Inf} vem antes do
-teste de parte fracionária porque \code{round(Inf)} também é \code{Inf}.
+Sai um texto por valor. O \code{NA} vem primeiro: \code{if (NA == Inf)} dá erro. O \code{Inf}
+vem antes da parte fracionária porque \code{Inf != round(Inf)} é \code{FALSE}: cairia em ``natural''.
 
 \resp{A.3}
 <<rA_3, titulo="De decimal para fração">>=
@@ -44,9 +44,8 @@ c(fracao_de(-2.75), fracao_de(0.1 * 3))
 fracao_de(pi)
 @
 A tolerância é necessária: \code{0.1 * 3} vale 0,30000000000000004, e \code{x * 10} não dá
-exatamente 3. Como o primeiro denominador que serve já é o menor, a \code{simplifica} só monta o
-vetor nomeado, já que a fração sai irredutível; o $\pi$ não é fração, e nenhum denominador até
-1000 serve.
+exatamente 3. O primeiro denominador que serve já é o menor: a fração sai irredutível, e a
+\code{simplifica} só monta o vetor nomeado. Para o $\pi$, nenhum denominador até 1000 serve.
 
 \resp{A.4}
 <<rA_4, titulo="Números de Niven em binário">>=
@@ -62,7 +61,7 @@ bin_palindromo <- function(n) {
 nv[sapply(nv, bin_palindromo)]
 @
 O binário volta como texto; o \code{as.integer} o lê como um número decimal escrito só com 0 e 1,
-e a \code{digitos} separa os bits. O 45, por exemplo, é \code{101101}.
+e a \code{digitos} separa os bits. O 45, por exemplo, é \code{101101}, um palíndromo: lido de trás para a frente, dá o mesmo número.
 
 \resp{A.5}
 <<rA_5, titulo="Potência perfeita">>=
@@ -100,6 +99,9 @@ sort(round(Re(polyroot(pol_de_raizes(c(-1, 0.5, 4)))), 6))
 @
 O polinômio \code{q} é \code{-10 -3 1}, isto é, $x^2-3x-10$. A \code{raizes\_2grau} recebe
 \code{a}, \code{b} e \code{c} do maior grau para o menor, ao contrário da ordem dos coeficientes.
+Na última linha, o \code{polyroot} devolve números complexos; o \code{Re} fica com a parte real,
+o \code{round} limpa o ruído de arredondamento e o \code{sort} põe as raízes em ordem
+(Capítulo 7).
 
 \resp{A.7}
 <<rA_7, titulo="Radical duplo">>=
@@ -114,8 +116,10 @@ c(desaninha(3, 2), desaninha(7, 12))
 desaninha(5, 7)
 all.equal(sqrt(7 + 2 * sqrt(12)), sqrt(4) + sqrt(3))
 @
-Começar de \code{a} faz o maior número sair primeiro: $\sqrt{3+2\sqrt2}=\sqrt2+1$. Com $(5;\,7)$,
-nenhum par soma 5 e tem produto 7.
+A primeira saída junta os dois pares num só vetor nomeado: \code{x y x y} em cima e
+\code{2 1 4 3} embaixo. Começar de \code{a} faz o maior número sair primeiro:
+$\sqrt{3+2\sqrt2}=\sqrt2+1$. Com $(5;\,7)$, nenhum par soma 5 e tem produto 7, e a função
+devolve o \code{NULL} (Capítulo 7).
 
 \resp{A.8}
 <<rA_8, titulo="Primos gêmeos">>=
@@ -159,7 +163,8 @@ engrenagens <- function(dA, dB, rpmA) {
 engrenagens(12, 18, 30)
 @
 Dentes e rotação são inversamente proporcionais: $12\cdot30=18\cdot20$. As marcas se reencontram
-depois de 36 dentes, isto é, 3 voltas da primeira, que levam 6 segundos a 30 rpm.
+depois de 36 dentes, isto é, 3 voltas da primeira. A 30 rpm, cada volta leva 2 segundos, e as 3
+voltas levam 6 segundos.
 
 \resp{A.11}
 <<rA_11, titulo="Divisão proporcional">>=
@@ -270,7 +275,7 @@ Sem raiz real, a parábola, que abre para cima, nunca toca o eixo. Em $k=\pm4$ h
 onde a expressão vale 0, e por isso esses valores ficam de fora.
 
 \resp{A.17}
-<<rA_17, fig.show="hide", titulo="Faixa de lucro">>=
+<<rA_17, fig.height=2.4, out.width="0.68\\linewidth", titulo="Faixa de lucro">>=
 L <- function(x) -x^2 + 10*x - 16
 r <- raizes_2grau(-1, 10, -16)
 r
@@ -281,8 +286,9 @@ curve(-x^2 + 10*x - 16, from = 0, to = 10)
 abline(h = 0)
 abline(v = r)
 @
-O gráfico não é mostrado aqui. A fábrica tem lucro entre 2 e 8 mil unidades, $S=(2,8)$, e o
-máximo, de 9 mil reais, fica no meio das fronteiras, em $x=5$.
+No gráfico, a parábola abre para baixo e fica acima do eixo entre as duas linhas verticais. A
+fábrica tem lucro entre 2 e 8 mil unidades, $S=(2,8)$, e o máximo, de 9 mil reais, fica no meio
+das fronteiras, em $x=5$.
 
 \resp{A.18}
 <<rA_18, titulo="Quanto preciso tirar?">>=

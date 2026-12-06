@@ -11,7 +11,7 @@ n[sapply(n, function(k) prazo(k, 300, 8)) <= 6][1]   # o primeiro que cabe em 6 
 @
 Como \code{n} está em ordem crescente, o primeiro valor que passa no filtro é o menor.
 
-\resp{8.2}
+\precisa{12\baselineskip}\resp{8.2}
 <<r08_2, titulo="Quantas divisões faz Euclides">>=
 passos <- function(a, b) {
   if (b == 0) return(0)            # caso base: nenhuma divisão a mais
@@ -21,8 +21,8 @@ c(passos(48, 18), passos(89, 55))
 p <- sapply(1:100, function(b) passos(100, b))
 c(max(p), which(p == max(p)))      # a posição é o próprio b
 @
-Cada chamada soma 1 à contagem das seguintes. Com 89 e 55, o resto diminui o mínimo possível a
-cada passo, por isso saem 9 passos.
+Cada chamada soma 1 à contagem das seguintes. Com 89 e 55, os restos são 34, 21, 13, 8, 5, 3, 2,
+1 e 0: cada um é só um pouco menor que o anterior, por isso o algoritmo leva 9 divisões.
 
 \resp{8.3}
 <<r08_3, titulo="O menor múltiplo de 1 a n">>=

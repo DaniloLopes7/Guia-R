@@ -144,7 +144,11 @@ LinkedIn & \href{https://www.linkedin.com/in/vitor-lisboa-d-souza-1a37313b2/}{\c
 
 Esta série ensina a linguagem R e está dividida em volumes, um para cada ciclo de estudo. Em
 cada volume, os temas de matemática do ciclo são o ponto de partida para aprender R: o conceito
-aparece num lembrete de uma ou duas frases, e o resto é código. Este \textbf{Volume 1} cobre o
+aparece num lembrete de uma ou duas frases, e o resto é R. Cada função nova é apresentada numa
+caixa \textbf{Definição}, com a forma de escrevê-la, o que faz cada argumento e um exemplo; as
+funções menores aparecem em \textbf{tabelas de funções prontas}, com uma linha por função: o
+que ela faz, um exemplo e o resultado. Todo código foi executado, e o texto lê a
+saída com você. Este \textbf{Volume 1} cobre o
 primeiro ciclo: começa pelos comandos básicos do R e segue com teoria dos conjuntos, conjuntos
 numéricos, inteiros e racionais, potências e radicais, regra de três, produtos notáveis e
 fatoração, primos, polinômios e equações, MDC, MMC e inequações, funções e sistemas de equações --
@@ -158,6 +162,7 @@ um tema precisa dele e é ligado à prática de Ciência de Dados.
 \par\noindent\hangindent=2cm\hangafter=1\makebox[2cm][l]{\grot\small\color{leaf}PARTE III}Funções e sistemas: funções vetorizadas e gráficos em camadas; sistemas como matrizes, \code{solve} e escalonamento; inversa de matriz e mínimos quadrados com \code{lm}; funções que recebem e devolvem funções, composição e inversa numérica.\par\vspace{6pt}
 }
 
+\precisa{14\baselineskip}
 \subsubsection*{Lendo os blocos de código}
 Todos os códigos em R foram \textbf{executados de verdade}; os resultados e gráficos que você vê são a
 saída real do R. Cada bloco tem um título que resume o que ele faz:
@@ -168,23 +173,24 @@ x <- c(2, 4, 6)       # cria um vetor com três números
 mean(x)               # calcula a média
 @
 
-As linhas com \code{\#\#} são a \textbf{saída} do R: ao digitar no seu computador, copie apenas o
-código. O \code{[1]} indica que aquele é o primeiro elemento do resultado. Para copiar um bloco,
-selecione o texto no PDF e cole no RStudio.
+As linhas com \code{\#\#} são a \textbf{saída} do R, e o texto em seguida a explica. O
+\code{[1]} marca o primeiro elemento do resultado. Para copiar, selecione o bloco no PDF e cole no
+RStudio: as linhas de saída não atrapalham, porque o \code{\#} começa um comentário.
 
 \par\vspace{10pt}
 \noindent\begin{minipage}{\linewidth}
 \subsubsection*{As caixas}
 \begin{tcbraster}[raster columns=2,raster equal height=rows,raster column skip=5mm,raster row skip=3mm,
   raster before skip=4pt,raster after skip=8pt]
-\begin{definicao}\raggedright Um conceito de R: vetor, tipo, laço, função.\end{definicao}
+\begin{definicao}\raggedright Como se escreve um recurso do R, seus argumentos e um
+exemplo.\end{definicao}
 \begin{observacao}\raggedright Detalhes e comentários extras.\end{observacao}
 \begin{exemplo}\raggedright Um problema do tema resolvido em R, passo a passo.\end{exemplo}
 \begin{conexao}\raggedright Onde aquele recurso aparece no trabalho com dados.\end{conexao}
 \begin{atento}\raggedright Armadilhas do R e erros comuns.\end{atento}
 \begin{tcolorbox}[caixa,colback=white,borderline={0.8pt}{0pt}{leaf!45}]
 \iconequadro\enspace\rotulo{leaf}{EXERCÍCIO}\par\vspace{2pt}
-\raggedright Exercícios e desafios no fim de cada capítulo, com respostas no Apêndice B.
+\raggedright No fim de cada capítulo; respostas no Apêndice B.
 \end{tcolorbox}
 \end{tcbraster}
 \end{minipage}
@@ -196,8 +202,7 @@ laço, um gráfico -- e treina um recurso de cada vez, em dificuldade crescente.
 \textbf{Desafios} são problemas de várias etapas, que juntam o capítulo com os anteriores. Nenhum
 deles se resolve digitando uma conta, e todos usam só o que já foi ensinado até ali.
 
-O \textbf{Apêndice A} traz desafios de revisão que integram os Capítulos 1 a 8, com uma bateria de
-inequações resolvidas no R. O \textbf{Apêndice B} tem as respostas comentadas, com o código
-completo e executado. Algumas funções criadas nos capítulos, como \code{mdc} e \code{eh\_primo},
-voltam mais adiante: guarde o seu código. Tente cada exercício \textbf{antes} de olhar a resposta:
+O \textbf{Apêndice A} traz desafios de revisão dos Capítulos 1 a 8, com uma bateria de inequações
+no R, e o \textbf{Apêndice B}, as respostas comentadas, com o código completo e executado. Funções
+criadas nos capítulos, como \code{mdc} e \code{eh\_primo}, voltam adiante: guarde o seu código. Tente cada exercício \textbf{antes} de olhar a resposta:
 errar no R não quebra nada.

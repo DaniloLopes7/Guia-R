@@ -1,5 +1,5 @@
 % =====================================================================
-\capitulo{Conjuntos numéricos e tipos de dados}{Tipos double e integer, testes de intervalo, valores especiais (Inf, NaN, NA) e ponto flutuante}
+\capitulo{Conjuntos numéricos e tipos de dados}{Tipos com typeof e class, is.numeric, is.integer e as.integer, testes de intervalo com \& e |, Inf, NaN e NA com is.na, ponto flutuante com print(digits) e all.equal e casas fixas com sprintf}
 
 Naturais, inteiros, racionais e reais são conjuntos da matemática; no R, todo número fica guardado
 num de dois tipos, \code{double} ou \code{integer}. Neste capítulo você vai descobrir o tipo de um
@@ -10,33 +10,83 @@ flutuante.
 \subsection{Os conjuntos numéricos e os tipos do R}
 Os conjuntos numéricos estão encaixados:
 $\mathbb{N}\subset\mathbb{Z}\subset\mathbb{Q}\subset\mathbb{R}$. O R não tem um tipo para cada
-conjunto: ele guarda os números como \code{double} (o padrão, que aceita casas decimais) ou como
-\code{integer} (só inteiros, criados com o sufixo \code{L}).
+conjunto. Ele guarda todo número de um de dois jeitos, chamados \textbf{tipos}: \code{double} (o
+padrão, que aceita casas decimais) ou \code{integer} (só inteiros). A função \code{typeof} mostra
+o tipo de um valor:
 
 <<c3_tipos, titulo="Os dois tipos numéricos">>=
 typeof(5)                          # um número digitado assim é double
+typeof(2.75)                       # com casas decimais, também
 typeof(5L)                         # com o sufixo L, é integer
 typeof(1:3)                        # o operador : também gera inteiros
+@
+
+\begin{definicao}[\ -- \code{typeof} e o sufixo \code{L}]
+\code{typeof(x)} devolve, como texto, o tipo em que o R guarda \code{x}: \code{"double"} ou
+\code{"integer"}. O nome double vem de \emph{double precision} (dupla precisão): é o tipo que
+guarda casas decimais. Todo número digitado do jeito comum, como \code{5} ou \code{2.75}, é double.
+Para criar um integer, escreva a letra \code{L} colada ao número, sem espaço: \code{5L}. O
+operador \code{:} também gera inteiros.
+\end{definicao}
+
+As saídas vêm entre aspas porque \code{typeof} devolve um texto. Repare que \code{5} e \code{5L}
+são o mesmo número: muda só o jeito de guardar. Outras três funções fazem perguntas sobre o
+tipo:
+
+<<c3_classe, titulo="class, is.numeric e is.integer">>=
 c(class(5), class(5L))             # a classe dos doubles é "numeric"
 c(is.numeric(5), is.numeric(5L))   # os dois tipos são numéricos
 c(is.integer(5), is.integer(5L))   # mas só o 5L é do tipo integer
+@
+
+\precisa{14\baselineskip}
+Cada linha junta com \code{c} as respostas para \code{5} e para \code{5L}, nessa ordem. A
+tabela resume o que cada função pergunta:
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Função} & \textbf{O que ela pergunta} & \textbf{Para \code{5} e \code{5L}}\\
+\midrule
+\code{typeof(x)} & em que tipo o R guarda \code{x}? & \code{"double"} e \code{"integer"}\\
+\code{class(x)} & que rótulo (classe) o R dá a \code{x}? & \code{"numeric"} e \code{"integer"}\\
+\code{is.numeric(x)} & \code{x} é um número, de qualquer tipo? & \code{TRUE} e \code{TRUE}\\
+\code{is.integer(x)} & \code{x} é do tipo integer? & \code{FALSE} e \code{TRUE}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{definicao}[\ -- \code{class}, \code{is.numeric} e \code{is.integer}]
+\code{class(x)} devolve a \textbf{classe} de \code{x}: o rótulo que o R usa para decidir o que
+fazer com o valor (como mostrá-lo, que contas aceitar). Todo número comum (double) tem a classe
+\code{"numeric"}, e os inteiros, a classe \code{"integer"}. As funções que começam com \code{is.} fazem uma pergunta e
+respondem \code{TRUE} ou \code{FALSE}: \code{is.numeric(x)} dá \code{TRUE} para os dois tipos, e
+\code{is.integer(x)}, só para o tipo \code{integer}.
+\end{definicao}
+
+A diferença entre \code{class} e \code{typeof} confunde no começo. O \code{typeof} responde
+\emph{como o valor está guardado} na memória, com o detalhe double ou integer. O \code{class}
+responde \emph{que tipo de coisa ele é} para o R: para os dois tipos de número a resposta é
+``um número'', e só o nome muda (\code{"numeric"} no lugar de \code{"double"}). Use \code{class}
+para saber que tipo de coisa é um valor e \code{typeof} quando precisar do detalhe.
+
+O tipo também muda com as contas. A divisão \code{/} pode ter resultado com casas decimais, por
+isso sempre devolve double; a divisão inteira \code{\%/\%} (Capítulo 1) de dois inteiros continua
+inteira. E um vetor guarda um tipo só: se você mistura os dois, tudo vira double, o tipo que
+cabe nos dois casos.
+
+<<c3_tipos_contas, titulo="O tipo do resultado de uma conta">>=
 typeof(7L / 2L)                    # a divisão / sempre devolve double
 typeof(7L %/% 2L)                  # a divisão inteira de dois inteiros fica inteira
 typeof(c(2L, 3.5))                 # misturando os dois tipos, tudo vira double
 @
 
-\begin{definicao}[\ -- tipos numéricos]
-\code{typeof(x)} diz como o R guarda \code{x}: \code{"double"} ou \code{"integer"}.
-\code{class(x)} diz como o R trata \code{x}: os doubles têm a classe \code{"numeric"} e os
-inteiros, a classe \code{"integer"}. \code{is.numeric(x)} dá \code{TRUE} para os dois tipos, e
-\code{is.integer(x)} só para o tipo \code{integer}.
-\end{definicao}
-
 \precisa{14\baselineskip}
 \subsubsection{Inteiro no tipo e inteiro no valor}
 \code{is.integer(3)} dá \code{FALSE}, embora 3 seja um número inteiro: ele foi guardado como
 double. Para saber se um \textbf{valor} pertence a $\mathbb{Z}$, compare-o com o seu
-arredondamento:
+arredondamento (\code{round}, do Capítulo 1). Um número sem parte decimal não muda ao ser
+arredondado:
 
 <<c3_valor_inteiro, titulo="Quem é inteiro no valor">>=
 x <- c(7, -4, 5/3, 0.25, sqrt(9), sqrt(3), pi)
@@ -47,19 +97,32 @@ as.integer(c(3.9, -3.9))         # converte para integer cortando a parte decima
 typeof(as.integer(3.9))
 @
 
-O teste \code{x == round(x)} olha o valor, e não o tipo: \code{sqrt(9)} é um double, mas vale
-exatamente 3. Os filtros são os do Capítulo 2. Já \code{as.integer} muda o tipo cortando a parte
-decimal em direção ao zero, como \code{trunc}: 3,9 vira 3 e $-3{,}9$ vira $-3$. Ele não arredonda.
+A primeira saída tem um \code{TRUE} ou \code{FALSE} para cada um dos 7 elementos de \code{x}. O
+teste olha o valor, e não o tipo: \code{sqrt(9)} é um double, mas vale exatamente 3, e por isso
+dá \code{TRUE}. Usar esse vetor lógico entre colchetes é o filtro do Capítulo 2: ficam só os
+elementos com \code{TRUE}, que são \code{7 -4 3}; somando a condição \code{x >= 0}, sobram os
+naturais \code{7 3}.
+
+\begin{definicao}[\ -- \code{as.integer}]
+\code{as.integer(x)} converte \code{x} para o tipo \code{integer}. Se \code{x} tem parte
+decimal, ela é cortada em direção ao zero, como em \code{trunc}: 3,9 vira 3 e $-3{,}9$ vira $-3$.
+As funções que começam com \code{as.} \textbf{convertem} um valor; as que começam com \code{is.}
+só \textbf{perguntam}.
+\end{definicao}
 
 \begin{atento}
-O R não distingue racionais de irracionais. Um double guarda só cerca de 15 a 16 algarismos
-significativos, então \code{sqrt(3)} e \code{pi} viram decimais finitos, que são aproximações.
+\code{as.integer} não arredonda: \code{as.integer(3.9)} dá 3, e não 4. Se quiser o inteiro mais
+próximo, arredonde antes: \code{as.integer(round(3.9))}.
+
+Outra armadilha: o R não distingue racionais de irracionais. Um double guarda só cerca de 15 a 16
+algarismos significativos (os dígitos contados a partir do primeiro que não é zero), então
+\code{sqrt(3)} e \code{pi} viram decimais finitos, que são aproximações.
 \end{atento}
 
 \subsection{Intervalos e testes de pertinência}
 O intervalo $[a,b]$ reúne os reais $x$ com $a\le x\le b$; o parêntese exclui o extremo, e
-$[a,b)$ reúne os $x$ com $a\le x<b$. No R, cada extremo vira uma comparação, e o \code{\&} exige
-as duas ao mesmo tempo:
+$[a,b)$ reúne os $x$ com $a\le x<b$. No R, cada extremo vira uma comparação, e o \code{\&}
+(``e'', do Capítulo 1) exige as duas ao mesmo tempo:
 
 <<c3_seq, titulo="Quem está no intervalo [2, 5)">>=
 x <- seq(0, 6, by = 0.5)
@@ -69,9 +132,15 @@ sum(dentro)                       # quantos valores caem no intervalo
 x[x < 2 | x >= 5]                 # o complementar: fora de [2, 5)
 @
 
+O vetor \code{dentro} tem um \code{TRUE} para cada valor de \code{x} que passa nos dois testes. O
+filtro \code{x[dentro]} mostra esses valores, de 2 a 4,5, e \code{sum(dentro)} os conta, porque
+cada \code{TRUE} vale 1: são 6.
+
 O \code{>=} inclui o extremo e o \code{>} o exclui. O complementar troca cada comparação pela
-oposta e o \code{\&} pelo \code{|}: estar fora de $[2,5)$ é ficar abaixo de 2 \textbf{ou} a partir
-de 5. O mesmo filtro sai com \code{x[!dentro]}. Um teste usado muitas vezes merece uma função:
+oposta e o \code{\&} pelo \code{|} (``ou''): estar fora de $[2,5)$ é ficar abaixo de 2
+\textbf{ou} a partir de 5. O mesmo filtro sai com \code{x[!dentro]}, porque o \code{!} (Capítulo
+2) troca cada \code{TRUE} por \code{FALSE} e vice-versa. Um teste usado muitas vezes merece uma
+função:
 
 <<c3_funcao_intervalo, titulo="Uma função para intervalos fechados">>=
 no_fechado <- function(x, a, b) {
@@ -82,10 +151,12 @@ no_fechado(notas, 6, 10)
 notas[no_fechado(notas, 6, 10)]   # as notas de aprovação
 @
 
+A função recebe o vetor \code{x} e os extremos \code{a} e \code{b}, e devolve um \code{TRUE} ou
+\code{FALSE} para cada elemento. A nota 6 entra (o \code{>=} inclui o extremo); a 5,99 fica de
+fora.
+
 \subsubsection{Intervalos ilimitados e Inf}
-O R tem os valores \code{Inf} e \code{-Inf}, maiores e menores que qualquer número. Com eles, a
-mesma função testa intervalos ilimitados: \code{no\_fechado(x, -Inf, 3)} é o intervalo
-$(-\infty,3]$.
+Para escrever $(-\infty,3]$ falta um ``infinito''. O R tem um:
 
 <<c3_ilimitado, titulo="Inf e intervalos ilimitados">>=
 c(Inf > 10^300, -Inf < -10^300)        # Inf passa de qualquer número
@@ -93,6 +164,17 @@ c(1 / 0, -1 / 0)                       # dividir por 0 dá Inf ou -Inf
 10^309                                 # grande demais para um double: vira Inf
 no_fechado(c(-50, 3, 1000), -Inf, 3)   # o intervalo (-Inf, 3]
 @
+
+\begin{definicao}[\ -- \code{Inf} e \code{-Inf}]
+\code{Inf} (de \emph{infinity}, infinito) é maior que qualquer número, e \code{-Inf} é menor que
+qualquer número. Eles se escrevem sem aspas e aparecem como resultado de contas como
+\code{1 / 0} ou de números grandes demais para um double (o maior fica perto de
+$1{,}8\times10^{308}$). Num teste de intervalo, \code{-Inf} e \code{Inf} fazem o papel de
+$-\infty$ e $+\infty$.
+\end{definicao}
+
+Na última linha, \code{no\_fechado(x, -Inf, 3)} testa $(-\infty,3]$: \code{x >= -Inf} vale para
+todo número, então sobra só o teste \code{x <= 3}. O $-50$ e o 3 passam; o 1000 não.
 
 \begin{exemplo}[\ -- faixas de IMC]
 As faixas do IMC são intervalos: abaixo do peso em $(-\infty;\,18{,}5)$, normal em
@@ -110,7 +192,9 @@ sum(pos == 2)                                  # quantos na faixa normal
 \end{exemplo}
 
 Um IMC de 25 passa nos testes \code{imc >= 18.5} e \code{imc >= 25}, fica com posição 3 e recebe o
-rótulo \code{"sobrepeso"}: o extremo 25 pertence a $[25;\,30)$, como deve ser.
+rótulo \code{"sobrepeso"}: o extremo 25 pertence a $[25;\,30)$, como deve ser. Já
+\code{rotulos[pos]} usa o vetor de posições como índice: cada número escolhe um rótulo, e uma
+mesma posição pode ser escolhida mais de uma vez.
 
 \begin{conexao}
 Antes de analisar dados, confere-se se cada valor está numa faixa plausível: idades em
@@ -119,7 +203,8 @@ $[0;\,120]$, porcentagens em $[0;\,100]$, preços em $(0,+\infty)$. Um filtro co
 \end{conexao}
 
 \subsection{Valores especiais: Inf, NaN e NA}
-Além dos números, um vetor numérico pode guardar três tipos de valor especial:
+Além dos números comuns, um vetor numérico pode guardar valores especiais. Você já viu o
+\code{Inf}; o \code{NaN} apareceu no Capítulo 1, com \code{sqrt(-4)}. Falta o \code{NA}:
 
 <<c3_especiais, titulo="Inf, NaN e NA">>=
 c(10 / 2, 1 / 0, -1 / 0, 0 / 0)   # um número, Inf, -Inf e NaN
@@ -130,16 +215,31 @@ is.na(idades)
 sum(is.na(idades))                # quantos valores faltam
 @
 
-\begin{definicao}[\ -- \code{Inf}, \code{NaN} e \code{NA}]
-\code{Inf} e \code{-Inf} representam os infinitos. \code{NaN} (\emph{not a number}) é o resultado
-de uma conta sem valor definido, como $0/0$. \code{NA} (\emph{not available}) marca um dado que
-falta. \code{is.na(x)} dá \code{TRUE} tanto para \code{NA} quanto para \code{NaN}; a função que
-separa os dois aparece no Capítulo 9.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Valor} & \textbf{O que significa} & \textbf{Exemplo de onde surge}\\
+\midrule
+\code{Inf}, \code{-Inf} & infinito positivo ou negativo & \code{1 / 0}, \code{-1 / 0}\\
+\code{NaN} & conta sem valor definido (\emph{not a number}) & \code{0 / 0}, \code{Inf - Inf}\\
+\code{NA} & dado que falta (\emph{not available}) & um campo em branco\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{definicao}[\ -- \code{NA} e \code{is.na}]
+\code{NA} marca um dado que falta: escreve-se assim, em maiúsculas e sem aspas. A função
+\code{is.na(x)} pergunta, para cada elemento de \code{x}, se ele falta: dá \code{TRUE} tanto para
+\code{NA} quanto para \code{NaN}, e \code{FALSE} para os números (inclusive \code{Inf}). A função
+que separa \code{NaN} de \code{NA} aparece no Capítulo 9.
 \end{definicao}
+
+Na saída de \code{is.na(idades)}, os \code{TRUE} estão nas posições 2 e 5, as do \code{NA}. Como
+cada \code{TRUE} vale 1, \code{sum(is.na(idades))} conta os valores que faltam: 2.
 
 Um \code{NA} contamina as contas: se um valor é desconhecido, o resultado também é, e até uma
 comparação com ele devolve \code{NA}. Para trabalhar só com os valores presentes, filtre com
-\code{!is.na(x)}:
+\code{!is.na(x)}, que dá \code{TRUE} onde o valor existe:
 
 <<c3_na, titulo="O NA se espalha">>=
 mean(idades)                          # com um NA, a média também é NA
@@ -151,8 +251,14 @@ idades[!is.na(idades) & idades > 30]  # o filtro certo
 c(NA & FALSE, NA | TRUE)
 @
 
-A última linha explica o filtro certo: seja qual for o valor que falta, \code{NA \& FALSE} é
-\code{FALSE} e \code{NA | TRUE} é \code{TRUE}. Por isso \code{!is.na(idades) \& idades > 30} dá
+Leia a terceira saída, \code{NA 31 45 NA}: onde o teste deu \code{NA}, o filtro não sabe se
+deve pegar o elemento e devolve um \code{NA} no lugar. Já \code{validas} guarda só 23, 31 e 45,
+cuja média é 33.
+
+A última linha explica o filtro certo. Se um lado já é \code{FALSE}, o \code{\&} é \code{FALSE}
+de qualquer jeito; se um lado já é \code{TRUE}, o \code{|} é \code{TRUE} de qualquer jeito. Então,
+seja qual for o valor que falta, \code{NA \& FALSE} é \code{FALSE} e \code{NA | TRUE} é
+\code{TRUE}. Por isso \code{!is.na(idades) \& idades > 30} dá
 \code{FALSE} nas posições sem valor, e o filtro devolve só 31 e 45.
 
 \begin{atento}
@@ -168,26 +274,52 @@ um campo em branco. O primeiro passo de uma análise é contar os \code{NA} de c
 
 \precisa{14\baselineskip}
 \subsection{Como o computador guarda um número real}
-Um double guarda o número em base 2, com cerca de 15 a 16 algarismos significativos. Nem todo
-decimal tem representação exata em base 2: 0,1 vira uma dízima infinita e é arredondado. Daí vêm
-pequenos erros nas contas:
+Um double guarda o número em base 2 (só com os dígitos 0 e 1), com cerca de 15 a 16 algarismos
+significativos. Nem todo decimal tem representação exata em base 2: 0,1 vira uma dízima infinita
+(como $1/3 = 0{,}333\ldots$ no sistema decimal) e é arredondado. Daí vêm
+pequenos erros nas contas. Para vê-los, é preciso pedir mais algarismos do que o R costuma
+mostrar, e para isso serve o \code{print}:
+
+<<c3_print, titulo="print e o argumento digits">>=
+x <- c(7, -4, 5/3, 0.25, sqrt(9), sqrt(3), pi)
+x                                # o mesmo que print(x)
+print(pi, digits = 3)            # 3 algarismos significativos
+print(pi, digits = 10)           # 10 algarismos significativos
+@
+
+\begin{definicao}[\ -- \code{print(x, digits = k)}]
+\code{print(x)} mostra \code{x} no console. Quando você digita só o nome de uma variável, o R
+chama o \code{print} sozinho, e por padrão mostra 7 algarismos significativos. O argumento
+\code{digits} muda essa quantidade: \code{digits = k} pede \code{k} algarismos significativos.
+Algarismos significativos são os dígitos contados a partir do primeiro que não é zero, antes e
+depois do ponto: \code{3.14} tem 3, e \code{0.0025} tem 2. O \code{digits} muda só a exibição; o valor guardado continua o mesmo.
+\end{definicao}
+
+Na primeira saída, o R escreveu todos os elementos com seis casas decimais, para alinhar a
+coluna: são as casas de que \code{5/3}, \code{sqrt(3)} e \code{pi} precisam para mostrar 7
+algarismos. Com \code{digits = 3}, \code{pi}
+aparece como \code{3.14}. Agora o erro escondido:
 
 <<c3_float, titulo="Cuidado com o ponto flutuante">>=
 0.1 + 0.2 == 0.3                 # FALSE!
 print(0.1 + 0.2, digits = 17)    # o valor guardado não é exatamente 0.3
 0.1 + 0.2 - 0.3                  # a diferença é minúscula
 all.equal(0.1 + 0.2, 0.3)        # compara com tolerância: TRUE
-print(pi, digits = 3)            # digits muda só a exibição
 @
 
-\code{print(x, digits = k)} mostra \code{x} com \code{k} algarismos significativos, sem mudar o
-valor guardado; com 17 algarismos aparece o erro escondido em \code{0.1 + 0.2}. A diferença
-\code{5.551115e-17} está em notação científica e vale $5{,}55\times10^{-17}$ (a notação volta no
-Capítulo 5). A função \code{all.equal(a, b)} considera iguais os números cuja diferença é
-desprezível.
+Com 17 algarismos aparece o erro em \code{0.1 + 0.2}: o valor guardado é
+\code{0.30000000000000004}, e por isso o \code{==} dá \code{FALSE}. A diferença
+\code{5.551115e-17} está em notação científica: o \code{e-17} quer dizer ``vezes $10^{-17}$'', e
+o número vale $5{,}55\times10^{-17}$ (a notação volta no Capítulo 5).
+
+\begin{definicao}[\ -- \code{all.equal(a, b)}]
+\code{all.equal(a, b)} compara dois números (ou dois vetores completos) e dá \code{TRUE} quando a
+diferença entre eles é desprezível: menor que cerca de $1{,}5\times10^{-8}$ em relação ao
+tamanho dos números. Serve para conferir se uma conta chegou ao resultado esperado.
+\end{definicao}
 
 Para filtrar um vetor, porém, é preciso um teste que dê \code{TRUE} ou \code{FALSE} em cada
-posição. A saída é comparar a distância entre os números com uma tolerância:
+posição. A saída é comparar a distância entre os números, \code{abs(a - b)}, com uma tolerância:
 
 <<c3_tolerancia, titulo="Comparando com tolerância">>=
 x <- seq(0, 1, by = 0.1)
@@ -199,8 +331,11 @@ x[quase_igual(x, 0.3)]
 all.equal(1, 1.1)                # quando os números diferem, devolve um texto
 @
 
-O primeiro filtro devolve um vetor numérico vazio, de comprimento 0: o quarto elemento da grade foi calculado como
-$3\times0{,}1$ e não é exatamente o número 0,3 que o R guarda. Com a tolerância, ele é encontrado.
+O primeiro filtro devolve um vetor numérico vazio, de comprimento 0: a saída sem o \code{[1]},
+com um 0 entre parênteses, é o jeito de o R mostrar um vetor sem nenhum elemento. O quarto elemento da grade foi calculado como $3\times0{,}1$ e não é exatamente o
+número 0,3 que o R guarda. Com a tolerância de $10^{-9}$, ele é encontrado. Na última linha, o
+texto \code{"Mean relative difference: 0.1"} (``diferença relativa média'') diz que 1 e 1,1
+diferem em 0,1 em relação ao primeiro número.
 
 \begin{atento}
 Quando os números diferem, \code{all.equal} não devolve \code{FALSE}: devolve um texto que descreve
@@ -208,10 +343,49 @@ a diferença. Por isso ele serve para conferir um resultado, mas não para filtr
 \code{\&} e \code{|}. Nesses casos, use \code{abs(a - b) < tol}, como em \code{quase\_igual}.
 \end{atento}
 
+\subsubsection{Mostrando um número com casas fixas: sprintf}
+O \code{digits} do \code{print} conta algarismos significativos. Para valores em dinheiro, o
+natural é fixar as casas decimais, e quem faz isso é o \code{sprintf}:
+
+<<c3_sprintf, titulo="sprintf e o marcador %.2f">>=
+valor <- 1.25
+sprintf("%.2f", valor)           # o valor com duas casas decimais
+sprintf("R$ %.2f", valor)        # o resto do modelo é copiado como está
+sprintf("%.2f", 0.1 + 0.2)       # duas casas escondem o erro da soma
+sprintf("%.3f", pi)
+@
+
+\begin{definicao}[\ -- \code{sprintf(modelo, valor)}]
+\code{sprintf} monta um texto a partir de um \code{modelo} entre aspas. Dentro do modelo, o
+\code{\%} abre um \textbf{marcador}, que é trocado pelo \code{valor}. Em \code{\%.2f}, o
+\code{.2} pede 2 casas decimais e o \code{f} diz que o valor é um número decimal; \code{\%.3f}
+pede 3 casas, e assim por diante. O resto do modelo é copiado como está. O resultado é um texto,
+por isso aparece entre aspas, e o valor guardado na variável não muda.
+\end{definicao}
+
+A saída \code{"R\$ 1.25"} mostra o modelo com o marcador trocado por \code{1.25}. O
+\code{sprintf} arredonda só o que exibe: \code{"0.30"} parece exato, mas a soma guardada
+continua sendo \code{0.30000000000000004}.
+
+Há outros marcadores. O \code{\%d} escreve um número inteiro, sem casas. Um número entre o
+\code{\%} e a letra fixa a \textbf{largura}, o total de posições: \code{\%5.2f} ocupa 5
+posições, com 2 casas, e completa com espaços à esquerda. Com um \code{0} na frente, como em
+\code{\%02d}, as posições que sobram são preenchidas com zeros. Um modelo pode ter vários
+marcadores; os valores entram na ordem em que aparecem:
+
+<<c3_sprintf2, titulo="Os marcadores %d, %5.2f e %02d">>=
+sprintf("%d alunos", 32)         # inteiro, sem casas decimais
+sprintf("[%5.2f]", pi)           # 5 posições: um espaço e 3.14
+sprintf("%02d:%02d", 6, 5)       # 2 posições, completadas com zero
+@
+
+Na segunda saída, \code{"[ 3.14]"}, o espaço antes do 3 completa as 5 posições (\code{3.14} tem
+só 4). Na terceira, o 6 e o 5 viraram \code{06} e \code{05}, o jeito de escrever um horário.
+
 \begin{conexao}
 Somas de milhões de valores acumulam esses pequenos erros. Compare números reais com tolerância,
 nunca com \code{==}, e guarde dinheiro em centavos inteiros sempre que contas exatas forem
-necessárias.
+necessárias; na hora de mostrar, divida por 100 e use \code{sprintf("\%.2f", ...)}.
 \end{conexao}
 
 \subsection{Exercícios}
@@ -299,10 +473,10 @@ dá o número de leituras válidas. (d) Que porcentagem das peças medidas foi a
 \begin{desafio}[\ -- Caixa do mercado]
 Os preços de uma compra, em reais, são \code{precos <- c(0.10, 0.20, 1.15, 2.30)}. (a) Mostre que
 \code{sum(precos) == 3.75} dá \code{FALSE}, exiba a soma com 17 algarismos e confira o total com
-\code{all.equal}. (b) Converta os preços para centavos com \code{as.integer(precos * 100)} e
-filtre os preços que viraram um valor errado. (c) Corrija a conversão com \code{round} antes do
+\code{all.equal}. (b) Converta os preços para centavos com
+\code{centavos <- as.integer(precos * 100)} e filtre os preços que viraram um valor errado (dica: compare \code{centavos} com
+\code{round(precos * 100)}). (c) Corrija a conversão com \code{round} antes do
 \code{as.integer}, mostre o tipo do resultado e confira o total com \code{==} em centavos.
 (d) O cliente paga com 5 reais: calcule o troco em centavos e mostre-o como
-\code{"R\$ 1.25"} com \code{sprintf("R\$ \%.2f", valor)}, com \code{valor} em reais: o \code{\%.2f} é trocado pelo
-\code{valor}, escrito com duas casas decimais.
+\code{"R\$ 1.25"} com \code{sprintf("R\$ \%.2f", valor)}, com \code{valor} em reais.
 \end{desafio}

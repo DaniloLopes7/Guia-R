@@ -3,11 +3,14 @@
 \capitulo{Desafios de revisão}{Desafios de programação que juntam os Capítulos 1 a 8, com uma bateria de inequações resolvidas no R}
 
 Estes desafios combinam os recursos dos Capítulos 1 a 8: cada um pede uma função ou um pequeno
-programa e usa ferramentas de mais de um capítulo. Reaproveite as funções do guia, como
-\code{mdc}, \code{simplifica}, \code{fatora} e \code{mult\_pol}, sem reescrevê-las. As respostas
+programa e usa ferramentas de mais de um capítulo. Reaproveite as funções do guia sem
+reescrevê-las; cada uma vem do capítulo em que foi criada: \code{media\_final} no Capítulo 1;
+\code{mdc}, \code{digitos} e \code{simplifica} no 4; \code{dec\_para\_bin} e \code{raiz} no 5;
+\code{regra3\_direta}, \code{regra3\_inversa}, \code{avalia\_pol} e \code{mult\_pol} no 6;
+\code{eh\_primo}, \code{fatora} e \code{raizes\_2grau} no 7; e \code{mmc} no 8. As respostas
 comentadas estão no Apêndice B.
 
-\subsection{Conjuntos e números}
+\subsection*{Conjuntos e números}\phantomsection\addcontentsline{toc}{subsection}{Conjuntos e números}
 \begin{desafio}[\ -- Inscrições em duas oficinas]
 As matrículas das oficinas de Python e de SQL vieram com repetições e falhas de leitura:\par
 \code{py <- c(101, 105, 102, NA, 110, 105, 108, 101, 112)}\par
@@ -44,7 +47,7 @@ testa se eles se leem igual nos dois sentidos com \code{rev}. Esperado entre os 
 \code{1 3 5 7 9 21 27 45}.
 \end{desafio}
 
-\subsection{Potências, raízes e polinômios}
+\subsection*{Potências, raízes e polinômios}\phantomsection\addcontentsline{toc}{subsection}{Potências, raízes e polinômios}
 \begin{desafio}[\ -- Potência perfeita]
 Escreva \code{potencia\_perfeita(n)}, que devolve \code{c(base = , expoente = )} com o maior
 expoente possível. Use a \code{fatora}, conte o expoente de cada primo com \code{sapply} e tome o
@@ -64,16 +67,16 @@ com a \code{raizes\_2grau} e as de \code{pol\_de\_raizes(c(-1, 0.5, 4))} com \co
 \begin{desafio}[\ -- Radical duplo]
 Às vezes $\sqrt{a+2\sqrt b}$ é igual a $\sqrt x+\sqrt y$, com $x+y=a$ e $xy=b$ inteiros.
 Escreva \code{desaninha(a, b)}, que procura, num \code{for} com $x$ de \code{a} até 1, o par
-\code{c(x = , y = )} e devolve \code{NULL} se ele não existir. Esperado: \code{2 1} para
+\code{c(x = , y = )} e devolve \code{NULL} (o objeto vazio do Capítulo 7) se ele não existir. Esperado: \code{2 1} para
 \code{(3, 2)}, \code{4 3} para \code{(7, 12)} e \code{NULL} para \code{(5, 7)}. Confira o caso
 \code{(7, 12)} com \code{all.equal}.
 \end{desafio}
 
-\subsection{Primos, MDC, MMC e proporções}
+\subsection*{Primos, MDC, MMC e proporções}\phantomsection\addcontentsline{toc}{subsection}{Primos, MDC, MMC e proporções}
 \begin{desafio}[\ -- Primos gêmeos]
 Primos gêmeos são primos que diferem por 2, como 11 e 13. Com \code{eh\_primo} e \code{sapply},
-guarde em \code{P} os primos até 200 (esperado: 46). Com \code{intersect(P, P + 2)}, ache o menor
-primo de cada par (esperado: 15 pares, de 3 a 197) e confira com \code{all} que, a partir do par
+guarde em \code{P} os primos até 200 (esperado: 46). Com \code{intersect(P, P + 2)}, que traz o
+maior primo de cada par, ache o menor (esperado: 15 pares, de 3 a 197) e confira com \code{all} que, a partir do par
 $(5;\,7)$, o número do meio é sempre múltiplo de 6.
 \end{desafio}
 
@@ -123,7 +126,7 @@ volta. Cifre \code{c(82, 79, 83, 65)} com \mbox{\code{potmod(m, e, n)}} e decifr
 \mbox{\code{potmod(z, d, n)}}: os códigos originais devem voltar.
 \end{desafio}
 
-\subsection{Inequações no R}
+\subsection*{Inequações no R}\phantomsection\addcontentsline{toc}{subsection}{Inequações no R}
 \begin{desafio}[\ -- Qual plano de dados?]
 Três planos custam \code{A = 30 + 4 * g}, \code{B = 50 + 2 * g} e \code{C = 90} reais por mês,
 com \code{g} em GB. Escreva \code{custo(g)}, que devolve os três preços com nomes. Numa grade

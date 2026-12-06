@@ -8,12 +8,23 @@ inversa de uma função com \code{uniroot}, explorar o catálogo das funções m
 \code{curve} e transformar gráficos.
 
 \subsection{Funções como valores}
-Uma função associa a cada entrada do domínio uma única saída, e a \textbf{imagem} é o conjunto das
-saídas que de fato aparecem. No R, o nome de uma função sem parênteses é a própria função: ela
-pode ir como argumento para outra.
+Uma função associa a cada entrada uma única saída, e a \textbf{imagem} é o conjunto das saídas que
+de fato aparecem. Antes de calcular imagens, veja a diferença entre escrever o nome de uma função
+com parênteses e sem eles.
+
+<<c12_parenteses, titulo="Com e sem parênteses">>=
+quadrado <- function(x) x^2
+quadrado(3)          # com parênteses: a função é executada
+q <- quadrado        # sem parênteses: q passa a ser a mesma função
+q(5)
+@
+
+\noindent Com parênteses, \code{quadrado(3)} executa a função e dá 9. Sem parênteses,
+\code{quadrado} é a própria função, guardada como um valor: depois de \code{q <- quadrado}, a
+\code{q} faz o mesmo que a \code{quadrado}, e \code{q(5)} dá 25. É esse valor, a função sem
+parênteses, que se passa para outra função.
 
 <<c12_valores, titulo="Uma função como argumento">>=
-quadrado <- function(x) x^2
 imagem <- function(f, x) sort(unique(f(x)))         # as saídas, sem repetição
 imagem(quadrado, -2:2)
 imagem(abs, -3:3)                                   # funções do R também servem
@@ -21,19 +32,24 @@ imagem(function(x) 2*x + 1, 1:4)                    # função sem nome
 @
 
 \begin{definicao}[\ -- função como argumento e função sem nome]
-Em \code{imagem(quadrado, -2:2)}, o parâmetro \code{f} passa a ser a \code{quadrado}, e
-\code{f(x)} a executa: a imagem de $x^2$ em $\{-2,\dots,2\}$ é $\{0,1,4\}$ (duas entradas
-podem ter a mesma saída, mas cada entrada tem uma só). Qualquer função serve, inclusive as do R,
-como \code{abs}. Uma \code{function(x) 2*x + 1} escrita direto na chamada é uma \textbf{função
-sem nome} (anônima): ela existe só durante aquela chamada. Você já fez isso com \code{sapply} e
-\code{uniroot} (Capítulo 7) e com \code{optimize} (Capítulo 9).
+Uma função pode ter um parâmetro que recebe outra função. Em \code{imagem(f, x)}, o \code{f} é
+esse parâmetro: na chamada \code{imagem(quadrado, -2:2)}, o \code{f} passa a ser a
+\code{quadrado} (escrita sem parênteses), e dentro da \code{imagem} o \code{f(x)} a executa.
+Uma \code{function(x) 2*x + 1} escrita direto na chamada é uma \textbf{função sem nome}
+(anônima): ela existe só durante aquela chamada.
 \end{definicao}
 
+A \code{imagem} calcula \code{f(x)} na grade inteira, tira as repetições com \code{unique}
+(Capítulo 2) e põe em ordem com \code{sort} (Capítulo 1). A primeira saída, \code{0 1 4}, mostra
+que $-2$ e 2 dão a mesma saída, 4: duas entradas podem ter a mesma saída, mas cada entrada tem uma
+só. A segunda usa o \code{abs} do R, e a terceira, uma função sem nome, que leva \code{1:4} em
+\code{3 5 7 9}. Você já passou funções como argumento antes: no \code{sapply} e no \code{uniroot}
+(Capítulo 7) e no \code{optimize} (Capítulo 9).
+
 \subsection{Operações e composição}
-Somar, multiplicar ou dividir duas funções dá uma função nova, calculada ponto a ponto:
-$(f+g)(x)=f(x)+g(x)$. Na \textbf{composição} $(g\circ f)(x)=g\big(f(x)\big)$, a saída de $f$ vira a
-entrada de $g$: primeiro $f$, depois $g$. Em R, as duas ideias viram funções que
-\textbf{devolvem} funções.
+Somar duas funções dá uma função nova, calculada ponto a ponto: $(f+g)(x)=f(x)+g(x)$. Na
+\textbf{composição} $(g\circ f)(x)=g\big(f(x)\big)$, a saída de $f$ vira a entrada de $g$:
+primeiro $f$, depois $g$. Em R, as duas ideias viram funções que \textbf{devolvem} funções.
 
 <<c12_compor, titulo="Funções que devolvem funções">>=
 soma_f <- function(f, g) function(x) f(x) + g(x)
@@ -48,16 +64,35 @@ c(gof = gof(2), fog = fog(2))
 gof(0:3)                                      # (x + 1)^2, vetorizada
 @
 
-A \code{compor} não calcula nada na hora: devolve uma \code{function(x)} nova, que guarda
-\code{g} e \code{f} e só faz a conta quando for chamada. Por isso \code{gof} é usada como
-qualquer função, inclusive com um vetor, já que $f$ e $g$ são vetorizadas. Em $x=2$, a
-\code{gof} dá $g(3)=9$, e a \code{fog} dá $f(4)=5$: a ordem importa. Os argumentos seguem a
-notação, e \code{compor(g, f)} é $g\circ f$, que aplica \code{f} \textbf{primeiro}.
+\begin{definicao}[\ -- função que devolve função]
+Em \code{soma\_f <- function(f, g) function(x) f(x) + g(x)}, há duas funções, uma dentro da
+outra. A de fora recebe \code{f} e \code{g}; o corpo dela é a \code{function(x)} de dentro, e é
+essa função que ela devolve. A conta \code{f(x) + g(x)} só acontece quando a função devolvida
+for chamada com um \code{x}. A função devolvida guarda o \code{f} e o \code{g} que recebeu.
+\end{definicao}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+\bfseries Chamada & \bfseries Devolve & \bfseries O que a função devolvida calcula\\\midrule
+\code{soma\_f(f, g)} & \code{function(x) f(x) + g(x)} & a soma das duas saídas\\
+\code{compor(g, f)} & \code{function(x) g(f(x))} & aplica \code{f} primeiro e depois \code{g}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A \code{s} é uma função, por isso se escreve \code{s(2)}: $f(2)+g(2)=3+4=7$. A \code{compor}
+segue a notação: \code{compor(g, f)} é $g\circ f$, que aplica \code{f} \textbf{primeiro}. A saída
+com nomes (um vetor nomeado, como o da \code{simplifica} do Capítulo 4) mostra que a ordem
+importa: em $x=2$, a \code{gof} dá $g(3)=9$, e a \code{fog} dá $f(4)=5$. Como $f$ e $g$ são
+vetorizadas, a \code{gof} também é, e \code{gof(0:3)} dá \code{1 4 9 16}. Também dá para chamar
+a função devolvida sem guardá-la: \code{compor(g, f)(2)} dá os mesmos 9, com os dois pares de
+parênteses em sequência.
 
 \subsection{O domínio da composição}
 Para calcular $g(f(x))$, o $x$ precisa estar no domínio de $f$, e a saída $f(x)$ precisa estar no
-domínio de $g$. Em vez de resolver isso à mão, troque as entradas proibidas por \code{NaN} (como
-no Capítulo 9) e deixe a grade mostrar o domínio.
+domínio de $g$. Em vez de resolver isso à mão, troque as entradas proibidas por \code{NaN} e deixe
+uma grade mostrar o domínio.
 
 <<c12_dominio, titulo="O domínio da composição numa grade">>=
 raiz_seg <- function(u) sqrt(ifelse(u >= 0, u, NaN))   # raiz sem aviso
@@ -70,15 +105,40 @@ x[!is.nan(h1(x))]                                      # domínio de h1 na grade
 x[!is.nan(h2(x))]                                      # domínio de h2 na grade
 @
 
-As duas composições de \code{raiz\_seg} e \code{menos1} têm domínios diferentes: $\sqrt{x-1}$
-começa em $x=1$, e $\sqrt x-1$ começa em $x=0$. Uma divisão por zero na composição daria
-\code{Inf}, que também se filtra (Exercício 12.4). A grade só mostra os pontos testados; para um intervalo contínuo, use uma
-grade mais fina, como a \code{no\_dominio} do Capítulo 9.
+Os ajudantes do bloco têm papéis simples:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\bfseries Nome & \bfseries Papel\\\midrule
+\code{raiz\_seg(u)} & raiz quadrada ``segura'': o \code{ifelse} (Capítulo 9) troca os \code{u}
+negativos por \code{NaN} antes do \code{sqrt}, que então devolve \code{NaN} sem o aviso que
+\code{sqrt(-4)} daria (Capítulo 1)\\
+\code{menos1(x)} & subtrai 1\\
+\code{h1}, \code{h2} & as duas composições: \code{h1} é $\sqrt{x-1}$ (primeiro subtrai 1) e
+\code{h2} é $\sqrt x-1$ (primeiro tira a raiz)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A saída de \code{h1(x)} tem \code{NaN} nas três primeiras posições, que correspondem a $-2$,
+$-1$ e 0: ali $x-1$ é negativo. Para ficar só com o domínio, \code{is.nan} (Capítulo 9) marca
+com \code{TRUE} as posições \code{NaN}, o \code{!} inverte as marcas e \code{x[...]} guarda os
+\code{x} marcados com \code{TRUE}. O resultado mostra que os domínios são diferentes:
+$\sqrt{x-1}$ começa em $x=1$, e $\sqrt x-1$ começa em $x=0$.
+
+\begin{atento}
+O \code{is.nan} não reconhece \code{Inf}. Uma divisão por zero na composição dá \code{Inf}, que
+precisa de um filtro próprio, como \code{abs(v) < Inf} (Exercício 12.4). E a grade só mostra os
+pontos testados; para um intervalo contínuo, use uma grade mais fina, como a da
+\code{no\_dominio} do Capítulo 9.
+\end{atento}
 
 \subsection{Várias funções em sequência: Reduce}
-A composição se encadeia: $(h\circ g\circ f)(x)=h\big(g(f(x))\big)$. O \code{Reduce} do Capítulo 8,
-que juntava vários números dois a dois com \code{mdc}, junta várias funções dois a dois com
-\code{compor}.
+A composição se encadeia: $(h\circ g\circ f)(x)=h\big(g(f(x))\big)$. O \code{Reduce} do
+Capítulo 8 aplica uma função de dois argumentos em cadeia: \code{Reduce(mdc, c(48, 60, 84))} é
+\code{mdc(mdc(48, 60), 84)}. A \code{compor} também recebe dois argumentos, então o mesmo
+\code{Reduce} junta várias funções, duas a duas.
 
 <<c12_reduce, titulo="Compondo várias funções com Reduce">>=
 f <- function(x) x + 1
@@ -90,29 +150,37 @@ fgh <- Reduce(compor, c(f, g, h))     # f(g(h(x)))
 fgh(2)                                # h(2) = 6, g(6) = 36, f(36) = 37
 @
 
-Em \code{c(h, g, f)}, as funções vêm na ordem da notação $h\circ g\circ f$: a última da sequência
-é a primeira a ser aplicada. Mudar a ordem muda o resultado (27 contra 37). Um vetor do R não
-guarda funções: \code{c(h, g, f)} cria uma \emph{lista}, estrutura que este volume não estuda;
-aqui ela só serve para levar as funções até o \code{Reduce}.
+O nome de cada ajudante diz a ordem da notação: \code{hgf} é $h\circ g\circ f$ e \code{fgh} é
+$f\circ g\circ h$. Com \code{c(h, g, f)}, o \code{Reduce} faz primeiro \code{compor(h, g)}, que é
+$h\circ g$, e depois compõe esse resultado com \code{f}. Assim, a \textbf{última} função da
+sequência é a \textbf{primeira} a ser aplicada. Mudar a ordem muda o resultado: 27 contra 37.
+
+\begin{atento}
+Um vetor do R só guarda números, textos ou lógicos, não funções. Por isso \code{c(h, g, f)} não
+cria um vetor, e sim uma \emph{lista}, uma estrutura que este volume não estuda. Aqui ela só serve
+para levar as funções até o \code{Reduce} (ou, no Exercício 12.9, até o \code{sapply}); não faça
+contas com ela.
+\end{atento}
 
 \begin{conexao}
 Um \emph{pipeline} de dados é uma composição: limpar, transformar (por exemplo, aplicar o
 logaritmo), padronizar e só então entregar ao modelo. Escrever cada etapa como uma função e
 juntá-las com \code{Reduce(compor, ...)} deixa cada passo fácil de testar e trocar. Uma rede
-neural também é uma longa composição de funções simples, as camadas (Desafio 12.11).
+neural também é uma longa composição de funções simples, as camadas (Exercício 12.11).
 \end{conexao}
 
 \subsection{A inversa numérica e a reflexão em y = x}
 A \textbf{inversa} $f^{-1}$ desfaz $f$: se $f(x)=y$, então $f^{-1}(y)=x$. Ela existe num intervalo
 em que cada saída vem de uma única entrada (por exemplo, quando $f$ só cresce). Achar $f^{-1}(y)$
-é resolver $f(x)-y=0$, e isso o \code{uniroot} (Capítulo 7) faz sem fórmula nenhuma.
+é achar o $x$ em que $f(x)-y=0$, e isso o \code{uniroot} (Capítulo 7) faz sem fórmula nenhuma:
+\code{uniroot(função, c(a, b))\$root} devolve um zero da função entre \code{a} e \code{b}.
 
 <<c12_inversa, titulo="A função inversa()">>=
 inversa <- function(f, a, b) {
   function(y) sapply(y, function(v)                    # para cada y pedido ...
     uniroot(function(x) f(x) - v, c(a, b), tol = 1e-10)$root)   # ... o x com f(x) = y
 }
-c2f <- function(c) 9/5 * c + 32                        # Celsius -> Fahrenheit
+c2f <- function(celsius) 9/5 * celsius + 32           # Celsius -> Fahrenheit
 f2c <- inversa(c2f, -100, 200)
 f2c(c(32, 98.6, 212))
 f <- function(x) x^3 + 2*x + 1                         # inversa sem fórmula fácil
@@ -122,24 +190,58 @@ finv(y)
 all(abs(f(finv(y)) - y) < 1e-8)                        # f desfaz a finv
 @
 
-A \code{inversa} recebe a função e o intervalo $[a,b]$ onde procurar, e devolve outra função. Para
-cada \code{v} pedido, o \code{uniroot} acha o zero de $f(x)-v$; o \code{sapply} repete isso para
-um vetor de valores, e \code{tol = 1e-10} pede mais precisão que o padrão. A \code{f2c} devolveu
-0, 37 e 100\,°C, e a \code{finv} devolveu $-1$, 0, 1 e 2. A conferência compara
-\code{f(finv(y))} com \code{y} usando uma tolerância, nunca \code{==}: a resposta do
-\code{uniroot} é aproximada.
+\begin{definicao}[\ -- \code{inversa(f, a, b)}]
+Recebe uma função \code{f} e as pontas \code{a} e \code{b} do intervalo onde procurar o
+\code{x}, e devolve a inversa de \code{f}: uma função de \code{y}. O intervalo $[a,b]$ é de
+entradas de \code{f}, não de saídas; a inversa só responde aos \code{y} entre $f(a)$ e $f(b)$.
+Uso: \code{finv <- inversa(f, a, b)} guarda a inversa em \code{finv}; depois, \code{finv(y)} dá
+o \code{x} em que \code{f(x)} vale \code{y}.
+\end{definicao}
 
-\begin{atento}
-O \code{uniroot} exige que $f(a)-y$ e $f(b)-y$ tenham sinais opostos, isto é, que $y$ esteja entre
-$f(a)$ e $f(b)$. Fora disso, ele para com um erro (por isso essa chamada não é executada aqui).
-Com $f(x)=x^2$ em $[-3,3]$, o $y=4$ vem de $x=-2$ e de $x=2$, e $f(-3)-4$ e $f(3)-4$ são ambos
-positivos: não há inversa. Restringindo a busca a $[0,3]$, onde $x^2$ só cresce, a inversa existe e
-é a raiz quadrada.
-\end{atento}
+Dentro da \code{inversa} há três funções, uma dentro da outra. Leia de fora para dentro:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\bfseries Função & \bfseries Papel\\\midrule
+\code{function(y)} & a inversa devolvida; recebe um vetor de valores \code{y}\\
+\code{function(v)} & o \code{sapply} a chama uma vez para cada valor \code{v} do vetor \code{y}\\
+\code{function(x) f(x) - v} & a função cujo zero o \code{uniroot} procura: ela vale 0
+exatamente onde $f(x)=v$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+O \code{\$root} pega a raiz no resultado do \code{uniroot} (Capítulo 7). O \code{tol} é a
+tolerância do \code{uniroot}, o erro máximo aceito na raiz: \code{1e-10} (0,0000000001) é bem
+menor que o padrão, então a resposta sai mais exata. Os ajudantes do exemplo são \code{c2f}, que converte Celsius em Fahrenheit, e
+\code{f2c}, a inversa dela, feita pela \code{inversa} com a busca em $[-100, 200]$\,°C. A
+\code{f2c} devolveu 0, 37 e 100\,°C. A \code{finv} é a inversa de $x^3+2x+1$, que não tem fórmula
+fácil, e devolveu $-1$, 0, 1 e 2. A última linha confere que \code{f(finv(y))} volta para
+\code{y}. A comparação usa uma tolerância, nunca \code{==}: a resposta do \code{uniroot} é
+aproximada.
+
+\subsubsection{Por que o intervalo precisa de troca de sinal}
+O \code{uniroot} só tem garantia de achar um zero se a função muda de sinal entre as pontas: se
+$f(a)-y$ e $f(b)-y$ têm sinais opostos, a curva cruza o zero em algum ponto do caminho. Isso
+equivale a pedir que $y$ esteja entre $f(a)$ e $f(b)$. Confira os sinais antes de buscar:
+
+<<c12_sinais, titulo="Os sinais nas pontas do intervalo">>=
+f <- function(x) x^2
+c(f(-3) - 4, f(3) - 4)       # mesmo sinal: [-3, 3] não serve para y = 4
+c(f(0) - 4, f(3) - 4)        # sinais opostos: [0, 3] serve
+inversa(f, 0, 3)(4)
+@
+
+\noindent Em $[-3,3]$, as duas pontas dão \code{5}, positivas; o \code{uniroot} pararia com o
+erro \emph{f() values at end points not of opposite sign} (``os valores nas pontas não têm sinais
+opostos''). E nem há uma inversa ali: o $y=4$ vem de $x=-2$ e de $x=2$. Em $[0,3]$, onde $x^2$ só
+cresce, as pontas dão \code{-4} e \code{5}, e a inversa existe: é a raiz quadrada, e
+\code{inversa(f, 0, 3)(4)} dá 2.
 
 No gráfico, a inversa é uma \textbf{reflexão}: se $(a;\,b)$ está no gráfico de $f$, então
-$(b;\,a)$ está no de $f^{-1}$, e o gráfico da inversa é o espelho do de $f$ na reta $y=x$. Como a \code{inversa} devolve uma função vetorizada, ela vai
-direto para o \code{curve}.
+$(b;\,a)$ está no de $f^{-1}$, e o gráfico da inversa é o espelho do de $f$ na reta $y=x$. Como a
+\code{inversa} devolve uma função vetorizada, ela vai direto para o \code{curve}.
 
 <<c12_reflexao, fig.height=2.8, fig.width=2.8, out.width="26%", fig.show="hold", titulo="A inversa como reflexão em y = x">>=
 lninv <- inversa(exp, -5, 2)                      # inversa de e^x, pelo uniroot
@@ -152,21 +254,58 @@ points(c(0, 1), c(1, 0), pch = 19)                # (0, 1) e o reflexo (1, 0)
 all(abs(lninv(c(0.5, 1, 2)) - log(c(0.5, 1, 2))) < 1e-8)
 @
 
-Em \code{curve}, \code{asp = 1} usa a mesma escala nos dois eixos; sem isso, a figura fica
-esticada e a simetria em relação a $y=x$ não aparece. Em \code{abline(0, 1)}, o primeiro número é
-o valor em $x=0$ e o segundo a inclinação. A inversa numérica de $e^x$ coincide com \code{log}, o
-logaritmo natural, como confirma a última linha.
+O ajudante \code{lninv} é a inversa de $e^x$ (o \code{exp}), com a busca em $[-5,2]$; por isso
+ele responde aos $y$ entre $e^{-5}\approx0{,}0067$ e $e^2\approx7{,}39$, e o segundo
+\code{curve} vai de 0,05 a 2,5. O \code{curve(expressão, de, até)} é o do Capítulo 8, e
+\code{xlim}, \code{ylim}, \code{lwd}, \code{col}, \code{lty} e \code{pch} são os do Capítulo 9.
+Três detalhes são novos:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\bfseries Argumento & \bfseries O que faz\\\midrule
+\code{asp = 1} & usa a mesma escala nos dois eixos (\emph{aspect ratio}, proporção 1); sem isso,
+a figura fica esticada e a simetria em relação a $y=x$ não aparece\\
+\code{add = TRUE} & desenha a curva \emph{por cima} do gráfico aberto, em vez de começar outro\\
+\code{abline(0, 1)} & é o \code{abline(a = 0, b = 1)} do Capítulo 9: a reta $y=0+1\cdot x$, isto é,
+$y=x$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Os dois pontos pretos são $(0;\,1)$, na curva de $e^x$, e o reflexo $(1;\,0)$, na da inversa. A
+saída \code{TRUE} confirma que a inversa numérica de $e^x$ coincide com \code{log}, o logaritmo
+natural.
 
 \subsection{Catálogo de funções com curve}
 Cada família do catálogo tem uma forma característica, e o \code{curve} desenha qualquer uma com
-uma linha de código. Uma função auxiliar evita repetir os argumentos em cada painel:
+uma linha de código. Primeiro, uma função auxiliar, que evita repetir os argumentos em cada painel, e
+mais duas funções do catálogo:
 
-<<c12_catalogo, fig.height=3.4, fig.width=7, fig.show="hold", titulo="O catálogo em doze painéis">>=
+<<c12_ajudantes, titulo="Os ajudantes do catálogo">>=
 painel <- function(f, a, b, titulo) {
   curve(f, a, b, lwd = 2, col = "#2F5D50", main = titulo, xlab = "", ylab = "")
 }
 relu <- function(x) ifelse(x > 0, x, 0)           # zero para negativos
 sigmoide <- function(x) 1 / (1 + exp(-x))
+@
+
+A \code{painel} recebe a função \code{f}, o intervalo de \code{a} a \code{b} e um texto
+\code{titulo}, e chama \code{curve(f, a, b, ...)} com o título no argumento \code{main}; o
+\code{xlab = ""} e o \code{ylab = ""} apagam os nomes dos eixos para sobrar espaço. Os outros
+ajudantes são \code{relu}, que troca os negativos por zero com o \code{ifelse}, e
+\code{sigmoide}, a curva em ``S'' $1/(1+e^{-x})$; os dois voltam nos Desafios.
+
+\begin{definicao}[\ -- \code{curve} com uma função ou com uma expressão]
+O primeiro argumento do \code{curve} pode ser o \textbf{nome de uma função}, sem parênteses
+(\code{curve(sqrt, 0, 9)}), ou uma \textbf{expressão escrita com a letra} \code{x}
+(\code{curve(1/x, 0.2, 5)}, \code{curve(f(x - 2), 2, 6)}). Nos dois casos, o R calcula a curva
+em uma centena de pontos entre a segunda e a terceira posição (o começo e o fim do intervalo).
+\end{definicao}
+
+Agora, os doze painéis:
+
+<<c12_catalogo, fig.height=3.4, fig.width=7, fig.show="hold", titulo="O catálogo em doze painéis">>=
 op <- par(mfrow = c(3, 4), mar = c(2.2, 2.2, 1.6, 0.6))
 painel(function(x) 2*x-1, -3, 3, "afim"); painel(function(x) x^2, -3, 3, "quadrática")
 painel(function(x) x^3, -3, 3, "cúbica");   painel(sqrt, 0, 9, "raiz quadrada")
@@ -181,10 +320,14 @@ painel(sigmoide, -6, 6, "sigmoide"); painel(relu, -3, 3, "ReLU")
 par(op)
 @
 
-O \code{curve} aceita o nome de uma função (\code{sqrt}, \code{exp}, a \code{f} da
-\code{painel}) ou uma expressão em \code{x} (\code{1/x}). A $1/x$ é desenhada em dois ramos,
-deixando de fora o zero, onde ela não existe. As três últimas, gaussiana (o sino), sigmoide (o
-``S'') e ReLU (a rampa), são as ``estrelas'' da Ciência de Dados.
+O \code{par(mfrow = c(3, 4))} divide a figura em 3 linhas e 4 colunas, preenchidas linha a linha;
+o \code{mar} encolhe as margens, e o par \code{op <- par(...)} e \code{par(op)} guarda e
+restaura as configurações (Capítulo 9). O ponto e vírgula (Capítulo 1) põe dois painéis numa
+linha. A raiz cúbica usa a \code{raiz(x, n)} do Capítulo 5, que calcula a raiz n-ésima e aceita
+$x<0$ quando o índice é ímpar. Os intervalos respeitam o domínio: \code{sqrt} começa em 0, \code{log} em 0,05 (porque
+\code{log(0)} dá \code{-Inf}), e a $1/x$ é desenhada em dois ramos, com \code{add = TRUE} no
+segundo, deixando de fora o zero, onde ela não existe. As três últimas, gaussiana (o sino),
+sigmoide (o ``S'') e ReLU (a rampa), são as ``estrelas'' da Ciência de Dados.
 
 \begin{center}\small
 \begin{tabularx}{\linewidth}{l l X}
@@ -204,6 +347,12 @@ ReLU & \code{ifelse(x > 0, x, 0)} & ativação em redes neurais\\\bottomrule
 O logaritmo é a inversa da exponencial: $\log_a y=x$ quando $a^x=y$. É o par de inversas mais
 usado em dados, e o R já traz as duas (Capítulo 1).
 
+\begin{observacao}
+Lembrete do Capítulo 1: \code{exp(x)} calcula $e^x$, com $e\approx2{,}718282$, e \code{log(x)} é
+o logaritmo natural, a inversa do \code{exp}; \code{log(x, base = b)}, \code{log10} e
+\code{log2} dão outras bases. Todas são vetorizadas.
+\end{observacao}
+
 <<c12_explog, titulo="Exponencial e logaritmo">>=
 c(exp(1), log(exp(1)))                           # e, e ln(e) = 1
 c(log10(1e6), log(8, base = 2))                  # outras bases
@@ -213,9 +362,13 @@ t2 <- inversa(function(t) 1.01^t, 0, 200)        # o mesmo, pela inversa
 t2(2)
 @
 
-O logaritmo transforma produto em soma, e por isso responde ``quanto tempo'' num crescimento
-exponencial: a 1\% ao mês, um valor dobra em 69,66 meses, e a \code{inversa} chega ao mesmo
-número.
+A primeira linha mostra $e=2{,}718282$ e confirma que o \code{log} desfaz o \code{exp}:
+\code{log(exp(1))} dá 1. A segunda dá 6 (o expoente de $10^6$) e 3 (porque $2^3=8$). A terceira usa o
+\code{all.equal} (Capítulo 3) para conferir que o logaritmo transforma produto em soma. Por isso
+ele responde ``quanto tempo'' num crescimento exponencial: a 1\% ao mês, um valor é multiplicado
+por $1{,}01^t$ em $t$ meses, e dobra quando $t=\log 2/\log 1{,}01$, ou seja, em 69,66 meses. O
+ajudante \code{t2} faz a mesma pergunta pela \code{inversa}: é a inversa de $t\mapsto1{,}01^t$,
+com a busca de 0 a 200 meses, e \code{t2(2)} chega ao mesmo número.
 
 \begin{atento}
 \code{log(x)} é o logaritmo \textbf{natural} ($\ln$); para a base 10, use \code{log10}. E
@@ -223,10 +376,25 @@ número.
 \end{atento}
 
 \subsection{Transformações de gráficos}
-Somar, subtrair ou trocar sinais na fórmula move o gráfico de modo previsível: $f(x)+k$ sobe
-$k$ unidades, $-f(x)$ reflete no eixo $x$ e $|f(x)|$ rebate para cima a parte negativa. Com
-\code{curve} e \code{par(mfrow=)}, a função e cinco transformações ficam lado a lado, cada uma
-com um título que diz o que mudou.
+Mudar a fórmula de um jeito simples move o gráfico de um jeito previsível. As cinco
+transformações mais usadas são:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\bfseries No \code{curve} & \bfseries O que acontece com o gráfico de $f$\\\midrule
+\code{f(x) + k} & sobe $k$ unidades (desce, se $k<0$)\\
+\code{f(x - h)} & vai $h$ unidades para a direita (para a esquerda, se $h<0$)\\
+\code{-f(x)} & reflete no eixo $x$\\
+\code{f(-x)} & reflete no eixo $y$\\
+\code{abs(f(x))} & rebate para cima a parte negativa\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent Como o \code{curve} aceita uma expressão em \code{x}, cada transformação é só uma
+expressão diferente. Com \code{par(mfrow = c(2, 3))}, a função e as cinco transformações ficam
+lado a lado, em 2 linhas e 3 colunas, cada uma com um título que diz o que mudou.
 
 <<c12_transf, fig.height=3.1, fig.width=7, fig.show="hold", titulo="Transformações de f(x) = √x - 1">>=
 f <- function(x) sqrt(x) - 1
@@ -241,7 +409,9 @@ par(op)
 @
 
 Em cada \code{curve}, o intervalo acompanha o domínio da função transformada: $f(-x)$ só existe
-para $x\le0$, e $f(x-2)$ só para $x\ge2$.
+para $x\le0$, e $f(x-2)$ só para $x\ge2$. As duas mudanças se combinam: \code{curve(f(x - h) + k, ...)}
+leva o gráfico $h$ unidades para a direita e $k$ para cima, e o Exercício 12.8 transforma
+isso numa função, a \code{transforma(f, h, k)}.
 
 \begin{atento}
 O deslocamento horizontal é ``ao contrário'': em $f(x-2)$ o gráfico vai para a \textbf{direita},
@@ -287,7 +457,8 @@ arredonda'' e mostre o que acontece com o 0.
 Com a \code{inversa}, crie a inversa de $f(x)=x^5+x$ em $[-3,3]$. (a) Calcule
 \code{finv(c(-2, 0, 2, 34))} (esperado: \code{-1 0 1 2}). (b) Confira, com uma tolerância, que
 \code{f(finv(y))} volta para \code{y} numa grade \code{y <- seq(-10, 10, by = 2.5)}. (c) Explique
-por que \code{finv(300)} daria erro e corrija o intervalo para que funcione.
+por que \code{finv(300)} daria erro e corrija o intervalo para que funcione (dica: $f(3)=246$ e
+$f(4)=1028$).
 \end{desafio}
 
 \begin{desafio}
@@ -317,7 +488,9 @@ testada com uma tolerância; (b) a
 monotonia é \code{"crescente"}, \code{"decrescente"} ou \code{"nem crescente nem
 decrescente"}, testada com \code{diff} (\code{x} em ordem crescente); (c) junte as duas partes
 com \code{paste}. (d) Aplique a \code{ficha} a $x^3$, $x^2$, $e^x$, a gaussiana, a sigmoide e
-$1/x$ em \code{c(-3:-1, 1:3)} e confira cada resposta com o gráfico (cuidado com a $1/x$: a grade
+$1/x$ em \code{c(-3:-1, 1:3)}: guarde as seis funções em \code{fs <- c(f1, f2, ...)} (veja o
+aviso sobre o \code{Reduce}) e use \code{sapply(fs, ficha, x = x)}, em que o \code{x = x} entrega a
+grade ao argumento \code{x} da \code{ficha}. Confira cada resposta com o gráfico (cuidado com a $1/x$: a grade
 salta o zero). (e) Desenhe as seis funções com \code{par(mfrow = c(2, 3))}, cada uma com a sua
 ficha como título (\code{main}), e restaure o \code{par}.
 \end{desafio}

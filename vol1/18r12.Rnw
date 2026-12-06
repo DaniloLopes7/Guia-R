@@ -6,7 +6,7 @@ imagem <- function(f, x) sort(unique(f(x)))
 c(duas_vezes(function(x) x + 3)(1), duas_vezes(sqrt)(81))
 imagem(function(x) x %% 3, 0:10)
 @
-\code{duas\_vezes(f)} é uma função, e o \code{(1)} logo depois a chama. Os restos da divisão por
+\code{duas\_vezes(f)} devolve uma função, e o \code{(1)} logo depois a chama. Os restos da divisão por
 3 só podem ser 0, 1 e 2.
 
 \resp{12.2}
@@ -117,8 +117,12 @@ for (f in fs) curve(f, -3, 3, n = 100, main = ficha(f, x))
 par(op)
 @
 O gráfico não é mostrado aqui. O \code{fs} guarda as seis funções, como no \code{Reduce} do
-capítulo. A $1/x$ decresce em cada ramo, mas na grade o salto de $-1$ para
-1 faz o valor subir de $-1$ para 1; por isso ela sai ``nem crescente nem decrescente''.
+capítulo; o \code{sapply} passa cada uma como o \code{f} da \code{ficha}, e o \code{x = x} no fim
+entrega a grade ao argumento \code{x} dela. O \code{for (f in fs)} percorre as mesmas funções, uma
+por volta, e o \code{n = 100} do \code{curve} diz em quantos pontos calcular cada curva.
+
+A $1/x$ decresce em cada ramo, mas na grade o salto de $-1$ para 1 faz o valor subir de $-1$ para
+1; por isso ela sai ``nem crescente nem decrescente''.
 
 \resp{12.10}
 <<r12_10, fig.show="hide", titulo="Quanto tempo até a meta?">>=

@@ -1,6 +1,6 @@
 % =====================================================================
 \parte{II}{Leis algébricas}
-\capitulo{Potências, radicais e contas com vetores}{O operador \^{} vetorizado, notação científica, propriedades conferidas com all.equal, binário com dec\_para\_bin() e strtoi(), ponto flutuante por dentro e a função raiz()}
+\capitulo{Potências, radicais e contas com vetores}{O operador \^{} vetorizado, notação científica e format, propriedades conferidas com all.equal, binário com dec\_para\_bin(), rev, paste(collapse) e strtoi(), ponto flutuante e .Machine, sign, stop e a função raiz()}
 
 Neste capítulo você vai calcular muitas potências de uma vez com o \code{\^{}} vetorizado, ler e
 escrever números em notação científica e conferir as propriedades das potências no próprio R.
@@ -10,16 +10,30 @@ números negativos, quando o índice é ímpar.
 
 \subsection{Potências vetorizadas}
 A potência $a^n$ multiplica a base $a$ por ela mesma $n$ vezes; com expoente negativo,
-$a^{-n}=1/a^n$. No R, o \code{\^{}} age elemento a elemento, como \code{+} e \code{*}: uma base
-com um vetor de expoentes dá uma tabela inteira de potências.
+$a^{-n}=1/a^n$. No R, a potência se escreve \code{a\^{}n} e, como \code{+} e \code{*}, age
+elemento a elemento quando um dos lados é um vetor.
+
+\begin{definicao}[\ -- o \code{\^{}} vetorizado]
+\code{base\^{}expoente} calcula a potência. Se um dos lados for um vetor, o R faz uma conta para
+cada elemento e devolve um vetor do mesmo tamanho:
+\code{2\^{}(0:3)} eleva o 2 a cada expoente (\code{1 2 4 8}); \code{(1:3)\^{}2} eleva cada base ao
+quadrado (\code{1 4 9}); e dois vetores do mesmo tamanho são combinados par a par, a primeira base
+com o primeiro expoente, a segunda com o segundo, e assim por diante.
+\end{definicao}
 
 <<c5_vetor, titulo="Muitas potências de uma vez">>=
 2^(0:10)                   # as potências de 2, de 2^0 a 2^10
 (1:6)^2                    # os quadrados de 1 a 6
+c(2, 3, 4)^c(3, 2, 1)      # par a par: 2^3, 3^2 e 4^1
 10^(-3:3)                  # expoentes negativos também
 c(-3^2, (-3)^2)            # sem parênteses, a potência age só no 3
 2^3^2                      # da direita para a esquerda: 2^(3^2) = 2^9
 @
+
+Leia as saídas de cima para baixo. A primeira tem 11 números, de $2^0=1$ a $2^{10}=1024$; o
+\code{[1]} antes dela diz só que a linha começa no 1º elemento. A terceira, \code{8 9 4}, é
+$2^3$, $3^2$ e $4^1$: cada base com o expoente da mesma posição. Na quarta, \code{1e-03} é
+$10^{-3}=0{,}001$ escrito em notação científica.
 
 O R resolve \code{-3\^{}2} como \code{-(3\^{}2)}, porque a potência vem antes do sinal de menos.
 Ao contrário das outras operações, potências encadeadas são resolvidas da \textbf{direita para a
@@ -29,9 +43,12 @@ o assunto da próxima seção.
 
 \subsubsection{Propriedades conferidas com all.equal}
 Regras como $a^m\cdot a^n=a^{m+n}$ e $(a^m)^n=a^{m\cdot n}$ podem ser conferidas para várias
-bases de uma só vez: as linhas 2 a 4 abaixo testam a regra nas cinco bases do vetor \code{a}.
-Como as potências de bases decimais são arredondadas, comparamos com
-\code{all.equal} (Capítulo 3), e não com \code{==}:
+bases de uma só vez: as três primeiras chamadas de \code{all.equal} abaixo testam a regra nas
+cinco bases do vetor \code{a}.
+Como as potências de bases decimais são arredondadas, comparamos com \code{all.equal}, e não com
+\code{==}. Lembrete do Capítulo 3: \code{all.equal(a, b)} responde \code{TRUE} quando a diferença
+entre \code{a} e \code{b} é desprezível, isto é, menor que cerca de $1{,}5\times10^{-8}$ em
+relação ao tamanho dos números (essa margem se chama \textbf{tolerância}):
 
 <<c5_props, titulo="Conferindo propriedades">>=
 a <- c(0.5, 1.5, 2, 3.7, 10)
@@ -39,19 +56,30 @@ all.equal(a^3 * a^4, a^7)          # produto de mesma base
 all.equal((a^2)^3, a^6)            # potência de potência
 all.equal(a^(-2), 1 / a^2)         # expoente negativo
 all.equal(2^3 + 2^4, 2^7)          # a soma NÃO segue a regra
-abs(a^3 + a^4 - a^7) < 1e-9        # elemento a elemento
+abs(a^3 + a^4 - a^7) < 10^-9       # elemento a elemento
 @
 
-Quando os números diferem, \code{all.equal} não devolve \code{FALSE}: devolve um texto com a
-diferença relativa média. E ele dá uma única resposta para o vetor inteiro. Para saber
-elemento a elemento, compare a diferença com uma tolerância pequena, como em
-\code{abs(x - y) < 1e-9}; a última linha mostra que $a^3+a^4=a^7$ não vale para nenhuma das
-cinco bases.
+Os três primeiros \code{TRUE} dizem que as regras valem nas cinco bases. Na quarta linha, os
+números diferem, e \code{all.equal} não devolve \code{FALSE}: devolve o texto
+\code{"Mean relative difference: 4.333333"} (``diferença relativa média''). Ele mede a distância
+em relação ao primeiro número: $2^3+2^4=24$ e $2^7=128$, e $(128-24)/24\approx4{,}33$.
+
+O \code{all.equal} também dá uma única resposta para o vetor inteiro. Para saber elemento a
+elemento, compare a diferença com uma tolerância pequena, como em \code{abs(x - y) < 10\^{}-9};
+a última linha mostra que $a^3+a^4=a^7$ não vale para nenhuma das cinco bases.
 
 \subsection{Notação científica}
-Em notação científica, um número é escrito como $m\times10^e$, com $1\le|m|<10$: a massa de um
+Em notação científica, um número é escrito como $m\times10^e$, com $1\le|m|<10$ (o $m$ se chama
+\textbf{mantissa}, e o $e$, \textbf{expoente}): a massa de um
 próton, $1{,}7\times10^{-27}$ kg, vira \code{1.7e-27} no R, e a letra \code{e} se lê ``vezes 10
-elevado a''. O R aceita essa forma na entrada e a usa na saída quando ela é mais curta:
+elevado a''. O R aceita essa forma na entrada e a usa na saída quando ela é mais curta.
+
+\begin{definicao}[\ -- notação científica: \code{1e6}]
+No R, \code{2.5e3} quer dizer $2{,}5\times10^3=2500$: antes do \code{e} vem o número que
+multiplica, e depois dele, o expoente de 10. Assim, \code{1e6} é $10^6$ (um milhão) e \code{1e-9} é $10^{-9}$, o mesmo que \code{10\^{}-9}. Não há espaço nem \code{*} entre
+as partes. Na saída, o R escreve o sinal do expoente e dois algarismos: \code{1e+05} é $10^5$ e
+\code{1e-04} é $10^{-4}$.
+\end{definicao}
 
 <<c5_cientifica, titulo="Números grandes e pequenos">>=
 massa_proton <- 1.7e-27
@@ -65,10 +93,23 @@ format(1e-5, scientific = FALSE)
 format(2^60, scientific = FALSE)
 @
 
-O R escolhe a forma de cada saída comparando a largura das duas escritas: sozinhos,
-\code{100000} sai como \code{1e+05} e \code{0.0001} como \code{1e-04}, que são mais curtos. Num
-vetor, a escolha vale para todos os elementos de uma vez, e os três saíram por extenso, com as quatro casas decimais que o \code{0.0001} pede. A função \code{format(x, scientific = ...)} devolve um texto e
-força a forma: \code{TRUE} para a notação científica e \code{FALSE} para a escrita por extenso.
+A primeira saída, \code{9.444444e-31}, se lê $9{,}444444\times10^{-31}$. O R escolhe a forma de
+cada saída comparando a largura das duas escritas. A segunda saída, \code{1000000 6020}, sai
+por extenso porque, num vetor, o R escolhe uma forma só para os dois números. Sozinhos, \code{100000} sai como
+\code{1e+05} e \code{0.0001} como \code{1e-04}, que são mais curtos. Num vetor, a escolha vale
+para todos os elementos de uma vez, e os três saíram por extenso, com as quatro casas decimais
+que o \code{0.0001} pede.
+
+\begin{definicao}[\ -- \code{format(x, scientific = ...)}]
+\code{format} transforma o número \code{x} num texto e deixa você escolher a forma: com
+\code{scientific = TRUE}, sai em notação científica; com \code{scientific = FALSE}, sai por
+extenso. O número guardado não muda; só o texto mostrado.
+\end{definicao}
+
+As três últimas saídas estão entre aspas porque são textos. Em \code{"1.234568e+08"}, o
+\code{format} mostrou 7 algarismos significativos, o padrão do R, e por isso arredondou
+123456789. O \code{"0.00001"} é \code{1e-5} por extenso, e \code{2\^{}60} aparece com todos os
+19 algarismos.
 
 \begin{atento}
 O \code{paste} e o \code{paste0} seguem a mesma regra: \code{paste0("R\$ ", 100000)} dá
@@ -107,22 +148,52 @@ cola todos os elementos de \code{x} num único texto, pondo entre eles o que vie
 daria \code{"1-1-0"}.
 \end{definicao}
 
-Para 13, os restos saem na ordem 1, 0, 1, 1, e o \code{rev} os põe na ordem de leitura:
-\code{"1101"}. A \code{dec\_para\_bin} recebe um número natural de cada vez e devolve um texto,
-não um número.
+Linha a linha: o 0 é tratado à parte, porque com ele o \code{while} nem começaria;
+\code{numeric(0)} (Capítulo 4) cria o vetor vazio que vai receber os bits; a cada volta, o
+\code{c(bits, n \%\% 2)} junta o resto ao fim do vetor, e o \code{n \%/\% 2} guarda o quociente
+para a volta seguinte. Para 13, as voltas são estas:
+
+\begin{center}
+\begin{tabular}{cccc}
+\textbf{volta} & \textbf{n} & \textbf{n \%\% 2 (bit)} & \textbf{n \%/\% 2 (novo n)} \\
+1 & 13 & 1 & 6 \\
+2 & 6 & 0 & 3 \\
+3 & 3 & 1 & 1 \\
+4 & 1 & 1 & 0 \\
+\end{tabular}
+\end{center}
+
+Os restos saem na ordem 1, 0, 1, 1, e o \code{rev} os põe na ordem de leitura: \code{"1101"}. A
+saída tem quatro textos entre aspas, um para cada número: a \code{dec\_para\_bin} recebe um
+número natural de cada vez e devolve um texto, não um número.
 
 \subsubsection{Do binário ao decimal}
-O caminho de volta já existe pronto: \code{strtoi(texto, base = b)} lê um texto escrito na base
-\code{b} e devolve o número. Também dá para somar as potências de 2 com os bits num vetor:
+O caminho de volta já existe pronto no R.
+
+\begin{definicao}[\ -- \code{strtoi(texto, base = b)}]
+\code{strtoi} lê um número escrito como \code{texto} (entre aspas) na base \code{b} e devolve o
+valor dele em decimal. A base vai de 2 a 36; acima de 10, as letras fazem o papel dos algarismos
+(\code{A} vale 10, \code{B} vale 11…). A base 8 se chama \textbf{octal}, e a base 16,
+\textbf{hexadecimal}. Um algarismo que não existe na base dá \code{NA}.
+\end{definicao}
+
+Também dá para fazer a conta à mão, somando as potências de 2 que têm bit 1:
 
 <<c5_bin_dec, titulo="Do binário ao decimal">>=
 strtoi("1101", base = 2)
 c(strtoi("11111111", base = 2), strtoi("777", base = 8), strtoi("FF", base = 16))
+strtoi("102", base = 2)            # NA: o 2 não é algarismo binário
 bits <- c(1, 1, 0, 1)
 pesos <- 2^((length(bits) - 1):0)  # 8 4 2 1
 sum(bits * pesos)
 strtoi(dec_para_bin(2026), base = 2)   # ida e volta
 @
+
+A segunda saída diz que \code{"11111111"} em binário, \code{"777"} em octal e \code{"FF"} em
+hexadecimal valem 255, 511 e 255. Na conta à mão, \code{(length(bits) - 1):0} é \code{3:0}, e
+\code{2\^{}(3:0)} dá os pesos \code{8 4 2 1}; \code{bits * pesos} multiplica posição a posição
+(\code{8 4 0 1}) e o \code{sum} soma: 13. A última linha converte 2026 para binário e de volta,
+e chega ao mesmo número.
 
 As bases 8 (octal) e 16 (hexadecimal) agrupam os bits de 3 em 3 ou de 4 em 4; na base 16, os
 algarismos de 10 a 15 são as letras de \code{A} a \code{F}, e \code{"FF"} vale 255, o mesmo que
@@ -136,9 +207,11 @@ vermelho 255, verde 128, azul 0). Um arquivo de 1 KiB tem $2^{10}=1024$ bytes.
 
 \subsection{Ponto flutuante por dentro}
 Um número real é guardado em binário, num formato parecido com a notação científica, com 53
-bits de mantissa. O 0,1 é uma dízima periódica em binário e precisa ser arredondado para caber.
-Com \code{sprintf("\%.20f", x)} (o \code{\%.20f} pede 20 casas decimais), vemos o valor
-realmente guardado:
+bits para a mantissa (os algarismos do número). O 0,1 é uma dízima periódica em binário e precisa ser arredondado para caber.
+Para ver o valor realmente guardado, use o \code{sprintf} do Capítulo 3 com muitas casas: o
+marcador \code{\%.20f} pede 20 casas decimais (e \code{\%.0f}, nenhuma). Como sempre com o
+\code{sprintf}, o resultado é um texto. No bloco, o corpo do \code{for} cabe num único comando,
+e por isso as chaves foram omitidas, como no Capítulo 4:
 
 <<c5_sprintf, titulo="O valor guardado de verdade">>=
 sprintf("%.20f", c(0.1, 0.25, 0.3))
@@ -148,8 +221,11 @@ x == 1                             # FALSE: os arredondamentos se acumularam
 sprintf("%.20f", x)
 @
 
-O 0,25 é $2^{-2}$ e cabe exato; o 0,1 e o 0,3 não. Somar 0,1 dez vezes acumula dez
-arredondamentos e dá um pouco menos que 1, por isso o \code{==} responde \code{FALSE}.
+Na primeira saída, o 0,1 guardado é \code{0.10000000000000000555}, um pouco mais que 0,1, e o
+0,3 é \code{0.29999999999999998890}, um pouco menos. O 0,25 é $2^{-2}$ e cabe exato. O
+\code{for} de uma linha só soma 0,1 dez vezes: são dez
+arredondamentos acumulados, e o total \code{0.99999999999999988898} fica um pouco abaixo de 1. Por
+isso o \code{==} responde \code{FALSE}.
 
 \begin{definicao}[\ -- \code{.Machine} e o operador \code{\$}]
 \code{.Machine} guarda, sob vários nomes, os limites numéricos do computador em que o R roda. O
@@ -166,7 +242,9 @@ inteiro do tipo \code{integer}.
 2^53 + 1 == 2^53                   # acima de 2^53, nem todo inteiro cabe
 @
 
-O \code{double.eps} vale $2^{-52}\approx2{,}22\times10^{-16}$. Por isso a precisão de um
+A saída \code{2.220446e-16} mostra que o \code{double.eps} vale
+$2^{-52}\approx2{,}22\times10^{-16}$. Somado a 1, ele ainda muda o resultado (\code{FALSE} na
+segunda linha); a metade dele se perde (\code{TRUE} na terceira). Por isso a precisão de um
 \code{double} é de uns 15 a 16 algarismos significativos, e acima de $2^{53}$ a soma de 1 se perde. O \code{integer.max} é
 $2^{31}-1=2\,147\,483\,647$, porque o tipo \code{integer} usa 32 bits, um deles para o sinal.
 
@@ -177,8 +255,8 @@ denominador é potência de 2, como 0,25 e 0,125.
 \end{atento}
 
 \begin{conexao}
-Muitas funções de estatística do R escrevem \code{p-value < 2.2e-16} quando o resultado é
-menor do que conseguem mostrar: esse limite é o \code{.Machine\$double.eps}. Valores menores
+Muitas funções de estatística do R escrevem \code{< 2.2e-16} no lugar de um número muito
+pequeno (o chamado valor-p), quando o resultado é menor do que conseguem mostrar: esse limite é o \code{.Machine\$double.eps}. Valores menores
 que ele, ao lado de 1, simplesmente não aparecem.
 \end{conexao}
 
@@ -194,9 +272,19 @@ c(sign(-8), sign(0), sign(5))      # o sinal: -1, 0 ou 1
 sign(-8) * abs(-8)^(1/3)           # a raiz cúbica de -8
 @
 
-Com base negativa, o R não calcula expoente fracionário e devolve \code{NaN}, mesmo quando a raiz
-existe. A saída é separar o sinal: \code{sign(x)} dá $-1$, 0 ou 1, e a raiz é calculada sobre
-\code{abs(x)}. A função \code{raiz} junta a regra e a proteção contra o caso sem raiz real:
+As três primeiras raízes saem exatas: 2, 3 e 4. Mas, com base negativa, o R não calcula expoente
+fracionário e devolve \code{NaN} (``não é um número''), mesmo quando a raiz existe. A saída é
+separar o sinal do tamanho do número.
+
+\begin{definicao}[\ -- \code{sign(x)} e \code{abs(x)}]
+\code{sign(x)} devolve o sinal de \code{x}: $-1$ se for negativo, 0 se for zero e 1 se for
+positivo. \code{abs(x)} (Capítulo 1) devolve o valor sem o sinal. Para qualquer número,
+\code{sign(x) * abs(x)} é o próprio \code{x}. Os dois são vetorizados.
+\end{definicao}
+
+Na última linha do bloco, a raiz cúbica é tirada de \code{abs(-8)}, que é 8, e dá 2; o
+\code{sign(-8)}, que vale $-1$, devolve o sinal: $-2$. Isso só é correto com índice ímpar. A
+função \code{raiz} junta a regra e a proteção contra o caso sem raiz real:
 
 <<c5_raiz, titulo="A função raiz()">>=
 raiz <- function(x, n) {
@@ -212,17 +300,28 @@ raiz(c(27, -27, 32, 16), c(3, 3, 5, 4))   # vetorizada, como o ^
 \begin{definicao}[\ -- \code{stop}]
 \code{stop("mensagem")} interrompe a função na hora e mostra a mensagem como erro. Use-o para
 recusar entradas inválidas em vez de devolver um resultado sem sentido: \code{raiz(-16, 4)} para
-com o erro \code{raiz de índice par de número negativo}, e o resto da função não roda.
+com o erro \code{raiz de índice par de número negativo}, precedido da chamada que falhou
+(\code{Error in raiz(-16, 4) :}), e o resto da função não roda.
 \end{definicao}
 
-O \code{any} permite que \code{x} e \code{n} sejam vetores: a função para se \textbf{algum} par
-for inválido. Como no resto do capítulo, as raízes também são arredondadas:
+O teste do \code{if} lê-se assim: \code{x < 0} pergunta se a base é negativa, e
+\code{n \%\% 2 == 0}, se o índice é par (resto 0 na divisão por 2); o \code{\&} exige as duas
+coisas. Como \code{x} e \code{n} podem ser vetores, o teste dá um \code{TRUE} ou \code{FALSE}
+por par, e o \code{any} faz a função parar se \textbf{algum} par for inválido. Na segunda chamada,
+os pares são $(27;\,3)$, $(-27;\,3)$, $(32;\,5)$ e $(16;\,4)$, e a saída \code{3 -3 2 2} traz
+uma raiz para cada par. A \code{raiz} volta no Capítulo 12.
+
+Como no resto do capítulo, as raízes também são arredondadas:
 
 <<c5_raiz_igual, titulo="Raízes e o ==">>=
 raiz(64, 3) == 4
 sprintf("%.20f", raiz(64, 3))
 round(raiz(64, 3)) == 4            # arredondar resolve quando a raiz é inteira
 @
+
+A raiz cúbica de 64 guardada é \code{3.99999999999999955591}, um pouco menos que 4, e o
+\code{==} responde \code{FALSE}. O \code{round} leva o valor ao inteiro mais próximo, e aí a
+comparação dá \code{TRUE}. Isso só vale quando se sabe que a raiz é inteira.
 
 \subsubsection{Propriedades e racionalização conferidas}
 Propriedades dos radicais e racionalizações viram comparações numéricas. Racionalizar troca uma
@@ -236,6 +335,11 @@ all.equal(1 / sqrt(2), sqrt(2) / 2)
 all.equal(1 / (sqrt(3) - 1), (sqrt(3) + 1) / 2)   # com o conjugado
 all.equal(1 / raiz(3, 3), raiz(9, 3) / 3)         # completando o índice
 @
+
+Na segunda linha, \code{5 7} mostra que $\sqrt{9+16}=5$ é diferente de $\sqrt9+\sqrt{16}=7$; as
+outras quatro linhas dão \code{TRUE}. Na última, ``completar o índice'' é multiplicar em cima e
+embaixo por $\sqrt[3]{3^2}$, para a raiz cúbica sumir do denominador: $\frac1{\sqrt[3]3}$ vira
+$\frac{\sqrt[3]9}3$.
 
 A conferência numérica não substitui a conta, mas pega na hora um sinal trocado ou um índice
 errado: se as duas formas não fossem iguais, \code{all.equal} mostraria a diferença.
@@ -286,7 +390,7 @@ resultado com \code{sprintf("\%.20f", ...)} e explique a diferença.
 Escreva \code{eh\_potencia(x, n)}, que diz se \code{x} é uma potência $n$-ésima exata de um
 inteiro: arredonde \code{raiz(x, n)} e eleve de volta. Esperado: \code{TRUE} para 64 e 3,
 \code{FALSE} para 50 e 2, \code{TRUE} para $-125$ e 3. Com um \code{for}, liste os cubos perfeitos
-de 1 a 1000 (esperado: 10 números, de 1 a 1000).
+de 1 a 1000 (esperado: 10 números, de $1=1^3$ a $1000=10^3$).
 \end{desafio}
 
 \begin{desafio}

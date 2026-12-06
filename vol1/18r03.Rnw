@@ -1,12 +1,14 @@
+\precisa{20\baselineskip}
 \respcap{3}{Conjuntos numéricos e tipos de dados}
 \resp{3.1}
 <<r03_1, titulo="Tipo e classe">>=
-descreve <- function(x) paste(typeof(x), class(x), sep = " / ")
+descreve <- function(x) {
+  paste(typeof(x), class(x), sep = " / ")
+}
 c(descreve(5), descreve(5L), descreve(1:3))
 c(descreve(7L / 2L), descreve(7L %/% 2L), descreve(c(2L, 3.5)))
 @
-São inteiros \code{5L}, \code{1:3} e \code{7L \%/\% 2L}. A divisão \code{/} sempre devolve double,
-e um vetor que mistura os dois tipos vira double.
+São inteiros \code{5L}, \code{1:3} e \code{7L \%/\% 2L}; a \code{/} sempre dá double, e a mistura também.
 
 \resp{3.2}
 <<r03_2, titulo="as.integer e floor">>=
@@ -81,7 +83,8 @@ c(sum(is.na(vendas)), round(100 * sum(is.na(vendas)) / length(vendas), 1))   # (
 mean(vendas[!is.na(vendas)])                          # (c)
 vendas[!is.na(vendas) & vendas > 100]                 # (d)
 @
-Com um valor desconhecido, a média também é desconhecida. Sem o \code{!is.na(vendas) \&}, o filtro
+Com um valor desconhecido, a média também é desconhecida. Em (b), o \code{c} junta a contagem e
+a porcentagem num vetor só, e o \code{2} aparece como \code{2.0} para se alinhar ao \code{28.6}. Sem o \code{!is.na(vendas) \&}, o filtro
 do item (d) devolveria \code{NA} nas posições sem registro.
 
 \resp{3.8}
@@ -151,7 +154,7 @@ sum(centavos) == 375L
 troco <- 500L - sum(centavos)                         # (d)
 sprintf("R$ %.2f", troco / 100)
 @
-Em (a), a soma dá 3.7499999999999996 com 17 algarismos: o erro de ponto flutuante faz o
+Em (a), a soma dá \code{3.7499999999999996} com 17 algarismos: o erro de ponto flutuante faz o
 \code{==} dar \code{FALSE}, e o \code{all.equal} aceita a diferença.
 \code{1.15 * 100} é guardado como \code{114.99999\dots} e \code{2.3 * 100} como
 \code{229.99999\dots}; o \code{as.integer} corta para 114 e 229.

@@ -1,6 +1,6 @@
 % =====================================================================
 \parte{III}{Funções e sistemas}
-\capitulo{Funções I e gráficos}{Funções vetorizadas, domínio com NaN e is.nan, abs e ifelse, retas a partir de dois pontos, vértice com optimize e gráficos com plot, points, lines, text, legend e par}
+\capitulo{Funções I e gráficos}{Funções vetorizadas, domínio com NaN e is.nan, abs e ifelse, retas a partir de dois pontos, vértice com optimize e gráficos com plot, points, lines, text, legend e par, salvos com png e dev.off}
 
 Uma função matemática é uma regra que transforma cada entrada numa saída, e é exatamente isso que
 uma \code{function} do R faz. Neste capítulo você vai escrever funções matemáticas que trabalham
@@ -9,10 +9,16 @@ com vetores de uma vez, conferir o domínio pelo código, montar funções por p
 \code{optimize} e desenhar tudo isso com as ferramentas de gráfico do R.
 
 \subsection{Funções matemáticas como funções do R}
-Uma função associa a cada $x$ do domínio um \textbf{único} valor $f(x)$. No R, uma função escrita
-só com operações vetorizadas (\code{+}, \code{*}, \code{\^{}}, \code{sqrt}\dots) é
-\textbf{vetorizada}: recebe um vetor de entradas e devolve o vetor de saídas, do mesmo tamanho,
-sem laço nenhum.
+Uma função associa a cada $x$ do domínio um \textbf{único} valor $f(x)$. No R, ela vira uma
+\code{function} de um argumento, e a conta fica igual à da fórmula.
+
+\begin{definicao}[\ -- função vetorizada]
+Uma função é \textbf{vetorizada} quando recebe um vetor inteiro e devolve um vetor do mesmo
+tamanho, com uma saída para cada entrada, sem laço nenhum. Toda função escrita só com operações
+que já trabalham posição por posição (\code{+}, \code{-}, \code{*}, \code{/}, \code{\^{}},
+\code{sqrt}, \code{abs}\dots) é vetorizada automaticamente. Exemplo: com
+\code{f <- function(x) x\^{}2}, a chamada \code{f(1:3)} dá \code{1 4 9}.
+\end{definicao}
 
 <<c9_conceito, titulo="Uma função vetorizada e o teste de ser função">>=
 f <- function(x) x^2 - 4*x + 3       # f(x) = x² - 4x + 3
@@ -26,9 +32,18 @@ eh_funcao(x, f(x))
 eh_funcao(c(0, 0, 1, -1), c(1, -1, 0, 0))   # pontos da circunferência x² + y² = 1
 @
 
-A \code{eh\_funcao} é o teste da reta vertical em código: para cada valor distinto de \code{x}, ela
-conta quantos \code{y} diferentes aparecem. Na circunferência, o $x=0$ vem com $y=1$ e com $y=-1$,
-e por isso ela não é gráfico de uma função de $x$. Se dois pontos de uma ``reta'' têm o mesmo
+A saída \code{\#\# [1] 8 3 0 -1 0} traz os cinco valores de $f$, na ordem das cinco
+entradas: $f(-1)=8$, $f(0)=3$ e assim por diante. Como \code{f(x)} é um vetor, \code{f(x) < 0} é
+um vetor lógico, e o filtro \code{x[f(x) < 0]} (Capítulo 2) guarda os $x$ em que $f$ é negativa:
+1,5, 2 e 2,5.
+
+A \code{eh\_funcao} é o teste da reta vertical em código. O \code{unique(x)} (Capítulo 2) lista
+cada valor de \code{x} uma vez só; para cada um deles, chamado \code{k}, o \code{y[x == k]} pega
+os \code{y} que aparecem com esse \code{k}, e \code{length(unique(...)) == 1} confere que há um só.
+O \code{sapply} (Capítulo 7) repete esse teste para cada \code{k}, e o \code{all} exige
+\code{TRUE} em todos. Na primeira chamada, com os pontos de $f$, a resposta é \code{TRUE}: cada
+$x$ tem um só $y$. Na circunferência, o $x=0$ vem com $y=1$ e com $y=-1$; por isso a resposta
+é \code{FALSE}: ela não é gráfico de uma função de $x$. Se dois pontos de uma ``reta'' têm o mesmo
 $x$, ela é vertical e também não é função.
 
 \subsection{Domínio: NaN, Inf e is.nan}
@@ -38,10 +53,23 @@ dá \code{Inf} e a raiz de negativo dá \code{NaN} com o aviso ``NaNs produzidos
 Uma função pode trocar os valores proibidos por \code{NaN} antes da conta, com \code{ifelse}.
 
 \begin{definicao}[\ -- \code{ifelse} e \code{is.nan}]
-\code{ifelse(teste, sim, nao)} percorre o vetor lógico \code{teste} e, em cada posição, pega o
-valor de \code{sim} (se \code{TRUE}) ou de \code{nao} (se \code{FALSE}). \code{is.nan(x)} dá
-\code{TRUE} só para \code{NaN}; \code{is.na(x)} dá \code{TRUE} para \code{NaN} e para \code{NA}.
+\code{ifelse(teste, sim, nao)} escolhe valores posição por posição: \code{teste} é um vetor
+lógico; onde ele dá \code{TRUE}, o resultado pega o valor de \code{sim} naquela posição, e onde dá
+\code{FALSE}, o de \code{nao}. Se \code{sim} ou \code{nao} for um valor só, ele é repetido para
+todas as posições. \code{is.nan(x)} dá \code{TRUE} só para \code{NaN}; \code{is.na(x)} dá
+\code{TRUE} para \code{NaN} e para \code{NA} (Capítulo 3).
 \end{definicao}
+
+<<c9_ifelse, titulo="ifelse escolhe, is.nan reconhece">>=
+v <- c(4, -1, 9)
+ifelse(v >= 0, "dentro", "fora")     # um texto para cada posição
+ifelse(v >= 0, v, NaN)               # troca só os negativos por NaN
+is.nan(c(NaN, NA, Inf, 2))           # só o NaN dá TRUE
+@
+
+O teste \code{v >= 0} dá \code{TRUE FALSE TRUE}; por isso a 2ª posição sai \code{"fora"} na
+primeira linha e \code{NaN} na segunda, e as outras ficam com o valor de \code{sim}. Note que o
+\code{is.nan} não reconhece o \code{Inf}: infinito é um número, e precisa de outro teste.
 
 <<c9_dominio, titulo="Valores fora do domínio viram NaN">>=
 h <- function(x) 1 / (x - 2)
@@ -60,9 +88,14 @@ is.nan(c(NA, NaN, 1))
 @
 
 O \code{sqrt(NaN)} devolve \code{NaN} sem aviso: por isso a troca é feita \emph{dentro} do
-\code{sqrt}. Em $g(x)=1/\sqrt{x^2-1}$, os pontos $x=\pm1$ dão $1/0$, ou seja, \code{Inf}, e os de
-$-0{,}5$ a $0{,}5$ dão \code{NaN}; a \code{no\_dominio} descarta os dois casos, e a grade mostra
-$D=(-\infty,-1)\cup(1,+\infty)$.
+\code{sqrt}, e \code{r(-2)} sai \code{NaN} sem mensagem nenhuma. A \code{no\_dominio} recebe uma
+função e uma grade e devolve um vetor lógico: \code{!is.nan(v)} descarta os \code{NaN} (o
+\code{!} inverte, Capítulo 2), e \code{abs(v) < Inf} descarta \code{Inf} e \code{-Inf}, porque
+o \code{abs} os transforma em \code{Inf}, que não é menor que \code{Inf}. Em
+$g(x)=1/\sqrt{x^2-1}$, os pontos $x=\pm1$ dão $1/0$, ou seja, \code{Inf}, e os de $-0{,}5$ a
+$0{,}5$ dão \code{NaN}; sobram $-2$, $-1{,}5$, $1{,}5$ e 2, e a grade mostra
+$D=(-\infty,-1)\cup(1,+\infty)$. As duas últimas linhas comparam os testes: o \code{NA} é
+\code{TRUE} no \code{is.na}, mas \code{FALSE} no \code{is.nan}.
 
 \begin{atento}
 \code{ifelse(x >= -1, sqrt(x + 1), NaN)} ainda mostra o aviso: o \code{ifelse} calcula
@@ -71,9 +104,9 @@ proibida, e não a saída.
 \end{atento}
 
 \subsection{Módulo e funções definidas por partes}
-O módulo $|x|$ é a distância de $x$ até 0: vale $x$ se $x\ge0$ e $-x$ se $x<0$. O R já tem
-\code{abs}, mas a definição por partes vira código com \code{ifelse}, e o mesmo molde serve para
-qualquer função com várias regras.
+O módulo $|x|$ é a distância de $x$ até 0: vale $x$ se $x\ge0$ e $-x$ se $x<0$. O R já tem a
+\code{abs} (Capítulo 1), que tira o sinal de menos de cada elemento; a definição por partes vira
+código com \code{ifelse}, e o mesmo molde serve para qualquer função com várias regras.
 
 <<c9_modulo, titulo="abs, ifelse e o erro absoluto médio">>=
 abs(c(-5, 0, 5))
@@ -88,9 +121,14 @@ prev <- c(11, 12, 7, 16)
 mean(abs(real - prev))               # erro absoluto médio (MAE)
 @
 
+O \code{TRUE} confirma que a \code{modulo} e a \code{abs} dão o mesmo resultado em toda a grade.
+Como \code{abs(x - 2)} é a distância de \code{x} até 2, o filtro \code{abs(x - 2) < 1} guarda os
+pontos da grade entre 1 e 3 (sem as pontas): 1,5, 2 e 2,5.
+
 Um \code{ifelse} dentro do outro dá três partes: abaixo de 0 a função \code{p} vale 0, entre 0 e
-1 vale o próprio $x$, e acima de 1 vale 1. O \code{ifelse} decide posição por posição, por isso
-funciona com um vetor inteiro.
+1 vale o próprio $x$, e acima de 1 vale 1. Leia de fora para dentro: se \code{x < 0}, 0; se não,
+o segundo \code{ifelse} decide entre \code{x} e 1. O \code{ifelse} decide posição por posição,
+por isso funciona com um vetor inteiro: \code{p(c(-2, 0.3, 5))} dá \code{0.0 0.3 1.0}.
 
 \begin{atento}
 Uma função com \code{if (x >= 0) x else -x} funciona para um número, mas não para um vetor: o
@@ -107,8 +145,8 @@ modelos. Acima, as previsões erram 1, 0, 2 e 1, e o MAE é 1.
 \subsection{Função afim a partir de dois pontos}
 A função afim $f(x)=ax+b$ tem como gráfico uma reta: $a$ é a taxa de variação e $b$ o valor em
 $x=0$. Dois pontos bastam para achar $a$ e $b$. A função pode devolver os coeficientes, num vetor
-com nomes, ou a própria reta, uma função pronta para usar com qualquer valor de $x$. As duas fazem a mesma
-conta; o que muda é o tipo do resultado.
+com nomes, ou a própria reta, uma função pronta para usar com qualquer valor de $x$. As duas
+fazem a mesma conta; o que muda é o tipo do resultado.
 
 <<c9_afim, titulo="Coeficientes e reta a partir de dois pontos">>=
 coef_afim <- function(x1, y1, x2, y2) {
@@ -126,24 +164,33 @@ c2f(c(-40, 25, 37))
 uniroot(c2f, c(-100, 100))$root      # o zero da reta
 @
 
-Os pontos $(1;\,5)$ e $(3;\,11)$ dão $f(x)=3x+2$. A \code{reta} devolve uma \code{function}, que
-fica guardada em \code{c2f} e é usada como qualquer outra: $-40$\,°C são $-40$\,°F e 37\,°C são
-98,6\,°F. Como \code{c2f} é uma função, ela pode ir direto para o \code{uniroot} (Capítulo 7): a
-reta corta o eixo em $-17{,}78$\,°C, a temperatura que vale 0\,°F.
+Os pontos $(1;\,5)$ e $(3;\,11)$ dão $f(x)=3x+2$: a saída do \code{coef\_afim} é um vetor com
+nomes, e cada nome (\code{a}, \code{b}) aparece em cima do seu valor (3 e 2). A \code{reta} faz a
+mesma conta, mas a última linha dela é uma \code{function}: é isso que ela devolve. Essa função
+nova fica guardada em \code{c2f} e é usada como qualquer outra; ela se lembra dos \code{a} e
+\code{b} calculados quando foi criada. Pela saída, $-40$\,°C são $-40$\,°F e 37\,°C são
+98,6\,°F.
+
+Como \code{c2f} é uma função, ela pode ir direto para o \code{uniroot}, que procura num intervalo
+o $x$ em que a função vale zero (Capítulo 7): a reta corta o eixo em $-17{,}78$\,°C, a
+temperatura que vale 0\,°F.
 
 \subsection{Função quadrática: o vértice com optimize}
 O gráfico de $f(x)=ax^2+bx+c$ ($a\neq0$) é uma parábola; o vértice, em $x_v=-b/(2a)$, é o ponto
 de mínimo se $a>0$ e de máximo se $a<0$. O R acha esse ponto sem fórmula nenhuma.
 
 \begin{definicao}[\ -- \code{optimize}]
-\code{optimize(f, c(a, b))} procura o mínimo de \code{f} no intervalo $[a,b]$ e devolve dois
-valores: \code{\$minimum} (o $x$) e \code{\$objective} (o $f(x)$). Com \code{maximum = TRUE},
-procura o máximo, e o $x$ fica em \code{\$maximum}.
+\code{optimize(f, c(a, b))} procura o ponto mais baixo da função \code{f} no intervalo $[a,b]$.
+Ela devolve um resultado com duas partes, lidas com \code{\$} (como em
+\code{.Machine\$double.eps}, Capítulo 5): \code{\$minimum} é o $x$ do mínimo e
+\code{\$objective} é o valor $f(x)$ nesse ponto. Com \code{maximum = TRUE}, ela procura o ponto
+mais alto, e o $x$ passa a se chamar \code{\$maximum}.
 \end{definicao}
 
 <<c9_vertice, titulo="O vértice com optimize, conferido">>=
 f <- function(x) x^2 - 4*x + 3
 o <- optimize(f, c(-10, 10))         # mínimo no intervalo [-10, 10]
+o                                    # as duas partes do resultado
 c(o$minimum, o$objective)
 c(xv = -(-4) / (2 * 1), yv = f(2))   # conferência com os coeficientes
 raizes_2grau(1, -4, 3)               # Capítulo 7
@@ -153,14 +200,21 @@ c(o$maximum, o$objective)
 optimize(f, c(3, 10))$minimum        # o vértice fora do intervalo
 @
 
-A parábola $x^2-4x+3$ tem vértice $(2;\,-1)$ e raízes 1 e 3; o objeto lançado com
+Ao mostrar \code{o} inteiro, o R escreve o nome de cada parte (\code{\$minimum},
+\code{\$objective}) e, embaixo, o valor dela. A linha seguinte junta as duas partes num vetor:
+o vértice de $x^2-4x+3$ é $(2;\,-1)$, igual ao da conta com $-b/(2a)$. A \code{raizes\_2grau},
+criada no Capítulo 7, devolve as raízes reais de $ax^2+bx+c$ em ordem crescente (ou um vetor
+vazio, se não houver nenhuma): aqui, 1 e 3. Com \code{maximum = TRUE}, o objeto lançado com
 $h(t)=-5t^2+20t$ alcança no máximo 20\,m, no instante 2\,s.
 
 \begin{atento}
 O \code{optimize} só procura dentro do intervalo dado: em $[3,10]$, o mínimo de \code{f} fica na
 ponta, e ele devolve 3,000068, perto da borda. Além disso, a resposta é aproximada: confira com
-\code{round} ou com \code{all.equal(x, 3, tolerance = 1e-3)}, nunca com \code{==}. A tolerância
-padrão do \code{all.equal} é bem mais apertada, e com ela a comparação de 3,000068 com 3 falha.
+\code{round} ou com \code{all.equal(x, 3, tolerance = 1e-3)}, nunca com \code{==}. O argumento
+\code{tolerance} é a diferença relativa máxima aceita entre os dois valores: com
+\code{tolerance = 1e-3} (0,001), 3,000068 e 3 contam como iguais. Sem ele, o limite é de cerca de
+$1{,}5\times10^{-8}$, e o \code{all.equal} devolve um texto (\code{"Mean relative difference:
+..."}) em vez de \code{TRUE}.
 \end{atento}
 
 \begin{conexao}
@@ -170,9 +224,44 @@ faz essa busca por força bruta, e o Capítulo 11 resolve o mesmo problema de fo
 \end{conexao}
 
 \subsection{Gráficos em camadas}
-Um gráfico no R é feito em camadas: \code{plot} abre a figura, e \code{lines}, \code{points},
-\code{abline}, \code{text} e \code{legend} desenham por cima dela. \code{plot(x, y)} marca os
-pontos $(x_i;\,y_i)$; \code{lines(x, y)} liga os pontos com segmentos.
+Um gráfico no R é feito em camadas, como desenhos em folhas transparentes empilhadas: um comando
+abre a figura, e os seguintes desenham por cima dela, sem apagar o que já estava lá.
+
+\begin{definicao}[\ -- \code{plot}, \code{lines} e \code{points}]
+\code{plot(x, y)} abre um gráfico novo e marca os pontos $(x_i;\,y_i)$: \code{x} e \code{y} são
+vetores do mesmo tamanho. \code{lines(x, y)} liga pontos com segmentos e \code{points(x, y)}
+marca pontos, os dois \emph{por cima} do gráfico que já está aberto. O \code{abline}
+(Capítulo 8) também desenha por cima: \code{h =} dá uma reta horizontal e \code{v =}, uma
+vertical. \code{text(x, y, "rótulo")} escreve um texto na posição $(x;\,y)$.
+\end{definicao}
+
+\precisa{20\baselineskip}
+Todos esses comandos aceitam argumentos com nome que mudam a aparência do desenho. Os mais usados
+no guia:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X l}
+\toprule
+\bfseries Argumento & \bfseries O que controla & \bfseries Exemplo\\\midrule
+\code{type} & no \code{plot}: \code{"p"} pontos (o padrão), \code{"l"} linha, \code{"b"} os dois &
+  \code{type = "l"}\\
+\code{col} & cor: um nome (\code{"red"}, \code{"gray60"}) ou um código \code{"\#RRGGBB"} &
+  \code{col = "red"}\\
+\code{lwd} & espessura da linha (1 é o padrão) & \code{lwd = 2}\\
+\code{lty} & tipo de linha: 1 contínua, 2 tracejada, 3 pontilhada & \code{lty = 2}\\
+\code{pch} & símbolo dos pontos: 1 círculo vazio (o padrão), 19 círculo cheio, 17 triângulo &
+  \code{pch = 19}\\
+\code{cex} & tamanho do símbolo ou do texto (1 é o normal) & \code{cex = 0.8}\\
+\code{main}, \code{xlab}, \code{ylab} & título do gráfico, do eixo $x$ e do eixo $y$ &
+  \code{main = "Notas"}\\
+\code{xlim}, \code{ylim} & faixa mostrada em cada eixo, como \code{c(menor, maior)} &
+  \code{ylim = c(0, 10)}\\
+\code{pos} & no \code{text}: 1 abaixo do ponto, 2 à esquerda, 3 acima, 4 à direita &
+  \code{pos = 1}\\
+\code{bty} & no \code{legend}: \code{"n"} tira a moldura & \code{bty = "n"}\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 <<c9_plot, fig.height=2.3, out.width="0.72\\linewidth", titulo="Dispersão, reta e rótulo">>=
 horas <- 1:8                                     # horas de estudo
@@ -185,12 +274,26 @@ abline(h = 6, col = "gray60")
 text(2, 6.5, "nota mínima", col = "gray40", cex = 0.8)
 @
 
-Os argumentos que mais aparecem: \code{col} (cor), \code{lwd} (espessura da linha), \code{lty}
-(tipo: 1 contínua, 2 tracejada, 3 pontilhada), \code{pch} (símbolo: 19 é um círculo cheio, 17 um
-triângulo), \code{cex} (tamanho), \code{main}, \code{xlab} e \code{ylab} (títulos), \code{xlim}
-e \code{ylim} (limites dos eixos). Para desenhar uma função, calcule-a numa grade fina e use
-\code{plot} com \code{type = "l"}, que liga os pontos (\code{"b"} mostra pontos e linhas);
-\code{points} marca pontos especiais e \code{legend} identifica cada camada.
+Leia o bloco camada por camada. O \code{plot} abre o gráfico com os 8 pontos, em círculos cheios
+(\code{pch = 19}) verde-escuros, com o eixo $y$ indo de 0 a 10 e os três títulos. O código
+\code{"\#2F5D50"} dá a cor pela mistura de vermelho, verde e azul, dois símbolos de 0 a 9 e de A a
+F para cada um (de 00 a FF); um nome como \code{"gray60"} (um cinza) também serve. O
+\code{lines} desenha, tracejada
+e mais grossa, a reta que passa pelo primeiro e pelo último ponto, criada com a \code{reta} da
+seção anterior. O \code{abline(h = 6)} marca a nota 6, e o \code{text} escreve ``nota mínima''
+um pouco acima dela, em letra menor (\code{cex = 0.8}).
+
+Para desenhar uma função, calcule-a numa grade fina e use \code{plot} com \code{type = "l"}: os
+pontos ficam tão próximos que os segmentos parecem uma curva. Em seguida, \code{points} marca os
+pontos especiais e \code{legend} identifica cada camada.
+
+\begin{definicao}[\ -- \code{legend}]
+\code{legend(posição, legend = textos, ...)} desenha a caixa que diz o que é cada camada. A
+posição é uma palavra como \code{"top"}, \code{"topleft"}, \code{"topright"} ou
+\code{"bottomright"}; \code{legend} recebe um texto por camada; e \code{col}, \code{lwd},
+\code{lty} e \code{pch} recebem vetores na mesma ordem dos textos, para a legenda repetir o
+estilo de cada camada.
+\end{definicao}
 
 <<c9_curvas, fig.height=2.4, out.width="0.72\\linewidth", titulo="Parábola, reta, raízes e vértice">>=
 f <- function(x) x^2 - 4*x + 3
@@ -207,35 +310,64 @@ legend("top", legend = c("x² - 4x + 3", "2x - 4"), col = c("#2F5D50", "#4A7896"
        lwd = 2, lty = c(1, 2), bty = "n")
 @
 
-Em \code{text}, \code{pos = 1} escreve abaixo do ponto (2 à esquerda, 3 acima, 4 à direita). Em
-\code{legend}, o primeiro argumento é a posição (\code{"topleft"}, \code{"topright"},
-\code{"bottomright"}\dots), e \code{bty = "n"} tira a moldura.
+A grade de passo 0,05 tem 101 pontos, e o \code{type = "l"} os liga numa curva. O primeiro
+\code{points} recebe os dois $x$ das raízes e os dois $y$ (zero) e marca $(1;\,0)$ e $(3;\,0)$; o
+segundo marca o vértice achado pelo \code{optimize} com um triângulo, e o \code{text} com
+\code{pos = 1} escreve ``vértice'' logo abaixo dele. Na legenda, o 1º texto ganha a 1ª cor e a
+linha contínua (\code{lty} 1), e o 2º, a 2ª cor e a linha tracejada.
+
+\begin{atento}
+No \code{abline}, \code{a} e \code{b} têm papéis trocados em relação ao \code{coef\_afim}:
+\code{abline(a = 1, b = 2)} desenha $y=1+2x$, isto é, \code{a} é o valor em $x=0$ e \code{b} é
+a inclinação. Confira sempre qual letra é qual.
+\end{atento}
 
 \subsection{Vários gráficos lado a lado e arquivos}
-\code{par} muda as configurações dos próximos gráficos: \code{mfrow = c(1, 3)} divide a figura em
-uma linha e três colunas, e \code{mar = c(baixo, esquerda, cima, direita)} ajusta as margens, em
-linhas de texto.
+O \code{curve} (Capítulo 8) é o atalho para desenhar uma função: \code{curve(expr, from, to)}
+calcula a expressão em \code{x} numa grade entre \code{from} e \code{to} e liga os pontos, como
+um \code{plot(type = "l")}. Ele aceita os mesmos argumentos da tabela (\code{col}, \code{lwd},
+\code{main}\dots) e também o nome de uma função pronta: \code{curve(f, -1, 5)}.
+
+\begin{definicao}[\ -- \code{par}]
+\code{par} muda as configurações dos \emph{próximos} gráficos. \code{mfrow = c(linhas, colunas)}
+divide a figura numa grade de gráficos, preenchida linha por linha, e
+\code{mar = c(baixo, esquerda, cima, direita)} ajusta as margens, medidas em linhas de texto (o
+padrão é \code{c(5.1, 4.1, 4.1, 2.1)}). O molde é sempre o mesmo:
+\code{op <- par(...)}, os gráficos, e \code{par(op)} no fim.
+\end{definicao}
 
 <<c9_mfrow, fig.height=2.1, fig.show="hold", titulo="Três funções lado a lado">>=
 op <- par(mfrow = c(1, 3), mar = c(4, 4, 2, 1))   # op guarda os valores antigos
 curve(sqrt(x), 0, 9, lwd = 2, col = "#2F5D50", main = "raiz")
 curve(abs(x - 2), -1, 5, lwd = 2, col = "#2F5D50", main = "|x - 2|")
-curve(-x^2 + 4, -3, 3, lwd = 2, col = "#2F5D50", main = "-x² + 4")
+curve(f, -1, 5, lwd = 2, col = "#2F5D50", main = "f")   # f: a parábola acima
 par(op)                                          # volta às configurações antigas
 @
 
-O \code{par} devolve as configurações que trocou; \code{par(op)} as restaura. Sem isso, no
-RStudio, os gráficos seguintes continuariam divididos em três.
+Com \code{mfrow = c(1, 3)}, os três \code{curve} vão para três espaços da mesma figura, da
+esquerda para a direita, com margens menores que as do padrão. O \code{par} devolve as
+configurações que trocou, com os valores \emph{antigos}; guardadas em \code{op}, elas voltam com
+\code{par(op)}. Sem isso, os gráficos seguintes continuariam divididos em três. O terceiro
+\code{curve} recebe o nome da função \code{f} (a parábola $x^2-4x+3$ do bloco anterior), sem
+parênteses e sem \code{x}: o \code{curve} a calcula sozinho na grade de $-1$ a 5.
 
-Para guardar um gráfico num arquivo, \code{png} abre o arquivo, os comandos desenham nele e
-\code{dev.off} fecha e grava. O arquivo vai para a pasta de trabalho do R (no
-RStudio, a que aparece no alto do painel \emph{Console}):
+\begin{definicao}[\ -- \code{png} e \code{dev.off}]
+\code{png("nome.png", width = , height = )} cria um arquivo de imagem, com largura e altura em
+pixels, e manda para ele os próximos gráficos, em vez da tela. \code{dev.off()} fecha o arquivo
+e grava a imagem. Entre os dois, use os comandos de gráfico de sempre.
+\end{definicao}
+
+O arquivo vai para a pasta de trabalho do R (no RStudio, a que aparece no alto do painel
+\emph{Console}). Enquanto o \code{png} está aberto, nada aparece no painel \emph{Plots}:
 
 <<c9_salvar, results="hide", fig.show="hide", titulo="Salvando um gráfico em arquivo">>=
 png("parabola.png", width = 800, height = 500)   # abre o arquivo (tamanho em pixels)
 curve(x^2 - 4*x + 3, -1, 5, lwd = 2)             # desenha
 dev.off()                                        # fecha e grava o arquivo
 @
+
+O \code{dev.off()} mostra no console uma linha com o nome e o número da saída gráfica que ficou
+ativa (por exemplo, \code{null device 1}); é só informação, e pode ser ignorada.
 
 \begin{atento}
 Sem o \code{dev.off()}, o arquivo fica vazio ou incompleto. No RStudio, também dá para exportar
@@ -309,7 +441,7 @@ Escreva \code{desenha\_parabola(a, b, c)}, que: (a) acha o vértice com \code{op
 grade de $x_v-4$ a $x_v+4$, com \code{plot(type = "l")}; (c) marca o vértice e as raízes com
 \code{points}, o eixo de simetria com \code{abline(v = , lty = 2)} e escreve as coordenadas do
 vértice com \code{text}; (d) põe uma legenda com ``vértice'', ``raízes'' e ``eixo''
-e, no título (\code{main}), a quantidade de raízes reais; (e) devolve, com \code{invisible},
+e, no título (\code{main}), a quantidade de raízes reais; (e) devolve, com \code{invisible} (Capítulo 7),
 \code{c(xv = , yv = )}. Teste lado a lado com $(1,-4,3)$ e $(-1,2,-5)$ (esta não tem raiz real).
 \end{desafio}
 

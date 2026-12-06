@@ -158,8 +158,10 @@ for (i in 1:6) {
 }
 detectadas
 @
-Nenhum dos 63 erros de um algarismo passa pela \code{valida}, e as 6 trocas de vizinhos são
-detectadas.
+Em (c), um \code{for} roda dentro do outro: para cada posição \code{i}, o \code{for} de dentro
+dá 10 voltas, uma por valor \code{x}, e o contador \code{aceitos} soma 1 a cada código errado
+aceito. Nenhum dos 63 erros de um algarismo passa pela \code{valida}, e as 6 trocas de vizinhos
+são detectadas.
 
 \resp{4.11}
 <<r04_11, titulo="Euclides em tabela">>=

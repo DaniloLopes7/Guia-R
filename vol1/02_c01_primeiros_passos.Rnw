@@ -1,6 +1,6 @@
 % =====================================================================
 \parte{I}{Fundamentos}
-\capitulo{Primeiros passos: operações, variáveis e~vetores}{Instalação, operações, divisão inteira e resto, funções prontas, variáveis, vetores, valores lógicos e funções próprias}
+\capitulo{Primeiros passos: operações, variáveis e~vetores}{Contas e ordem das operações, quociente e resto com \%/\% e \%\%, sqrt, exp, log e funções prontas como round e abs, variáveis com <-, vetores com c, : e seq, colchetes, comparações com \& e | e funções próprias com function}
 
 Este volume ensina a programar em R a partir dos temas do primeiro ciclo: conjuntos, números,
 álgebra, funções e sistemas. Cada capítulo parte de um tema e mostra os recursos do R que servem
@@ -25,23 +25,31 @@ PS> winget install -e --id Microsoft.VisualStudioCode    # editor VS Code (opcio
 \end{codecard}
 
 \begin{observacao}
-O instalador não adiciona o R ao \code{PATH} automaticamente: para o comando \code{R --version}
-funcionar no PowerShell, pode ser preciso incluir a pasta \code{bin} do R no \code{PATH} (ou usar
-o caminho completo do \code{Rscript}). Dentro do RStudio isso não é necessário.
+O instalador não adiciona o R ao \code{PATH} (a lista de pastas onde o Windows procura
+programas) automaticamente: para o comando \code{R --version} funcionar no PowerShell, pode ser
+preciso incluir no \code{PATH} a pasta \code{bin} do R, onde fica o programa (ou simplesmente
+abrir o R pelo RStudio). Dentro do RStudio isso não é necessário.
 \end{observacao}
 
 Um editor (IDE) deixa a escrita de código mais produtiva. O \textbf{RStudio} é focado em R; o
 \textbf{VS Code} é leve, gratuito e tem extensões para R, Python e \LaTeX.
 
 \subsubsection{O console e o script}
-O \textbf{console} executa um comando assim que você aperta \emph{Enter}; o \textbf{script} (um
+Depois de instalar, abra o RStudio pelo menu Iniciar: a janela \emph{Console} é onde você digita
+os comandos deste guia. O \textbf{console} executa um comando assim que você aperta \emph{Enter}; o \textbf{script} (um
 arquivo \code{.R}) guarda os comandos para executá-los de novo quando quiser. No RStudio, coloque
 o cursor numa linha do script e use \emph{Ctrl + Enter} para executá-la. Tudo o que vem depois de
-\code{\#} é um \textbf{comentário}: o R ignora, mas quem lê o código agradece.
+\code{\#} na mesma linha é um \textbf{comentário}: o R ignora, mas quem lê o código agradece.
+
+<<c1_primeiro, titulo="O primeiro comando">>=
+2 + 2        # tudo o que vem depois do # é comentário: o R não lê
+@
 
 \begin{observacao}
 Nos blocos de código deste guia, as linhas que começam com \code{\#\#} mostram a \textbf{saída}
-do R. O \code{[1]} indica que aquele é o primeiro elemento do resultado.
+do R: o que ele responde ao comando. O \code{[1]} é a posição do primeiro valor daquela linha da
+saída; aqui a resposta tem um valor só, o 4. Quando a resposta tem muitos valores e ocupa várias
+linhas, cada linha começa com a posição do seu primeiro valor (veja a seção ``Vetores'').
 \end{observacao}
 
 \subsection{O R como calculadora}
@@ -55,10 +63,16 @@ As quatro operações e a potência usam os símbolos de sempre:
 7 ^ 3        # potência (7 elevado a 3)
 @
 
+Cada comando gera uma linha de saída. Repare em \code{7 / 3}: o R mostra \code{2.333333}, com 7
+algarismos; ele guarda mais casas, mas só mostra essas. Na saída e no código, o separador decimal é
+o \textbf{ponto} (\code{2.5}, e não \code{2,5}); a vírgula, no R, separa os valores passados a
+uma função, como veremos adiante.
+
 \subsubsection{Ordem das operações}
 O R faz primeiro as potências, depois as multiplicações e divisões e, por último, as somas e
 subtrações; operações de mesma prioridade são feitas da esquerda para a direita, exceto a
-potência, que vai da direita para a esquerda (\code{2\^{}3\^{}2} dá 512). Os
+potência, que vai da direita para a esquerda (\code{2\^{}3\^{}2} dá 512). Os operadores
+\code{\%/\%} e \code{\%\%}, da próxima seção, ficam entre a potência e a multiplicação. Os
 \textbf{parênteses} mudam essa ordem:
 
 <<c1_ordem, titulo="Precedência e parênteses">>=
@@ -80,15 +94,21 @@ lê o código.
 Na divisão de 17 por 5, o \textbf{quociente} é 3 e o \textbf{resto} é 2, porque $17=5\cdot3+2$. O
 R tem um operador para cada um:
 
+\begin{definicao}[\ -- \code{\%/\%} e \code{\%\%}]
+\code{a \%/\% b} dá o \textbf{quociente inteiro} da divisão de \code{a} por \code{b}: quantas vezes
+\code{b} cabe inteiro em \code{a}. \code{a \%\% b} dá o \textbf{resto}: o que sobra depois disso.
+Os dois andam juntos: \code{b * (a \%/\% b) + a \%\% b} devolve \code{a}.
+\end{definicao}
+
 <<c1_resto, titulo="Quociente e resto da divisão">>=
 17 %/% 5     # quociente inteiro
 17 %% 5      # resto da divisão
 5 * (17 %/% 5) + 17 %% 5     # conferindo: divisor * quociente + resto = 17
 @
 
-O operador \code{\%/\%} devolve só a parte inteira da divisão, e \code{\%\%} devolve o que sobra.
-A última linha confere a conta: divisor vezes quociente mais resto devolve o número original. O
-resto responde a perguntas muito comuns:
+As saídas são 3, 2 e 17: o 5 cabe 3 vezes no 17, sobram 2, e a última linha confere a conta,
+pois divisor vezes quociente mais resto devolve o número original. O resto responde a perguntas
+muito comuns:
 
 <<c1_resto_usos, titulo="Para que serve o resto">>=
 10 %% 2 == 0     # 10 é par? (resto 0 na divisão por 2)
@@ -99,7 +119,8 @@ resto responde a perguntas muito comuns:
 @
 
 O sinal \code{==} pergunta ``é igual?'' e responde \code{TRUE} (verdadeiro) ou \code{FALSE}
-(falso). O R calcula o resto primeiro e só depois compara; as comparações voltam na seção
+(falso). O R calcula o resto primeiro e só depois compara: em \code{10 \%\% 2 == 0}, ele faz
+\code{10 \%\% 2}, que dá 0, e então pergunta se 0 é igual a 0. As comparações voltam na seção
 ``Comparações e valores lógicos''.
 
 \begin{conexao}
@@ -112,8 +133,13 @@ função \code{mdc}, que calcula o MDC pelo algoritmo de Euclides.
 \end{conexao}
 
 \subsection{Raízes, potências e logaritmos}
-A raiz quadrada tem função própria, \code{sqrt} (de \emph{square root}); as outras raízes são
-potências com expoente fracionário, como \code{27\^{}(1/3)} para a raiz cúbica de 27:
+A raiz quadrada tem função própria; as outras raízes são escritas como potências.
+
+\begin{definicao}[\ -- \code{sqrt} e potência fracionária]
+\code{sqrt(x)} (de \emph{square root}, ``raiz quadrada'') devolve a raiz quadrada de \code{x}.
+Para a raiz de índice $n$, escreva \code{x\^{}(1/n)}, com o expoente entre parênteses: a raiz
+cúbica de 27 é \code{27\^{}(1/3)}.
+\end{definicao}
 
 <<c1_raizes, titulo="Raízes e potências fracionárias">>=
 sqrt(49)       # raiz quadrada
@@ -125,16 +151,21 @@ sqrt(-4)       # não há raiz real de número negativo: NaN
 @
 
 Os parênteses em \code{27\^{}(1/3)} são obrigatórios: sem eles, a potência vem antes da divisão
-e o R calcula $27^1/3=9$.
+e o R calcula $27^1/3=9$, como mostra a terceira saída. Já \code{2\^{}0.5} dá \code{1.414214}: a
+raiz quadrada de 2 tem infinitas casas, e o R mostra as primeiras.
 
 \begin{observacao}
 \code{NaN} significa \emph{Not a Number} (``não é um número''): o resultado não existe nos reais.
-O R mostra um aviso (\emph{Warning}), mas não interrompe a execução: os comandos seguintes
-continuam rodando.
+Antes dele, o R mostra um \textbf{aviso}, a linha
+\code{\#\# Warning in sqrt(-4): NaNs produzidos}. Um aviso não interrompe a execução: os comandos
+seguintes continuam rodando. Já um \textbf{erro} (\emph{Error}) para tudo.
 \end{observacao}
 
-A função \code{exp(x)} calcula $e^x$, e \code{log(x)} é o logaritmo natural (base $e$). Para
-outras bases, há \code{log10}, \code{log2} e o argumento \code{base} de \code{log}:
+\begin{definicao}[\ -- \code{exp} e \code{log}]
+\code{exp(x)} calcula $e^x$, em que $e\approx2{,}718282$. \code{log(x)} é o logaritmo natural
+de \code{x}: o expoente a que se eleva $e$ para obter \code{x}. Para outra base, use
+\code{log(x, base = b)}; \code{log10(x)} e \code{log2(x)} são atalhos para as bases 10 e 2.
+\end{definicao}
 
 <<c1_explog, titulo="Exponencial e logaritmos">>=
 exp(1)          # o número e
@@ -145,13 +176,36 @@ log2(8)         # logaritmo na base 2
 log(8, base = 2)
 @
 
-Em \code{log(8, base = 2)}, o trecho \code{base = 2} é um \textbf{argumento com nome}: ele diz a
-qual argumento da função o valor se refere. Argumentos com nome podem vir em qualquer ordem e
-deixam o código mais fácil de ler.
+Lendo as saídas: \code{log(100)} dá \code{4.60517}, porque $e$ elevado a $4{,}60517$ dá 100;
+\code{log10(100)} dá 2, porque $10^2=100$; e \code{log2(8)} e \code{log(8, base = 2)} dão os dois
+3, porque $2^3=8$.
 
+Em \code{log(8, base = 2)}, o trecho \code{base = 2} é um \textbf{argumento com nome}: ele diz a
+qual argumento da função o valor se refere. O primeiro valor, 8, vai sem nome, e o R o reconhece
+pela posição. Argumentos com nome podem vir em qualquer ordem e deixam o código mais fácil de ler.
+
+\precisa{18\baselineskip}
 \subsection{Funções prontas do dia a dia}
-Uma \textbf{função} recebe valores entre parênteses (os \textbf{argumentos}) e devolve um
-resultado. Já usamos \code{sqrt}, \code{exp} e \code{log}; o R vem com centenas de outras:
+Uma \textbf{função} é um comando com nome que recebe valores entre parênteses, os
+\textbf{argumentos}, e devolve um resultado. Quando há mais de um argumento, eles são separados
+por vírgula. Já usamos \code{sqrt}, \code{exp} e \code{log}; a tabela mostra outras que aparecem o
+tempo todo:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X l l}
+\toprule
+\bfseries Função & \bfseries O que faz & \bfseries Exemplo & \bfseries Resultado\\\midrule
+\code{abs(x)} & valor absoluto (módulo): tira o sinal de menos & \code{abs(-7.5)} & \code{7.5}\\
+\code{round(x, n)} & arredonda \code{x} para \code{n} casas decimais; sem \code{n}, para inteiro &
+  \code{round(3.14159, 2)} & \code{3.14}\\
+\code{ceiling(x)} & arredonda para cima (``teto'') & \code{ceiling(4.1)} & \code{5}\\
+\code{floor(x)} & arredonda para baixo (``piso'') & \code{floor(4.9)} & \code{4}\\
+\code{trunc(x)} & corta as casas decimais & \code{trunc(-4.7)} & \code{-4}\\
+\code{factorial(n)} & fatorial: $n\cdot(n-1)\cdots2\cdot1$ & \code{factorial(5)} & \code{120}\\
+\code{pi} & a constante $\pi$ (não é função: vai sem parênteses) & \code{pi} & \code{3.141593}\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 <<c1_funcoes, titulo="Arredondamento, módulo e outras funções básicas">>=
 abs(-7.5)              # módulo (valor absoluto)
@@ -165,8 +219,10 @@ factorial(5)           # 5! = 5 * 4 * 3 * 2 * 1
 pi                     # a constante pi
 @
 
-Com números negativos, \code{floor} e \code{trunc} dão resultados diferentes: \code{floor} vai
-sempre para o inteiro de baixo, e \code{trunc} só descarta as casas decimais.
+Com números negativos, \code{floor} e \code{trunc} dão resultados diferentes: \code{floor(-4.7)}
+vai para o inteiro de baixo, $-5$, e \code{trunc(-4.7)} só descarta as casas decimais, ficando em
+$-4$. O \code{ceiling} é útil quando ``sobrar um pouco'' ainda conta como um inteiro a mais, como
+45 pessoas em carros de 4 lugares: \code{ceiling(45 / 4)} dá 12 carros.
 
 \begin{observacao}
 Repare que \code{round(2.5)} dá 2: no empate, o R arredonda para o número par mais próximo, o que
@@ -176,7 +232,9 @@ final.
 \end{observacao}
 
 \subsection{Variáveis}
-Uma \textbf{variável} guarda um valor com um nome. A atribuição usa a seta \code{<-}:
+Uma \textbf{variável} guarda um valor com um nome. A atribuição usa a seta \code{<-} (um sinal de
+menor seguido de um hífen) e se lê ``recebe'': \code{preco <- 49.90} é ``\code{preco} recebe
+49,90''.
 
 <<c1_variaveis, titulo="Guardando valores em variáveis">>=
 preco <- 49.90
@@ -189,10 +247,12 @@ quantidade <- quantidade + 2   # o novo valor é calculado com o antigo
 quantidade
 @
 
-A atribuição não mostra nada; para ver o valor guardado, digite o nome da variável. Na penúltima
-linha, o R calcula primeiro \code{quantidade + 2} com o valor antigo (3) e só depois guarda o
-resultado (5) na mesma variável. Esse jeito de atualizar uma variável aparece o tempo todo em
-programação.
+A atribuição não mostra nada; para ver o valor guardado, digite o nome da variável, como em
+\code{total}, que mostra \code{149.7} (o R não escreve o zero final de 149,70). Uma variável pode
+entrar numa conta como se fosse o próprio número: \code{total * (1 - desconto)} dá \code{134.73}.
+Na penúltima linha, o R calcula primeiro \code{quantidade + 2} com o valor antigo (3) e só depois
+guarda o resultado (5) na mesma variável. Esse jeito de atualizar uma variável aparece o tempo todo
+em programação.
 
 \begin{atento}
 O R diferencia maiúsculas de minúsculas: \code{total} e \code{Total} são variáveis diferentes.
@@ -201,11 +261,15 @@ Nomes não podem começar com número nem ter espaços; use \code{\_} para separ
 \end{atento}
 
 \subsection{Vetores}
-\begin{definicao}[\ -- vetor]
+\begin{definicao}[\ -- vetor e \code{c}]
 Um \textbf{vetor} guarda vários valores em sequência. Ele é criado com \code{c()} (de
-``combinar''), e as operações agem em \textbf{todos os elementos de uma vez}.
+``combinar''), que junta os valores separados por vírgula: \code{c(7.5, 6.0, 9.2)}. As operações
+com um vetor agem em \textbf{todos os elementos de uma vez}. Essa propriedade se chama
+\textbf{vetorização}: dizemos que a operação (ou a função) é \textbf{vetorizada} quando aceita um
+vetor inteiro e age em cada elemento.
 \end{definicao}
 
+\precisa{13\baselineskip}
 <<c1_vetores, titulo="Criando vetores e operando com eles">>=
 notas <- c(7.5, 6.0, 9.2, 4.8, 8.0)
 notas + 1            # soma 1 a cada nota
@@ -213,6 +277,44 @@ notas * 10           # multiplica cada nota por 10
 1:10                 # sequência de 1 a 10
 seq(0, 1, by = 0.25) # sequência com passo 0,25
 @
+
+Em \code{notas + 1}, o 1 é somado a cada uma das cinco notas, e a saída tem cinco valores. O R
+escreve todos os valores de uma saída com o mesmo número de casas e alinhados: por isso a
+segunda nota, 6 mais 1, aparece como \code{7.0}, e não como \code{7}. As duas últimas linhas criam sequências, com
+\code{:} e com \code{seq}:
+
+\begin{definicao}[\ -- \code{:} e \code{seq}]
+\code{a:b} cria os números de \code{a} até \code{b}, de 1 em 1 (de trás para a frente se
+\code{a} for maior que \code{b}). \code{seq(de, até, by = passo)} vai de \code{de} até
+\code{até} somando \code{passo} a cada elemento; o passo pode ter casas decimais ou ser
+negativo, e a sequência para antes de passar de \code{até}.
+\end{definicao}
+
+<<c1_seq, titulo="Sequências com seq e com dois-pontos">>=
+seq(1, 10, by = 4)   # 1, 5, 9: o próximo seria 13, que passa de 10
+seq(10, 1, by = -3)  # passo negativo: contagem regressiva
+30:1                 # um vetor longo: a saída ocupa duas linhas
+@
+
+Em \code{seq(10, 1, by = -3)}, cada passo tira 3: \code{10 7 4 1}; o próximo seria $-2$, que
+passa do 1, e por isso a sequência para. A saída de \code{30:1} não cabe numa linha. A segunda linha começa com \code{[26]}: o primeiro
+valor dela, o 5, é o 26º elemento do vetor. É para isso que servem os números entre colchetes na
+saída.
+
+Há também funções que \textbf{resumem} um vetor num único número, e uma que o reordena:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X l}
+\toprule
+\bfseries Função & \bfseries O que devolve & \bfseries Com as \code{notas}\\\midrule
+\code{length(x)} & quantos elementos \code{x} tem & \code{5}\\
+\code{sum(x)} & a soma dos elementos & \code{35.5}\\
+\code{mean(x)} & a média: a soma dividida pela quantidade & \code{7.1}\\
+\code{max(x)}, \code{min(x)} & o maior e o menor elemento & \code{9.2} e \code{4.8}\\
+\code{sort(x)} & o vetor em ordem crescente & \code{4.8 6.0 7.5 8.0 9.2}\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 <<c1_resumos, titulo="Funções que resumem um vetor">>=
 length(notas)    # quantos elementos
@@ -223,19 +325,34 @@ sort(notas)      # em ordem crescente
 notas[2]         # o 2º elemento
 @
 
-Os colchetes pegam elementos pela posição, que começa em 1. Dentro deles pode ir um vetor de
-posições, inclusive um montado com contas:
+O ponto e vírgula, \code{;}, põe dois comandos numa linha, cada um com a sua saída. O \code{sort}
+não muda \code{notas}: devolve uma cópia ordenada. A última linha usa colchetes:
+
+\begin{definicao}[{\ -- colchetes \code{[\,]}}]
+\code{x[i]} devolve o elemento de \code{x} na posição \code{i}. As posições começam em 1:
+\code{notas[2]} é a segunda nota, \code{6} (o R não escreve o zero decimal quando mostra um
+valor só). Dentro dos colchetes pode ir também um vetor de
+posições, e então saem vários elementos, na ordem pedida. Uma posição negativa faz o contrário:
+\code{x[-i]} devolve \code{x} \emph{sem} o elemento da posição \code{i}.
+\end{definicao}
 
 <<c1_indices, titulo="Escolhendo elementos pela posição">>=
 notas[c(1, 3)]                       # o 1º e o 3º elementos
 notas[2:4]                           # do 2º ao 4º
 notas[length(notas)]                 # o último, qualquer que seja o tamanho
+notas[-1]                            # todos, menos o 1º
 sort(notas, decreasing = TRUE)       # em ordem decrescente
 sort(notas, decreasing = TRUE)[1:2]  # as duas maiores notas
 n <- 5
 1:n - 1                              # cuidado: é (1:n) - 1
 1:(n - 1)                            # de 1 até n - 1
 @
+
+Em \code{notas[length(notas)]}, o R calcula primeiro \code{length(notas)}, que dá 5, e depois
+pega \code{notas[5]}. Com o sinal de menos, \code{notas[-1]} tira a 1ª nota e mostra as outras
+quatro: \code{6.0 9.2 4.8 8.0}; \code{notas} continua com as cinco. O argumento \code{decreasing = TRUE} (``decrescente: sim'') inverte a ordem
+do \code{sort}. Na linha seguinte, o R primeiro ordena e depois os colchetes pegam as posições 1
+e 2 do vetor ordenado: \code{9.2} e \code{8.0}, as duas maiores notas.
 
 \begin{atento}
 O \code{:} tem prioridade sobre \code{+} e \code{-}: \code{1:n - 1} subtrai 1 de cada elemento
@@ -254,13 +371,37 @@ sum(precos * qtd)                # total da compra
 (1:9) %% 3                       # o rodízio em 3 grupos da seção de resto
 @
 
-A última linha volta ao caso de \code{notas + 1}, do começo da seção: um vetor operado com um
-único número, que é usado com cada elemento. Ela aplica o resto da divisão por 3 aos números de 1 a 9
+A última linha volta ao caso de \code{notas + 1}, do começo da seção: em \code{(1:9) \%\% 3}, o
+número 3 é repetido para cada elemento do vetor, como o 1 de \code{notas + 1}. Os parênteses não
+são obrigatórios aqui; servem só para deixar claro que \code{1:9} é calculado primeiro. A linha aplica o resto da divisão por 3 aos números de 1 a 9
 e mostra o rodízio em grupos da seção ``Divisão inteira e resto'': \mbox{\code{1 2 0 1 2 0 1 2 0}}.
 
+\precisa{15\baselineskip}
 \subsection{Comparações e valores lógicos}
-Comparações devolvem \code{TRUE} (verdadeiro) ou \code{FALSE} (falso). Feitas com um vetor, elas
-devolvem um valor lógico para cada elemento:
+Comparações devolvem \code{TRUE} (verdadeiro) ou \code{FALSE} (falso), os \textbf{valores
+lógicos}. O R tem seis operadores de comparação:
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\bfseries Operador & \bfseries Pergunta & \bfseries Exemplo & \bfseries Resultado\\\midrule
+\code{>} e \code{<} & é maior? é menor? & \code{5 > 3} & \code{TRUE}\\
+\code{>=} e \code{<=} & é maior ou igual? é menor ou igual? & \code{5 <= 3} & \code{FALSE}\\
+\code{==} & é igual? (dois sinais de igual) & \code{5 == 3} & \code{FALSE}\\
+\code{!=} & é diferente? & \code{5 != 3} & \code{TRUE}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\precisa{12\baselineskip}
+Feitas com um vetor, as comparações devolvem um valor lógico para cada elemento. Para juntar duas
+perguntas, há dois operadores:
+
+\begin{definicao}[\ -- \code{\&} (E) e \code{|} (OU)]
+\code{p \& q} é \code{TRUE} só quando \code{p} e \code{q} são os dois \code{TRUE}.
+\code{p | q} é \code{TRUE} quando pelo menos um dos dois é \code{TRUE}. O R faz as comparações
+antes deles, então \code{x >= 6 \& x < 8} pergunta ``\code{x} é pelo menos 6 e menor que 8?''.
+\end{definicao}
 
 <<c1_logicos, titulo="Comparações e operadores lógicos">>=
 5 > 3
@@ -274,11 +415,12 @@ mean(notas >= 7)         # que fração das notas é >= 7
 notas >= 6 & notas < 8   # nota a nota: de 6 até 8, sem incluir o 8?
 @
 
-Nas contas, o R trata \code{TRUE} como 1 e \code{FALSE} como 0. Por isso \code{sum} de um vetor
-lógico conta quantos elementos são verdadeiros, e \code{mean} dá a fração de verdadeiros: aqui,
-3 das 5 notas são maiores ou iguais a 7, ou seja, $0{,}6$ delas. Os operadores \code{\&} e
-\code{|} também agem elemento a elemento, e o R faz as comparações antes deles, como na última
-linha.
+A linha \code{notas >= 7} devolve \code{TRUE FALSE TRUE FALSE TRUE}: uma resposta para cada uma
+das cinco notas. Nas contas, o R trata \code{TRUE} como 1 e \code{FALSE} como 0. Por isso
+\code{sum} de um vetor lógico conta quantos elementos são verdadeiros, e \code{mean} dá a fração
+de verdadeiros: aqui, 3 das 5 notas são maiores ou iguais a 7, ou seja, $0{,}6$ delas. Os
+operadores \code{\&} e \code{|} também agem elemento a elemento, como na última linha, em que só
+a 1ª e a 2ª notas (7,5 e 6,0) ficam entre 6 e 8.
 
 \begin{atento}
 Um sinal de igual, \code{=}, também atribui; dois sinais, \code{==}, comparam. Confundir os dois é
@@ -298,15 +440,17 @@ media_final(c(7, 5.5, 4), c(8, 9, 6))   # três alunos de uma vez
 @
 
 \begin{definicao}[\ -- função]
-\code{nome <- function(argumentos) \{ corpo \}} cria uma função. Na chamada, cada argumento
-recebe o valor informado, o corpo é executado e a função devolve o valor da última linha do
-corpo.
+\code{nome <- function(argumentos) \{ corpo \}} cria uma função. As chaves \code{\{ \}} marcam
+onde o corpo começa e termina. Na chamada, cada argumento recebe o valor informado, o corpo é
+executado e a função devolve o valor da última linha do corpo.
 \end{definicao}
 
-Como o corpo de \code{media\_final} só usa operações vetorizadas, a função também aceita vetores:
-na última chamada, cada aluno teve a sua média calculada ($7{,}5$; $7{,}25$ e $5$). Um argumento
-pode ter um \textbf{valor padrão}, usado quando a chamada não o informa, e o corpo pode ter
-várias linhas, com variáveis próprias:
+Na chamada \code{media\_final(7, 8)}, \code{p1} recebe 7 e \code{p2} recebe 8, pela ordem; o corpo
+calcula \code{(7 + 8) / 2} e a função devolve \code{7.5}. Criar a função não mostra nada: só a
+chamada gera saída. Como o corpo de \code{media\_final} só usa operações vetorizadas, a função
+também aceita vetores: na última chamada, cada aluno teve a sua média calculada ($7{,}5$; $7{,}25$
+e $5$). Um argumento pode ter um \textbf{valor padrão}, usado quando a chamada não o informa, e o
+corpo pode ter várias linhas, com variáveis próprias:
 
 <<c1_padrao, titulo="Valor padrão e corpo com várias linhas">>=
 preco_final <- function(preco, desconto = 0.10) {
@@ -317,6 +461,10 @@ preco_final(49.90)                  # usa o desconto padrão, de 10%
 preco_final(49.90, desconto = 0.20)
 preco_final(c(49.90, 120, 15))
 @
+
+Na segunda chamada, \code{desconto = 0.20} troca o valor padrão e o resultado é \code{39.92}; na
+terceira, o vetor sai com duas casas para todos os valores (\code{108.00}), seguindo a regra do
+alinhamento vista na seção ``Vetores''.
 
 A variável \code{valor} é criada a cada chamada e some quando a função termina: ela não aparece
 fora da função. O mesmo vale para os argumentos: o \code{preco} de \code{preco\_final} não mexe
@@ -361,7 +509,7 @@ decimal; (c) quantos dias passaram de 25 graus; (d) as três maiores, da maior p
 
 \begin{desafio}
 Um site mostra os resultados de uma busca em páginas. Escreva duas funções:
-\code{paginas(itens, por\_pagina)}, que devolve quantas páginas são precisas para mostrar
+\code{paginas(itens, por\_pagina)}, que devolve quantas páginas são necessárias para mostrar
 \code{itens} resultados, e \code{pagina\_do\_item(i, por\_pagina)}, que devolve a página em que
 aparece o resultado de número \code{i}. Teste com 20 resultados por página: para 45, 60 e 61
 resultados, o esperado é 3, 3 e 4 páginas; os resultados de número 1, 20, 21 e 45 ficam nas
@@ -442,7 +590,7 @@ $k$ tem as notas \code{p1[k]} e \code{p2[k]}.\par
 \code{resumo\_notas(notas, corte = 6)}, que devolve o vetor com a média (uma casa decimal), a
 maior nota, a menor nota, o número de aprovados e a porcentagem de aprovados, nessa ordem;
 aprovado é quem tem nota maior ou igual a \code{corte}. Aplique-a às médias finais com o corte
-padrão e com corte 7. (c) Quantos alunos foram melhor na segunda prova, e qual foi a variação
+padrão e com corte 7. (c) Quantos alunos se saíram melhor na segunda prova, e qual foi a variação
 média da primeira para a segunda? (d) Mostre as três maiores médias, da maior para a menor, e
 conte os alunos de recuperação (média de 4 até 6, sem incluir o 6).
 \end{desafio}

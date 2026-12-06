@@ -1,5 +1,5 @@
 % =====================================================================
-\capitulo{Inteiros e racionais: decisões e laços (if, while,~for)}{Decisões e laços (if, while, for), algarismos, mdc() pelo algoritmo de Euclides, razões, frações e dízimas}
+\capitulo{Inteiros e racionais: decisões e laços (if, while,~for)}{Decisões com if e else, laços com while e for, cat e return, vetores prontos com numeric e logical, seq\_along e seq\_len, vetores nomeados, funções de uma linha, mdc() pelo algoritmo de Euclides, frações e dízimas}
 
 Até aqui, o código rodava de cima para baixo, uma linha de cada vez. Neste capítulo o R passa a
 \textbf{tomar decisões}, com \code{if} e \code{else}, e a \textbf{repetir passos}, com
@@ -19,23 +19,24 @@ n %/% 10           # o número sem o último algarismo
 n %/% 10 %% 10     # o penúltimo: apaga o último e pega o novo último
 @
 
+As saídas mostram 8 (o último algarismo), 253 (o que sobra) e 3 (o penúltimo). Na terceira
+linha, \code{\%/\%} e \code{\%\%} têm a mesma prioridade, e o R os faz da esquerda para a
+direita: primeiro \code{2538 \%/\% 10}, que dá 253, e depois \code{253 \%\% 10}, que dá 3.
+
 Para separar todos os algarismos, basta repetir os dois passos até o número acabar. Antes, porém,
 o código precisa saber decidir o que fazer.
 
 \subsubsection{Decisões com if e else}
 \begin{definicao}[\ -- \code{if} e \code{else}]
-\code{if (condição) \{ ... \} else \{ ... \}} roda o primeiro bloco quando a condição dá
-\code{TRUE} e o segundo quando dá \code{FALSE}; a condição tem de ser um único \code{TRUE} ou
-\code{FALSE}. O \code{else} é opcional; fora de chaves (no console ou no nível de cima de um
-script), ele tem de vir na mesma linha em que o bloco do \code{if} fecha, como em
-\code{\} else \{}; dentro de chaves, por exemplo no corpo de uma função, pode começar uma linha
-nova. Para três ou mais casos, encadeie
-\code{if (...) \{ ... \} else if (...) \{ ... \} else \{ ... \}}. O \code{if} devolve o valor do
-bloco que rodou, e um bloco de uma linha só dispensa as chaves:
-\code{s <- if (n > 0) "positivo" else "negativo"}.
+O \code{if} faz o R escolher entre dois caminhos. A forma geral é
+\code{if (condição) \{ bloco 1 \} else \{ bloco 2 \}}: a \code{condição} é uma comparação, como
+\code{n > 0}; se ela der \code{TRUE}, roda o bloco 1; se der \code{FALSE}, roda o bloco 2. A
+condição tem de ser um \textbf{único} \code{TRUE} ou \code{FALSE}, nunca um vetor. O \code{else}
+é opcional: sem ele, quando a condição dá \code{FALSE}, nada acontece.
 \end{definicao}
 
-A função abaixo usa um \code{if} para dizer se um número é par ou ímpar:
+A função abaixo usa um \code{if} para dizer se um número é par ou ímpar. Um número é par quando o
+resto da divisão por 2 é zero, e é isso que a condição \code{n \%\% 2 == 0} testa:
 
 <<c4_if, titulo="Par ou ímpar">>=
 paridade <- function(n) {
@@ -48,7 +49,56 @@ paridade <- function(n) {
 c(paridade(10), paridade(7), paridade(-3))
 @
 
+Em \code{paridade(10)}, a condição \code{10 \%\% 2 == 0} dá \code{TRUE}, e a função devolve
+\code{"par"}; em \code{paridade(7)}, o resto é 1, a condição dá \code{FALSE} e roda o bloco do
+\code{else}. Assim como a função devolve o valor da última linha (Capítulo 1), o \code{if}
+devolve o valor do bloco que rodou.
+
+Para três ou mais casos, encadeie um \code{else if}: o R testa as condições na ordem e roda só o
+primeiro bloco cuja condição dá \code{TRUE}; o \code{else} final pega o que sobrou. E, quando
+cada bloco tem uma linha só, as chaves podem sair, e o \code{if} cabe numa linha:
+
+<<c4_else_if, titulo="Três casos com else if e o if de uma linha">>=
+sinal <- function(n) {
+  if (n > 0) {
+    "positivo"
+  } else if (n < 0) {      # só é testado se n > 0 deu FALSE
+    "negativo"
+  } else {                 # nem positivo nem negativo
+    "zero"
+  }
+}
+c(sinal(5), sinal(-2), sinal(0))
+n <- 7
+s <- if (n %% 2 == 0) "par" else "ímpar"   # o if devolve um valor
+s
+@
+
+Em \code{sinal(0)}, as duas condições dão \code{FALSE}, e sobra o \code{else}. Na última linha, o
+valor escolhido pelo \code{if} vai direto para a variável \code{s}.
+
+\begin{atento}
+Fora de chaves (no console ou no nível de cima de um script), o \code{else} tem de começar na
+mesma linha em que o bloco do \code{if} fecha, como em \code{\} else \{}. Se o \code{else} ficar
+sozinho numa linha nova, o R acha que o \code{if} já terminou e acusa erro. Dentro de chaves, por
+exemplo no corpo de uma função, a linha nova é aceita, mas manter \code{\} else \{} juntos evita
+o problema em qualquer lugar.
+\end{atento}
+
 \subsubsection{Repetições com while}
+Um \textbf{laço} repete um bloco de código várias vezes; cada repetição se chama uma
+\textbf{volta}. O \code{while} (``enquanto'', em inglês) repete enquanto uma condição for
+verdadeira.
+
+\begin{definicao}[\ -- \code{while}]
+\code{while (condição) \{ corpo \}} testa a condição; se ela der \code{TRUE}, roda o corpo e
+volta a testar. O laço termina na primeira vez em que a condição dá \code{FALSE}. Como no
+\code{if}, a condição tem de ser um único \code{TRUE} ou \code{FALSE}.
+\end{definicao}
+
+O laço abaixo mostra, a cada volta, o valor de \code{n} e o último algarismo dele, e depois apaga
+esse algarismo (o \code{cat} escreve na tela; ele é explicado logo abaixo):
+
 <<c4_while, titulo="Um laço while passo a passo">>=
 n <- 253
 while (n > 0) {
@@ -58,15 +108,29 @@ while (n > 0) {
 n
 @
 
-\begin{definicao}[\ -- \code{while} e \code{cat}]
-\code{while (condição) \{ corpo \}} testa a condição; se ela der \code{TRUE}, roda o corpo e
-testa de novo. O laço para na primeira vez em que a condição dá \code{FALSE}. \code{cat(...)}
-escreve os argumentos separados por um espaço, sem aspas e sem o \code{[1]}; o \code{"\textbackslash n"}
-muda de linha.
+Cada linha da saída mostra \code{n} e o último algarismo daquele momento: 253 e 3, 25 e 5, 2 e
+2. A cada volta, \code{n} perde o último algarismo: 253, 25, 2 e, por fim, 0. Aí a condição
+\code{n > 0} dá \code{FALSE}, o laço termina e o R segue para a linha depois da chave que o
+fecha; por isso a última saída, \code{n}, é 0. O laço deu três voltas, uma por algarismo.
+
+Para escrever o que acontece em cada volta, o bloco usou o \code{cat}.
+
+\begin{definicao}[\ -- \code{cat}]
+\code{cat(a, b, ...)} escreve na tela os valores recebidos, um depois do outro, separados por um
+espaço. Diferente da saída comum, não aparece o \code{[1]}, e os textos saem sem aspas. Ele não
+muda de linha sozinho: o texto especial \code{"\textbackslash n"} é a quebra de linha. O
+argumento \code{sep}, o mesmo do \code{paste} (Capítulo 2), troca o separador: com
+\code{sep = ""}, os itens saem colados.
 \end{definicao}
 
-A cada volta, \code{n} perde o último algarismo: 253, 25, 2 e, por fim, 0, quando a condição
-\code{n > 0} falha.
+<<c4_cat, titulo="cat ou print">>=
+cat("A soma de 3 e 4 é", 3 + 4, "\n")   # textos e números, separados por espaço
+print("A soma de 3 e 4 é")              # print mostra o texto com [1] e aspas
+@
+
+O \code{cat} juntou o texto e o resultado de \code{3 + 4} numa frase só. Dentro de um laço, o R
+não mostra sozinho o resultado de cada linha; o \code{cat} é o jeito de ver os valores no meio do
+caminho.
 
 \begin{atento}
 Se nada no corpo aproxima a condição de \code{FALSE}, o laço roda para sempre. Esquecer a linha
@@ -74,8 +138,10 @@ Se nada no corpo aproxima a condição de \code{FALSE}, o laço roda para sempre
 \textsf{Ctrl+C} no terminal.
 \end{atento}
 
-Juntando as duas ideias, a função \code{digitos} guarda cada algarismo num vetor. Como o último
-algarismo sai primeiro, cada novo algarismo entra na \textbf{frente} dos anteriores:
+Juntando as duas ideias, a função \code{digitos} guarda cada algarismo num vetor. Ela começa com
+um vetor vazio, \code{numeric(0)}, que cria um vetor numérico sem nenhum elemento (a função
+\code{numeric} é apresentada mais adiante neste capítulo), e a cada volta junta um algarismo a ele com o \code{c}. Como o
+último algarismo sai primeiro, cada novo algarismo entra na \textbf{frente} dos anteriores:
 
 <<c4_digitos, titulo="A função digitos()">>=
 digitos <- function(n) {
@@ -96,9 +162,33 @@ sum(digitos(2538))         # a soma dos algarismos
 length(digitos(2^20))      # quantos algarismos tem 2^20 = 1048576
 @
 
-Sem o \code{if}, \code{digitos(0)} seria vazio, porque o \code{while} nem começaria; o
-\code{return} devolve o valor e encerra a função na hora. \code{numeric(0)} é um vetor numérico
-vazio, que cresce com o \code{c}.
+A tabela acompanha \code{digitos(2538)} volta a volta. A linha \code{d <- c(n \%\% 10, d)} põe
+o algarismo novo antes dos que já estavam em \code{d}; com \code{c(d, n \%\% 10)}, ele iria para o
+fim, e o resultado sairia ao contrário (\code{8 3 5 2}).
+
+\begin{center}\small
+\begin{tabular}{c c c c c}
+\toprule
+\bfseries Volta & \bfseries \code{n} no início & \bfseries \code{n \%\% 10} &
+\bfseries \code{d} no fim da volta & \bfseries \code{n} no fim\\\midrule
+1 & 2538 & 8 & \code{8}       & 253\\
+2 & 253  & 3 & \code{3 8}     & 25\\
+3 & 25   & 5 & \code{5 3 8}   & 2\\
+4 & 2    & 2 & \code{2 5 3 8} & 0\\\bottomrule
+\end{tabular}
+\end{center}
+
+Sem o \code{if}, \code{digitos(0)} seria vazio, porque o \code{while} nem começaria (\code{0 > 0}
+já dá \code{FALSE}). O \code{if} trata esse caso antes, com o \code{return}.
+
+\begin{definicao}[\ -- \code{return}]
+\code{return(valor)} encerra a função na hora e devolve \code{valor}; as linhas seguintes não
+rodam. Sem \code{return}, a função devolve o valor da última linha, como no Capítulo 1. Ele é
+útil para sair cedo num caso especial, como o 0 da \code{digitos}.
+\end{definicao}
+
+As duas últimas linhas do bloco usam o vetor devolvido: \code{sum} soma os algarismos
+($2+5+3+8=18$) e \code{length} conta quantos são (os 7 algarismos de $2^{20}=1048576$).
 
 \subsection{Divisores e coprimos}
 Dois inteiros são \textbf{coprimos} (ou primos entre si) quando o único divisor positivo comum aos
@@ -117,14 +207,40 @@ coprimos <- function(a, b) {
 c(coprimos(12, 35), coprimos(12, 18))
 @
 
+A \code{divisores} usa o filtro do Capítulo 2: \code{n \%\% d == 0} dá um vetor lógico, e
+\code{d[...]} fica só com as posições \code{TRUE}. O \code{intersect} (Capítulo 2) guarda os
+divisores comuns, e a \code{coprimos} confere se sobrou um só: \code{TRUE} para 12 e 35,
+\code{FALSE} para 12 e 18, que também têm 2, 3 e 6 em comum.
+
 A função \code{coprimos} recebe um par de números de cada vez. Para saber quais números de 1 a 12
 são coprimos com 12, testamos um por um com um laço \code{for}.
 
-\begin{definicao}[\ -- \code{for}, \code{logical} e \code{numeric}]
-\code{for (var in vetor) \{ corpo \}} roda o corpo uma vez para cada elemento do vetor, com
-\code{var} valendo esse elemento. \code{logical(n)} e \code{numeric(n)} criam vetores com \code{n}
-posições (\code{FALSE} ou \code{0}) para o laço preencher com \code{x[k] <- valor}.
+\begin{definicao}[\ -- \code{for}]
+\code{for (var in vetor) \{ corpo \}} roda o corpo uma vez para cada elemento do \code{vetor}. Na
+primeira volta, a variável \code{var} vale o primeiro elemento; na segunda, o segundo; e assim
+até o último. O número de voltas é o tamanho do vetor, conhecido antes de o laço começar.
 \end{definicao}
+
+Para guardar um resultado por volta, o laço precisa de um vetor pronto, com uma posição para cada
+volta. É o que fazem \code{numeric} e \code{logical}.
+
+\begin{definicao}[\ -- \code{numeric} e \code{logical}]
+\code{numeric(n)} cria um vetor com \code{n} zeros, e \code{logical(n)}, um vetor com \code{n}
+valores \code{FALSE}; com \code{n = 0}, o vetor sai vazio. Para trocar o valor de uma posição,
+use o índice à esquerda da seta: \code{x[k] <- valor} grava \code{valor} na posição \code{k}.
+\end{definicao}
+
+<<c4_vetores, titulo="Vetores prontos para preencher">>=
+numeric(3)                 # três zeros
+logical(2)                 # dois FALSE
+numeric(0)                 # vetor numérico vazio
+x <- numeric(3)
+x[2] <- 7                  # grava 7 na posição 2
+x
+@
+
+A saída \code{numeric(0)} é o jeito de o R mostrar um vetor numérico sem nenhum elemento. Na
+última linha, só a posição 2 mudou. O teste dos coprimos junta as duas ideias:
 
 <<c4_for, titulo="Testando um por um com for">>=
 n <- 12
@@ -136,29 +252,91 @@ teste
 (1:n)[teste]               # os coprimos com 12
 @
 
+O laço deu 12 voltas, com \code{k} valendo 1, 2, \ldots, 12, e cada volta gravou um
+\code{TRUE} ou \code{FALSE} na posição \code{k} de \code{teste}. As posições \code{TRUE} são 1,
+5, 7 e 11, e o filtro \code{(1:n)[teste]} as devolve. Os parênteses em \code{(1:n)} são
+necessários: sem eles, o R leria \code{1:(n[teste])}.
+
+\subsubsection{Acumular num laço}
+Muitos laços \textbf{acumulam} um resultado: uma variável começa com um valor inicial, antes do
+laço, e cada volta a atualiza a partir do valor que ela já tem. Uma soma começa em 0 e recebe
+\code{total <- total + k}; uma contagem começa em 0 e soma 1 cada vez que algo acontece; um vetor
+começa vazio e cresce com \code{c}, como na \code{digitos}.
+
+<<c4_acumula, titulo="Somar e contar dentro de um for">>=
+total <- 0                 # valor inicial, antes do laço
+for (k in 1:100) {
+  total <- total + k       # o novo total é o antigo mais k
+}
+total
+conta <- 0
+for (k in 1:12) {
+  if (coprimos(k, 12)) conta <- conta + 1   # soma 1 só quando dá TRUE
+}
+conta
+@
+
+O \code{total} passou por 1, 3, 6, 10, \ldots{} até chegar a 5050, a soma de 1 a 100. A
+\code{conta} achou os mesmos 4 coprimos com 12 do teste anterior, mas guardou só quantos são.
+O \code{if} sem \code{else} não faz nada quando a condição dá \code{FALSE}. Se o valor inicial
+ficasse dentro do laço, ele voltaria a 0 a cada volta.
+
+\subsubsection{for ou while? E as posições de um vetor}
 Use \code{while} quando não se sabe de antemão quantas voltas serão dadas (os algarismos de um
 número) e \code{for} quando se percorre um vetor conhecido. Para percorrer as posições de um
-vetor, prefira \code{seq\_along}:
+vetor ou repetir um passo \code{n} vezes, o R tem duas funções próprias.
+
+\begin{definicao}[\ -- \code{seq\_along} e \code{seq\_len}]
+\code{seq\_along(x)} devolve as posições do vetor \code{x}: \code{1, 2, ..., length(x)}.
+\code{seq\_len(n)} devolve \code{1, 2, ..., n}, para repetir algo \code{n} vezes. Com
+\code{x} vazio ou \code{n} igual a 0, as duas dão um vetor vazio, e o \code{for} não dá volta.
+\end{definicao}
 
 <<c4_seq_along, titulo="Posições de um vetor com seq_along">>=
 x <- c(8, 3, 5)
+seq_along(x)               # as posições de x
 for (i in seq_along(x)) cat("posição", i, "vale", x[i], "\n")
+seq_len(4)
+seq_len(0)                 # vetor vazio
 vazio <- numeric(0)
 1:length(vazio)            # 1 0: um laço daria duas voltas num vetor vazio!
 seq_along(vazio)           # nenhuma posição: o laço não roda
 @
 
+No \code{for}, \code{i} vale 1, 2 e 3, e \code{x[i]} pega o elemento dessa posição. Um laço de
+uma linha só dispensa as chaves, como o \code{if}. A saída \texttt{integer(0)} é como o R mostra
+um vetor vazio de inteiros (parecido com o \code{numeric(0)} visto acima, que é o vazio de
+números decimais): \code{seq\_len(0)} e \code{seq\_along(vazio)} não têm
+posição nenhuma.
+
 \begin{atento}
 \code{1:length(x)} parece dar as posições de \code{x}, mas, com \code{x} vazio, vira \code{1:0},
-que é \code{c(1, 0)}: o laço roda duas vezes e acessa posições que não existem. \code{seq\_along(x)}
-devolve um vetor vazio nesse caso, e o laço não roda. Para repetir \code{n} vezes, use
-\code{seq\_len(n)}, que é \code{1:n} quando \code{n} $\ge1$ e vazio quando \code{n} é 0.
+que é \code{c(1, 0)}: o laço roda duas vezes e acessa posições que não existem. Do mesmo modo,
+\code{1:n} com \code{n} igual a 0 dá \code{1 0}. Prefira \code{seq\_along(x)} e
+\code{seq\_len(n)}, que dão o mesmo que \code{1:length(x)} e \code{1:n} quando há o que percorrer
+e um vetor vazio quando não há.
 \end{atento}
 
+\subsubsection{Um for dentro de outro}
+Um \code{for} pode ficar dentro de outro: a cada volta do laço de fora, o de dentro dá
+\textbf{todas} as suas voltas. Assim se percorrem todos os pares de valores, como numa tabela:
+
+<<c4_for_for, titulo="Laços aninhados: um for dentro de outro">>=
+for (i in 1:2) {               # o de fora: 2 voltas
+  for (j in 1:3) {             # o de dentro: 3 voltas a cada volta do de fora
+    cat("i =", i, "  j =", j, "\n")
+  }
+}
+for (i in 2:4) for (j in 1:(i - 1)) cat(i, j, "\n")   # j vai de 1 até i - 1
+@
+
+A primeira saída tem $2\times3=6$ linhas: para cada \code{i}, o \code{j} passa por 1, 2 e 3.
+No segundo laço, cada \code{for} fica numa linha, sem chaves (o corpo é um só comando), e o
+\code{j} vai só até \code{i - 1}: saem só os pares com \code{j} menor que \code{i}.
+
 \subsection{As operações com os inteiros}
-Com inteiros negativos, a soma e o produto seguem a regra dos sinais, e o R a aplica sozinho. A
-divisão com resto pede mais atenção: o R arredonda o quociente \textbf{para baixo}, e o resto fica
-sempre com o sinal do divisor.
+Com inteiros negativos, a soma e o produto seguem a regra dos sinais. Na divisão com resto, o R
+arredonda o quociente \textbf{para baixo}, e o resto, se não for zero, tem o sinal do divisor.
 
 <<c4_negativos, titulo="Sinais, quociente e resto">>=
 c(-3 + (-4), 3 * (-4), (-3) * (-4))
@@ -171,10 +349,11 @@ r
 all(a == b * q + r)        # dividendo = divisor * quociente + resto
 @
 
-Em $-7$ dividido por 2, o quociente é $-4$ (o inteiro abaixo de $-3{,}5$) e o resto é 1, porque
-$2\cdot(-4)+1=-7$. Seja qual for o sinal, a igualdade da última linha vale sempre. Por isso, no R,
-\code{n \%\% 2} é sempre 0 ou 1 (a \code{paridade} acertou que $-3$ é ímpar), enquanto outras
-linguagens dariam resto $-1$.
+Os quatro pares são lidos posição por posição. Em $-7$ dividido por 2 (segunda posição), o
+quociente é $-4$ (o inteiro abaixo de $-3{,}5$) e o resto é 1, porque $2\cdot(-4)+1=-7$. Com
+divisor $-2$ (terceira e quarta posições), os restos são $-1$, com o sinal do divisor. O
+\code{all} (Capítulo 2) confere a igualdade nas quatro posições: ela vale com qualquer sinal.
+Por isso, no R, \code{n \%\% 2} é sempre 0 ou 1 (a \code{paridade} acertou que $-3$ é ímpar).
 
 \subsection{O algoritmo de Euclides: a função mdc()}
 O MDC de dois números é o maior número que divide os dois. O algoritmo de Euclides usa um fato
@@ -194,8 +373,11 @@ while (b != 0) {
 a                          # o último divisor é o MDC
 @
 
-Foram quatro divisões, e o resto zerou na última: o MDC de 252 e 198 é 18. Guardar esse laço numa
-função dá a \code{mdc}, que o guia usa daqui em diante:
+Cada linha da saída é uma volta: o \code{cat} escreve a divisão no formato
+$\text{dividendo} = \text{divisor}\cdot\text{quociente} + \text{resto}$. A condição
+\code{b != 0} (``\code{b} diferente de 0'') dá \code{FALSE} depois da quarta volta, quando o resto
+zerou: o MDC de 252 e 198 é 18. Guardar esse laço numa função dá a \code{mdc}, que o guia usa
+daqui em diante:
 
 <<c4_mdc, titulo="A função mdc()">>=
 mdc <- function(a, b) {
@@ -213,8 +395,12 @@ coprimos <- function(a, b) mdc(a, b) == 1   # substitui a versão com divisores(
 c(coprimos(12, 35), coprimos(1000003, 999999))
 @
 
-Se \code{b} já começa em 0, o laço não roda e a função devolve \code{a}: o MDC de 7 e 0 é 7. O
-novo \code{coprimos} faz quatro divisões no último par, onde o antigo montaria um vetor de um milhão
+O \code{abs} (Capítulo 1) tira o sinal, e por isso \code{mdc(-12, 18)} dá 6. Se \code{b} já
+começa em 0, o laço não roda e a função devolve \code{a}: o MDC de 7 e 0 é 7. Criar de novo uma
+função com um nome que já existe substitui a versão antiga: daqui em diante, \code{coprimos} usa
+a \code{mdc}. Repare que a nova \code{coprimos} não tem chaves: quando o corpo de uma função é
+uma conta só, as chaves podem sair, como no \code{if} e no \code{for} de uma linha. A função
+devolve o valor dessa conta. No último par, ela faz quatro divisões, onde a antiga montaria um vetor de um milhão
 de números.
 
 \begin{atento}
@@ -226,7 +412,8 @@ A \code{mdc} trabalha com um par de cada vez: o \code{while (b != 0)} precisa de
 \subsection{Razões e porcentagens}
 Uma razão compara duas grandezas pela divisão. Escrita como $a:b$, ela costuma vir simplificada:
 uma tela de 1920 por 1080 pixels tem proporção 16:9. Dividindo os dois termos pelo MDC, a função
-\code{razao} monta o texto; as porcentagens também viram funções:
+\code{razao} monta o texto com o \code{paste0} do Capítulo 2, que cola os pedaços sem espaço; as
+porcentagens também viram funções:
 
 <<c4_razao, titulo="Razões e porcentagens como funções">>=
 razao <- function(a, b) {
@@ -244,9 +431,11 @@ variacao <- function(antes, depois) {
 c(variacao(80, 92), variacao(92, 80))
 @
 
-O argumento \code{casas = 1} tem um \textbf{valor padrão}: quem chama pode omiti-lo, e então ele
-vale 1. As porcentagens não se desfazem: subir de 80 para 92 é um aumento de 15\%, mas voltar de 92
-para 80 é uma queda de apenas cerca de 13\%, porque a base mudou.
+A \code{razao} devolve textos, por isso a saída vem entre aspas: \code{"16:9"} e \code{"4:5"}. O
+argumento \code{casas = 1} tem um \textbf{valor padrão} (Capítulo 1): quem chama pode omiti-lo, e
+então ele vale 1, como em \code{porcentagem(37, 120)}, que dá $30{,}8$. A \code{variacao} chama a
+\code{porcentagem}: uma função pode usar outra. As porcentagens não se desfazem: subir de 80 para
+92 é um aumento de 15\%, mas voltar de 92 para 80 é uma queda de 13\%, porque a base mudou.
 
 \begin{conexao}
 Razões e porcentagens resumem contagens: a taxa de conversão de um site (compras por visita), a
@@ -269,8 +458,11 @@ regra3(4, 10, 6)                    # 4 canetas custam R$ 10; quanto custam 6?
 regra3(6, 10, 4, inversa = TRUE)    # 6 operários levam 10 dias; quanto levam 4?
 @
 
-A função não descobre se as grandezas são proporcionais: isso é uma suposição de quem a usa. O
-Capítulo 6 volta à regra de três, com a direta, a inversa e a composta.
+O argumento \code{inversa} é lógico e vale \code{FALSE} por padrão. Como ele já é um
+\code{TRUE} ou \code{FALSE}, serve direto de condição: \code{if (inversa)} roda a primeira conta
+quando ele é \code{TRUE}. As 6 canetas custam R\$~15, e os 4 operários levam 15 dias. A função não
+descobre se as grandezas são proporcionais: isso é uma suposição de quem a usa. O Capítulo 6 volta
+à regra de três, com a direta, a inversa e a composta.
 
 \subsection{Frações: simplificar e operar}
 Uma fração está na forma irredutível quando o numerador e o denominador são coprimos; para
@@ -292,9 +484,16 @@ f["den"]                   # uma posição pelo nome
 simplifica(6, -8)
 @
 
-Em \code{c(num = 10, den = 7)}, cada elemento recebe um nome, que aparece acima do valor na
-saída; o nome entre aspas serve de índice, e \code{f["den"]} é o mesmo que \code{f[2]}. O
-denominador tem de ser diferente de 0.
+\begin{definicao}[\ -- vetor nomeado]
+\code{c(nome1 = v1, nome2 = v2)} cria um vetor e dá um nome a cada posição. O nome, entre aspas
+e dentro dos colchetes, serve de índice: \code{x["nome1"]} pega a mesma posição que \code{x[1]}.
+Na saída, cada nome aparece acima do seu valor.
+\end{definicao}
+
+Leia a saída de \code{f}: na primeira linha vêm os nomes \code{num} e \code{den}, e embaixo
+deles os valores \code{10} e \code{7}, ou seja, a fração $\frac{10}{7}$. O \code{f["den"]} é o
+mesmo que \code{f[2]} e devolve só o \code{7}, ainda com o nome em cima. O denominador tem de
+ser diferente de 0.
 
 Para somar $\frac ab+\frac cd$, o numerador é $ad+bc$ e o denominador é $bd$; a
 \code{simplifica} cuida do resto:
@@ -331,6 +530,11 @@ expansao <- function(num, den, k) {
 expansao(70, 49, 14)
 @
 
+Aqui o número de voltas é conhecido (\code{k}), por isso o laço é um \code{for}; o
+\code{seq\_len(k)} garante que, com \code{k = 0}, nenhuma volta seja dada. O vetor \code{alg} é
+criado com \code{numeric(k)}, e cada volta grava um algarismo na posição \code{i}. A saída, lida
+depois da parte inteira 1, dá $1{,}42857142857142\ldots$
+
 Como o resto é sempre menor que \code{den}, uma de duas coisas acontece: ou ele zera, e a
 dízima é \textbf{finita} ($\frac9{20}=0{,}45$), ou ele repete um valor que
 já apareceu, e daí em diante os algarismos se repetem: a dízima é \textbf{periódica}
@@ -354,9 +558,15 @@ periodo <- function(num, den) {
 c(periodo(9, 20), periodo(1, 3), periodo(1, 6), periodo(1, 7), periodo(70, 49))
 @
 
-O laço para quando o resto zera ou se repete. Em $\frac16$, os restos são 1 e 4, e o 4 volta:
-o período começa no segundo algarismo e tem tamanho 1 ($0{,}1666\ldots$). Os parênteses em
-\code{(r * 10) \%\% den} são necessários: sem eles, o R calcularia \code{r * (10 \%\% den)}.
+A condição do \code{while} junta duas comparações com \code{\&}: o laço continua enquanto o
+resto não é zero \textbf{e} ainda não está em \code{restos}. O \code{!(r \%in\% restos)} usa o
+\code{\%in\%} e a negação \code{!} do Capítulo 2. O laço para quando o resto zera ou se repete.
+Depois dele, \code{seq\_along(restos)[restos == r]} filtra as posições de \code{restos} e fica com
+aquela em que o resto repetido apareceu pela primeira vez: é onde o período começa.
+
+Em $\frac16$, os restos são 1 e 4, e o 4 volta: o período começa no segundo algarismo e tem
+tamanho $2-2+1=1$ ($0{,}1666\ldots$). Os parênteses em \code{(r * 10) \%\% den} são necessários:
+sem eles, o R calcularia \code{r * (10 \%\% den)}.
 
 \subsection{Exercícios}
 \begin{desafio}
@@ -379,6 +589,7 @@ Um número é \textbf{palíndromo} quando se lê igual nos dois sentidos, como 1
 algarismos (esperado: 90).
 \end{desafio}
 
+\precisa{10\baselineskip}
 \begin{desafio}
 A \textbf{raiz digital} de \code{n} sai somando os algarismos até sobrar um só:
 $9875\to29\to11\to2$. (a) Escreva \code{raiz\_digital(n)} com \code{while} e \code{soma\_digitos},
@@ -444,10 +655,12 @@ vizinhos são detectadas (esperado: 6).
 (a) Escreva \code{mdc\_tabela(a, b)}, que mostra cada divisão numa linha, como
 \code{1071 =   462 x   2 +   147}, com
 \code{cat(sprintf("\%5d = \%5d x \%3d + \%5d\textbackslash n", a, b, q, r))}: cada \code{\%5d}
-escreve o número correspondente em 5 posições, alinhado à direita. Ela devolve
+escreve o número correspondente em 5 posições, alinhado à direita (o \code{\%d} do
+Capítulo 3), \code{\%3d} faz o mesmo em 3 posições e \code{\textbackslash n} muda de linha. Ela
+devolve
 \code{c(mdc = , passos = )} com \code{invisible}, que não mostra o resultado na tela (esperado
 para 1071 e 462: MDC 21 em 3 passos). (b) Com o argumento \code{mostra = TRUE}, faça a tabela
-opcional. Com dois \code{for} e \code{mostra = FALSE}, ache o maior número de passos entre os
+opcional. Com dois \code{for}, um dentro do outro, e \code{mostra = FALSE}, ache o maior número de passos entre os
 pares com $1\le b<a\le50$ e escreva os pares que o atingem (esperado: 7 passos, a começar por
 34 e 21).
 \end{desafio}

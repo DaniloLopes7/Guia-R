@@ -11,8 +11,9 @@ sort(unique(cidades))                    # (b)
 length(cidades) - distintos(cidades)     # (c) registros repetidos
 @
 O \code{unique} forma o conjunto e o \code{length} conta os elementos. Cada registro além do
-primeiro de cada cidade é uma repetição: são 8 registros para 5 cidades.
+primeiro de cada cidade é uma repetição: 8 registros para 5 cidades dão 3 repetições.
 
+\precisa{16\baselineskip}
 \resp{2.2}
 <<r02_2, titulo="Pedido e estoque">>=
 estoque <- c("caneta", "lápis", "borracha", "caderno", "régua")
@@ -35,9 +36,9 @@ c(iguais(c(1, 2, 3), c(3, 3, 2, 1)), iguais(c(1, 2), c(1, 2, 3)))        # (a)
 c(setequal(c(1, 2, 3), c(3, 3, 2, 1)), setequal(c(1, 2), c(1, 2, 3)))    # (b) iguais
 all(c(1, 2, 3) == c(3, 2, 1))            # (c)
 @
-O \code{==} compara posição com posição: só o 2 está na mesma posição nos dois vetores, então
-nem todas as comparações dão \code{TRUE}. Para conjuntos, a ordem não importa.
+O \code{==} compara posição com posição, e só o 2 coincide. Para conjuntos, a ordem não importa.
 
+\precisa{19\baselineskip}
 \resp{2.4}
 <<r02_4, titulo="Múltiplos de 3 e de 5">>=
 U <- 1:50
@@ -49,8 +50,7 @@ length(union(M3, M5))                                 # (c)
 length(M3) + length(M5) - length(intersect(M3, M5))
 length(setdiff(U, union(M3, M5)))                     # (d)
 @
-Os múltiplos de 3 e de 5 ao mesmo tempo são os múltiplos de 15. O item (d) é o complementar da
-união no universo.
+Os múltiplos de 3 e de 5 ao mesmo tempo são os de 15. O (d) é o complementar da união.
 
 \resp{2.5}
 <<r02_5, titulo="Conjuntos disjuntos">>=
@@ -63,8 +63,8 @@ pares <- U[U %% 2 == 0]
 impares <- U[U %% 2 == 1]
 c(disjuntos(pares, impares), setequal(union(pares, impares), U))   # (b)
 @
-Se algum elemento de \code{A} está em \code{B}, o \code{any} dá \code{TRUE} e o \code{!} o
-transforma em \code{FALSE}. Pares e ímpares são disjuntos e, juntos, formam o universo.
+Se algum elemento de \code{A} está em \code{B}, o \code{any} dá \code{TRUE}, e o \code{!} o troca
+por \code{FALSE}. Pares e ímpares são disjuntos e, juntos, formam o universo.
 
 \resp{2.6}
 <<r02_6, titulo="Diferença simétrica">>=
@@ -133,7 +133,8 @@ por_tam <- c(quantos(precos, 0), quantos(precos, 1), quantos(precos, 2),
 sum(por_tam) == 2^6                                  # (d)
 @
 Os vetores \code{somas} e \code{combn(precos, 3, FUN = rotulo)} seguem a mesma ordem, então o
-filtro feito com as somas escolhe os rótulos certos.
+filtro feito com as somas escolhe os rótulos certos. Em \code{quantos}, o \code{FUN = length}
+faz o mesmo papel do \code{FUN = sum} do capítulo: devolver um valor por subconjunto.
 
 \resp{2.10}
 <<r02_10, titulo="Pesquisa de ferramentas">>=
@@ -202,7 +203,9 @@ regra1 <- combn(pessoas, 3, FUN = tem_ana_ou_bia)       # (b)
 regra2 <- combn(pessoas, 3, FUN = sem_caio_e_davi)
 comissoes[regra1 & regra2]                              # (c)
 sum(regra1 & regra2)
-quantos <- function(x, k) length(combn(x, k, FUN = length))   # (d) por tamanho k
+quantos <- function(x, k) {                             # (d) por tamanho k
+  length(combn(x, k, FUN = length))
+}
 tamanhos <- c(quantos(pessoas, 0), quantos(pessoas, 1), quantos(pessoas, 2),
               quantos(pessoas, 3), quantos(pessoas, 4), quantos(pessoas, 5),
               quantos(pessoas, 6))
@@ -210,5 +213,6 @@ sum(tamanhos) == 2^6
 @
 Cada regra vira uma função que devolve um valor lógico, e o \code{combn} a aplica a todas as
 comissões, na ordem dos rótulos; as duas regras juntas, com \code{\&}, filtram a lista. Há
-$2^6=64$ comissões ao todo, incluindo a vazia; \code{quantos} usa \code{FUN = length}, pois
-\code{sum} não aceita nomes.
+$2^6=64$ comissões ao todo, incluindo a vazia. O \code{quantos} usa \code{FUN = length} porque
+\code{sum} só aceita números e aqui os subconjuntos são textos (qualquer função que devolva um
+valor por subconjunto serviria).

@@ -10,9 +10,25 @@ filtros de dados e detectores de valores atípicos.
 
 \subsection{Regra de três composta com quatro grandezas}
 Numa regra de três composta, cada grandeza é comparada com a da incógnita: se as duas crescem
-juntas, a relação é direta; se uma cresce e a outra diminui, é inversa. A \code{regra3\_composta}
-do Capítulo 6 recebe o valor conhecido, os valores \code{antes} e \code{depois} de cada grandeza e
-um vetor lógico que diz quais relações são inversas.
+juntas, a relação é direta; se uma cresce e a outra diminui, é inversa.
+
+A \code{regra3\_composta} foi criada no Capítulo 6. Ela usa as funções \code{regra3\_direta} e
+\code{regra3\_inversa}, do mesmo capítulo, e trata uma grandeza de cada vez: um \code{for} percorre
+as grandezas e, em cada uma, corrige o valor com a regra direta ou com a inversa. Os argumentos
+são estes:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\bfseries Argumento & \bfseries O que recebe\\\midrule
+\code{valor} & o valor conhecido da grandeza procurada (aqui, 15 dias)\\
+\code{antes} & um vetor com o valor de cada grandeza na situação conhecida\\
+\code{depois} & um vetor com o valor de cada grandeza na situação nova, na mesma ordem\\
+\code{inversa} & um vetor lógico: \code{TRUE} para as grandezas inversas, \code{FALSE} para as
+  diretas\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \begin{exemplo}
 20 operários constroem 300 m de muro em 15 dias, trabalhando 8 h por dia. Quantos dias levam 25
@@ -24,6 +40,7 @@ diminuem os dias (inversas); mais muro aumenta os dias (direta).
 # grandezas: operários, metros de muro, horas por dia
 regra3_composta(15, antes = c(20, 300, 8), depois = c(25, 500, 10),
                 inversa = c(TRUE, FALSE, TRUE))
+15 * 20/25 * 500/300 * 8/10           # a mesma conta, uma grandeza de cada vez
 # e se as horas por dia mudarem?
 h <- c(6, 8, 10, 12)
 round(sapply(h, function(k) regra3_composta(15, c(20, 300, 8), c(25, 500, k),
@@ -31,13 +48,22 @@ round(sapply(h, function(k) regra3_composta(15, c(20, 300, 8), c(25, 500, k),
 @
 
 A obra leva 16 dias. Os três vetores andam juntos, posição a posição: a segunda grandeza (o muro)
-tem \code{antes = 300}, \code{depois = 500} e \code{inversa = FALSE}. O \code{sapply} repete a
-conta para várias jornadas: com 6 h por dia são cerca de 26,67 dias, e com 12 h, 13,33.
+tem \code{antes = 300}, \code{depois = 500} e \code{inversa = FALSE}. A segunda linha mostra o que
+a função faz por dentro: numa grandeza inversa, o valor é multiplicado por \code{antes/depois}
+(\code{20/25}); numa direta, por \code{depois/antes} (\code{500/300}). Por isso ela também dá 16.
+
+Na última chamada, os argumentos vão \textbf{por posição}, sem os nomes: o R os liga a
+\code{valor}, \code{antes}, \code{depois} e \code{inversa} pela ordem. O \code{sapply}
+(Capítulo 7) chama a função sem nome \code{function(k) ...} uma vez para cada jornada de
+\code{h}, trocando o \code{k} por 6, 8, 10 e 12, e junta as respostas num vetor; o \code{round(...,
+2)} deixa duas casas. A saída \code{26.67 20.00 16.00 13.33} se lê na ordem de \code{h}: com 6 h
+por dia são cerca de 26,67 dias, e com 12 h, 13,33.
 
 \subsection{MDC recursivo e MMC}
-O MDC de dois números é o maior número que divide os dois; o algoritmo de Euclides (Capítulo 4)
-troca o par $(a;\,b)$ por $(b;\,a \bmod b)$ até o resto zerar. Essa troca pode ser escrita como uma
-função que chama a si mesma.
+O MDC de dois números é o maior número que divide os dois. A função \code{mdc(a, b)} do Capítulo 4
+calcula o MDC com um \code{while}, pelo algoritmo de Euclides: troca o par $(a;\,b)$ por
+$(b;\,a \bmod b)$ até o resto zerar, e o último \code{a} é a resposta. Essa troca também pode ser
+escrita como uma função que chama a si mesma.
 
 \begin{definicao}[\ -- função recursiva]
 Uma função é \textbf{recursiva} quando chama a si mesma com um problema menor. Ela precisa de um
@@ -62,15 +88,40 @@ mmc(12, 18)
 mdc(12, 18) * mmc(12, 18) == 12 * 18
 @
 
-A \code{mdc\_rastro} mostra as quatro chamadas: o par diminui até \code{(6, 0)}, o caso base, e o 6
-volta como resposta de todas. A \code{mmc} usa a relação $\mathrm{mdc}(a,b)\cdot\mathrm{mmc}(a,b)=
-a\cdot b$; dividir antes de multiplicar mantém os números menores. O MMC de 12 e 18 é 36.
+A \code{mdc\_rec} tem duas linhas. A primeira é o caso base: se \code{b} é 0, o \code{return}
+(Capítulo 4) devolve \code{a} e encerra a função. A segunda só roda quando \code{b} não é 0: ela
+chama a própria \code{mdc\_rec} com o par seguinte, \code{(b, a \%\% b)}, e o resultado dessa
+chamada vira o resultado da chamada atual.
+
+A \code{mdc\_rastro} é uma cópia que, antes de tudo, escreve o par recebido com \code{cat}
+(Capítulo 4); \code{sep = ""} cola os pedaços sem espaços, e \code{"\textbackslash n"} pula de
+linha. A saída mostra as quatro chamadas, uma por linha:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X l}
+\toprule
+\bfseries Chamada & \bfseries O que acontece & \bfseries Devolve\\\midrule
+\code{mdc\_rec(48, 18)} & $48 \bmod 18 = 12$: chama \code{mdc\_rec(18, 12)} & o que ela devolver\\
+\code{mdc\_rec(18, 12)} & $18 \bmod 12 = 6$: chama \code{mdc\_rec(12, 6)} & o que ela devolver\\
+\code{mdc\_rec(12, 6)} & $12 \bmod 6 = 0$: chama \code{mdc\_rec(6, 0)} & o que ela devolver\\
+\code{mdc\_rec(6, 0)} & \code{b == 0}: caso base & \code{6}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+O 6 do caso base volta, de baixo para cima, como resposta de todas as chamadas, e aparece no
+\code{\#\# [1] 6}. O \code{==} confere que a versão recursiva e a do Capítulo 4 dão o mesmo
+resultado (\code{TRUE}).
+
+A \code{mmc} é uma função de uma linha só (sem chaves, como no Capítulo 4) que usa a relação
+$\mathrm{mdc}(a,b)\cdot\mathrm{mmc}(a,b)=a\cdot b$. O R faz \code{a / mdc(a, b) * b} da esquerda
+para a direita: $12/6=2$ e depois $2\cdot18=36$. Dividir antes de multiplicar mantém os números
+menores. O MMC de 12 e 18 é 36, e a última linha confere a relação com \code{TRUE}.
 
 \begin{atento}
-A \code{mdc\_rec} não substitui a \code{mdc} do Capítulo 4: as duas existem e dão o mesmo resultado
-para números naturais.
-Dar a uma função nova o nome de uma que já existe apaga a antiga e pode quebrar o código que
-dependia dela.
+Mantenha os dois nomes: a \code{mdc\_rec} não substitui a \code{mdc} do Capítulo 4 (as duas dão o
+mesmo resultado para números naturais). Se a função nova se chamasse \code{mdc}, ela apagaria a
+antiga, e a \code{mmc} e o \code{Reduce} abaixo passariam a usar a nova.
 \end{atento}
 
 \subsection{MDC e MMC de vários números com Reduce}
@@ -80,8 +131,23 @@ dos dois primeiros, depois o MDC desse resultado com o terceiro, e assim por dia
 \begin{definicao}[\ -- \code{Reduce}]
 \code{Reduce(f, v)} aplica a função de dois argumentos \code{f} aos dois primeiros elementos de
 \code{v}, depois ao resultado e ao terceiro, e segue até o fim, devolvendo um só valor. Com
-\code{accumulate = TRUE}, devolve também os resultados intermediários.
+\code{Reduce(mdc, c(48, 60, 84))}, a conta é \code{mdc(mdc(48, 60), 84)}. O argumento
+\code{accumulate = TRUE} faz o \code{Reduce} devolver também os resultados intermediários.
 \end{definicao}
+
+<<c8_reduce_passos, titulo="Os passos do Reduce com accumulate = TRUE">>=
+Reduce(mdc, c(48, 60, 84), accumulate = TRUE)
+@
+
+\noindent A saída \code{48 12 12} mostra a cadeia: o primeiro valor é o próprio 48; o segundo é
+\code{mdc(48, 60)}, que dá 12; o terceiro é \code{mdc(12, 84)}, que também dá 12. O último valor é
+a resposta.
+
+\begin{atento}
+No \code{Reduce}, a função vai sem parênteses: \code{Reduce(mdc, v)}. Escrever
+\code{Reduce(mdc(), v)} chamaria a \code{mdc} na hora, sem argumentos, e daria erro. O mesmo vale
+para o \code{sapply} e o \code{uniroot}, que também recebem uma função.
+\end{atento}
 
 <<c8_reduce, titulo="Reduce com mdc() e mmc()">>=
 Reduce(mdc, c(48, 60, 84))              # mdc(mdc(48, 60), 84)
@@ -92,9 +158,15 @@ g <- Reduce(mdc, barras)
 c(tamanho = g, pedacos = sum(barras / g))
 @
 
-O MDC de 48, 60 e 84 é 12: barras desses tamanhos dão 16 pedaços de 12 cm, sem sobra. Três ônibus
-que saem juntos e partem a cada 12, 18 e 30 minutos voltam a sair juntos depois de 180 minutos.
-Com \code{accumulate = TRUE}, o último valor, 2520, é o menor número divisível por todos de 1 a 10.
+O MDC de 48, 60 e 84 é 12. Na última linha, \code{barras / g} divide cada barra por 12
+(\code{4 5 7}) e o \code{sum} soma os pedaços. O \code{c(tamanho = ..., pedacos = ...)} cria um
+vetor com nomes (como o da \code{simplifica}, no Capítulo 4): cada nome aparece acima do seu valor.
+Barras desses tamanhos dão 16 pedaços de tamanho 12, sem sobra. Três ônibus que saem juntos e partem a
+cada 12, 18 e 30 minutos voltam a sair juntos depois de 180 minutos.
+
+Com \code{accumulate = TRUE} e \code{1:10}, a posição $k$ da saída é o MMC de 1 a $k$: o 12 na
+posição 4 é o MMC de 1, 2, 3 e 4. O \code{[1]} no início da linha diz que ela começa no 1º
+elemento. O último valor, 2520, é o menor número divisível por todos de 1 a 10.
 
 \begin{conexao}
 O MMC alinha ciclos: dados medidos a cada 12 e a cada 18 minutos só caem no mesmo instante a cada
@@ -104,10 +176,20 @@ o maior tamanho de lote que divide dois volumes de dados sem sobra.
 
 \subsection{Inequações numa grade}
 A solução de uma inequação, como $3x-5<7$, é um conjunto de valores. O R não precisa isolar o
-$x$: ele testa a desigualdade em muitos valores de uma vez, numa \textbf{grade} feita com
-\code{seq}, e o filtro lógico guarda os que a satisfazem. Com \code{sum}, \code{range} e
-\code{uniroot} (Capítulo 7), o R conta os valores, mostra as pontas do conjunto e confirma a fronteira,
-sem nenhuma conta feita à mão.
+$x$: ele testa a desigualdade em muitos valores de uma vez e guarda os que a satisfazem.
+
+\begin{definicao}[\ -- grade]
+Uma \textbf{grade} é um vetor de valores igualmente espaçados, feito com \code{seq(de, até, by =
+passo)} (Capítulo 1): \code{de} é o primeiro valor, \code{até} o último e \code{by} a distância
+entre vizinhos. \code{seq(-10, 10, by = 0.01)} vai de $-10$ a 10 de 0,01 em 0,01: são 2001
+valores. Como as comparações são vetorizadas, \code{3*x - 5 < 7} testa a inequação em todos eles
+de uma vez e devolve um vetor lógico do mesmo tamanho.
+\end{definicao}
+
+\begin{definicao}[\ -- \code{range}]
+\code{range(v)} devolve, num vetor de dois números, o menor e o maior valor de \code{v}: o mesmo
+que \code{c(min(v), max(v))}. Por exemplo, \code{range(c(4, 9, 1, 7))} dá \code{1 9}.
+\end{definicao}
 
 <<c8_grade, titulo="Uma inequação do 1º grau numa grade">>=
 x <- seq(-10, 10, by = 0.01)           # grade com 2001 valores
@@ -115,15 +197,25 @@ ok <- 3*x - 5 < 7                      # a inequação testada em cada valor
 sum(ok)                                # quantos satisfazem
 range(x[ok])                           # o menor e o maior que satisfazem
 uniroot(function(x) 3*x - 5 - 7, c(0, 10))$root   # a fronteira: 3x - 5 = 7
-range(x[-2*x + 1 >= 5])                # o coeficiente negativo não muda nada
+range(x[-2*x + 1 >= 5])                # testada do jeito que está escrita
 @
 
-\code{range} devolve o menor e o maior valor de um vetor. O $-10$ é só a ponta da grade: a solução
-continua para a esquerda. O 3,99 é o último ponto da grade antes da fronteira, que o
-\code{uniroot} acha em 4: $S=(-\infty,4)$. Na segunda inequação, o R testa $-2x+1\ge5$ ponto a
-ponto, sem inverter sinal nenhum, e a grade dá $S=(-\infty,-2]$. A grade só enxerga a
-solução com a precisão do passo ($\pm0{,}01$ aqui): um pedaço da solução mais estreito que o
-passo pode passar entre dois pontos sem ser visto.
+Linha a linha:
+\begin{itemize}
+\item \code{sum(ok)} conta os \code{TRUE}, porque cada \code{TRUE} vale 1 e cada \code{FALSE}
+  vale 0 (Capítulo 1): 1400 valores da grade satisfazem a inequação.
+\item \code{x[ok]} é o filtro lógico (Capítulo 2), que guarda só os valores de \code{x} com
+  \code{TRUE}; o \code{range} dá as pontas desse conjunto, $-10$ e 3,99.
+\item O \code{uniroot} (Capítulo 7) procura um zero de uma função num intervalo em que ela troca
+  de sinal. A fronteira é onde $3x-5=7$, ou seja, onde $3x-5-7$ vale zero; por isso a função sem
+  nome é \code{3*x - 5 - 7}. O \code{\$root} pega a raiz no resultado: 4.
+\end{itemize}
+
+O $-10$ é só a ponta da grade: a solução continua para a esquerda. O 3,99 é o último ponto da
+grade antes da fronteira, que o \code{uniroot} acha em 4: $S=(-\infty,4)$. Na segunda inequação,
+o R testa $-2x+1\ge5$ ponto a ponto, sem inverter sinal nenhum, e a grade dá $S=(-\infty,-2]$. A
+grade só enxerga a solução com a precisão do passo ($\pm0{,}01$ aqui): um pedaço da solução mais
+estreito que o passo pode passar entre dois pontos sem ser visto.
 
 \begin{atento}
 A grade não distingue intervalo aberto de fechado. Teste a fronteira direto:
@@ -136,8 +228,35 @@ sintaxe.
 \subsection{Inequações do 2º grau: intervalos com diff}
 A solução de $x^2-5x+6>0$ tem dois pedaços, e \code{range} juntaria os dois num só. Para achar os
 pedaços, olhamos as posições que satisfazem a inequação: dentro de um pedaço, elas são
-consecutivas; onde a sequência pula, começa outro pedaço. A função \code{diff(v)} devolve as
-diferenças entre vizinhos, \code{v[2] - v[1]}, \code{v[3] - v[2]} etc.
+consecutivas; onde a sequência pula, começa outro pedaço. Duas funções fazem esse trabalho.
+
+\begin{definicao}[\ -- \code{which} e \code{diff}]
+\code{which(v)} (Capítulo 7) devolve as posições em que o vetor lógico \code{v} vale \code{TRUE}.
+\code{diff(v)} devolve as diferenças entre vizinhos, \code{v[2] - v[1]}, \code{v[3] - v[2]} etc.:
+um vetor com um elemento a menos que \code{v}. Por exemplo, \code{diff(c(4, 9, 1, 7))} dá
+\code{5 -8 6}.
+\end{definicao}
+
+Num vetor lógico pequeno, dá para ver o pulo:
+
+<<c8_diff, titulo="Achando pedaços com which e diff">>=
+ok <- c(TRUE, TRUE, FALSE, FALSE, TRUE, TRUE, TRUE)
+i <- which(ok)            # as posições com TRUE
+i
+diff(i)                   # 1 = vizinhas; mais que 1 = pulo
+q <- which(diff(i) > 1)   # depois de qual elemento de i vem o pulo
+q
+i[c(1, q + 1)]            # onde cada pedaço começa
+i[c(q, length(i))]        # onde cada pedaço termina
+@
+
+As posições com \code{TRUE} são \code{1 2 5 6 7}. As diferenças são \code{1 3 1 1}: o 3 mostra
+que, do 2º para o 3º elemento de \code{i}, a posição saltou de 2 para 5. O \code{q} vale 2, então
+um pedaço termina no 2º elemento de \code{i} e o seguinte começa no 3º (\code{q + 1}). Juntando o
+primeiro elemento de \code{i} com os começos, saem as posições iniciais \code{1 5}; juntando os
+fins com o último elemento (\code{length(i)}), as finais \code{2 7}. Os pedaços são as posições 1
+a 2 e 5 a 7. A função \code{intervalos} faz exatamente isso e troca as posições pelos valores da
+grade:
 
 <<c8_intervalos, titulo="A função intervalos()">>=
 intervalos <- function(x, ok) {        # supõe pelo menos um TRUE em ok
@@ -154,14 +273,21 @@ intervalos(x, -x^2 + 4 >= 0)
 round(c(uniroot(f, c(0, 2.5))$root, uniroot(f, c(2.5, 5))$root), 4)
 @
 
+A última linha da \code{intervalos} monta um texto para cada pedaço com \code{paste0}
+(Capítulo 2), que cola os pedaços sem espaço, posição por posição; o \code{round(..., 4)} evita
+casas decimais demais. Por isso a saída é um vetor de textos, entre aspas, um por pedaço. Se
+\code{ok} não tiver nenhum \code{TRUE}, o \code{i} fica vazio e a função não faz sentido; daí o
+comentário na primeira linha.
+
 Há um pulo nas posições entre 1,99 e 3,01, e por isso saem dois pedaços; as pontas $-5$ e 10 são
 as da grade. O \code{uniroot}, em dois intervalos que separam as raízes, dá as fronteiras 2 e 3:
 $S=(-\infty,2)\cup(3,+\infty)$. Já $-x^2+4\ge0$ tem um pedaço só, $[-2,2]$.
 
 \subsection{Produto, quociente e a função sign}
-O sinal de um produto ou de um quociente depende só dos sinais dos fatores. A função \code{sign}
-(Capítulo 5) devolve $-1$, 0 ou 1; aplicada a um ponto de cada pedaço, ela monta o quadro de sinais
-de $(x-1)(x+2)$ sem conta à mão:
+O sinal de um produto ou de um quociente depende só dos sinais dos fatores. A função
+\code{sign(x)}, do Capítulo 5, devolve $-1$ se \code{x} é negativo, 0 se é zero e 1 se é positivo.
+Como ela é vetorizada, aplicada a um ponto de cada pedaço ela monta o quadro de sinais de
+$(x-1)(x+2)$ sem conta à mão:
 
 <<c8_sinal, titulo="Sinais com sign() e o cuidado com o denominador">>=
 pt <- c(-3, 0, 2)             # um ponto em cada pedaço: x < -2, -2 < x < 1, x > 1
@@ -175,10 +301,17 @@ intervalos(x, (x - 1)/(x + 2) < 0)     # errado: x = -2 entrou
 intervalos(x, (x - 1)/(x + 2) < 0 & abs(x + 2) > 1e-9)
 @
 
-O produto é positivo antes de $-2$ e depois de 1 e vale 0 nas duas fronteiras; como a
-desigualdade aceita o 0, $(x-1)(x+2)\ge0$ tem $S=(-\infty,-2]\cup[1,+\infty)$. No quociente, o R não reclama da divisão por zero: $-3/0$ dá
-\code{-Inf}, que é menor que zero, e o $-2$ entra na solução por engano. A condição
-\code{abs(x + 2) > 1e-9} tira da grade o zero do denominador, e fica $S=(-2,1)$.
+Cada saída de \code{sign} tem três números, um por ponto de \code{pt}. A terceira,
+\code{1 -1 1}, diz que o produto é positivo antes de $-2$, negativo entre $-2$ e 1 e positivo
+depois de 1; a quarta mostra que ele vale 0 nas duas fronteiras. Como a desigualdade aceita o 0,
+$(x-1)(x+2)\ge0$ tem $S=(-\infty,-2]\cup[1,+\infty)$.
+
+No quociente, o R não reclama da divisão por zero: $-3/0$ dá \code{-Inf}, que é menor que zero, e
+o $-2$ entra na solução por engano (\code{"[-2, 0.99]"}). A condição \code{abs(x + 2) > 1e-9}
+tira da grade o zero do denominador: ela só aceita os \code{x} cuja distância até $-2$ passa de
+\code{1e-9} (um bilionésimo, em notação científica, Capítulo 5). Usamos essa tolerância, e não
+\code{x != -2}, porque um ponto da grade pode guardar um erro de arredondamento minúsculo
+(Capítulo 3). Com ela, fica \code{"[-1.99, 0.99]"}, ou seja, $S=(-2,1)$.
 
 \begin{atento}
 Numa inequação com quociente, exclua sempre os pontos que anulam o denominador. Dividir por zero
@@ -187,9 +320,17 @@ no R dá \code{Inf}, \code{-Inf} ou \code{NaN} (Capítulo 3), e não um erro.
 
 \subsection{Vendo a solução: curve e abline}
 Um gráfico mostra a solução de $f(x)>0$ de uma vez: são os trechos em que a curva fica acima do
-eixo horizontal. \code{curve(expr, from, to)} desenha uma expressão em \code{x}, e \code{abline}
-traça retas: \code{h =} dá retas horizontais e \code{v =}, verticais. (O Capítulo 9 apresenta o
-restante das ferramentas de gráficos.)
+eixo horizontal. Duas funções bastam aqui; o Capítulo 9 apresenta o restante das ferramentas de
+gráficos.
+
+\begin{definicao}[\ -- \code{curve} e \code{abline}]
+\code{curve(expressão, from = a, to = b)} desenha a expressão, escrita com a letra \code{x}, de
+\code{x = a} até \code{x = b}: \code{from} é a ponta esquerda e \code{to}, a direita. O R calcula a
+expressão em uma centena de pontos e os liga com uma linha.
+\code{abline} acrescenta retas ao gráfico que já está aberto: \code{abline(h = y)} traça uma reta
+horizontal na altura \code{y}, e \code{abline(v = x)}, uma vertical na posição \code{x}. Com um
+vetor, sai uma reta para cada valor.
+\end{definicao}
 
 <<c8_grafico, fig.height=2.5, out.width="0.74\\linewidth", titulo="A solução de f(x) > 0 no gráfico">>=
 f <- function(x) x^3 - 4*x
@@ -203,8 +344,15 @@ abline(h = 0)                          # o eixo: acima dele, f(x) > 0
 abline(v = r)                          # as fronteiras achadas pelo uniroot
 @
 
-A curva fica acima do eixo entre $-2$ e 0 e depois de 2: $S=(-2,0)\cup(2,+\infty)$. A grade, o
-\code{uniroot} e o gráfico contam a mesma história.
+A grade dá os pedaços \code{"[-1.99, -0.01]"} e \code{"[2.01, 3]"}: os pontos $-2$, 0 e 2 ficam
+de fora porque neles $f(x)=0$, e não $f(x)>0$. Os três \code{uniroot}, cada um num intervalo com
+uma só raiz, dão as fronteiras \code{-2 0 2}. No gráfico, o \code{curve} não usa o vetor \code{x}
+da grade: ele cria os próprios valores entre \code{from} e \code{to}. O eixo vertical recebe o
+nome da expressão. O \code{abline(h = 0)} marca a altura zero, e o \code{abline(v = r)} traça
+três verticais, uma em cada fronteira.
+
+A curva fica acima da reta horizontal entre $-2$ e 0 e depois de 2: $S=(-2,0)\cup(2,+\infty)$. A
+grade, o \code{uniroot} e o gráfico contam a mesma história.
 
 \subsection{Filtrar dados}
 Uma condição lógica é uma inequação aplicada a cada valor de um vetor, e o filtro \code{x[cond]}
@@ -219,9 +367,16 @@ x[x >= 5 & x <= 8]          # o sistema 5 <= x <= 8
 which(x >= 5 & x <= 8)      # e as posições deles
 @
 
+\noindent A primeira saída tem um \code{TRUE} ou \code{FALSE} para cada valor; o filtro guarda os
+dois \code{TRUE} (9 e 100), e o \code{sum} os conta. No sistema, o \code{\&} exige as duas
+condições ao mesmo tempo: passam 7, 8, 6 e 5. O \code{which} não devolve os valores, e sim onde
+eles estão no vetor: as posições \code{2 3 6 7}.
+
 \subsection{Limiares e valores atípicos}
 Um valor é \textbf{atípico} (\emph{outlier}) quando fica longe demais dos outros. Um critério
-comum usa o escore padronizado $z=(x-\bar x)/s$ (Capítulo 6) e a inequação $|z|>2$:
+comum usa o escore padronizado $z=(x-\bar x)/s$, calculado com \code{mean} (Capítulo 1) e
+\code{sd} (Capítulo 6). O $z$ diz a quantos desvios-padrão o valor está acima (positivo) ou
+abaixo (negativo) da média. O critério é a inequação $|z|>2$, escrita \code{abs(z) > 2}:
 
 <<c8_outliers, titulo="Detectando valores atípicos com o z-score">>=
 x <- c(10, 11, 9, 12, 10, 45, 11)    # 45 destoa
@@ -231,12 +386,14 @@ x[abs(z) > 2]                        # sinaliza |z| > 2
 mean(x[abs(z) <= 2])                 # a média sem o valor atípico
 @
 
-Só o 45 tem $|z|>2$ (seu $z$ é 2,26). Sem ele, a média dos outros seis valores é 10,5.
+Só o 45 tem $|z|>2$ (seu $z$ é 2,26). O filtro oposto, \code{abs(z) <= 2}, guarda os outros seis
+valores, e a média deles é 10,5.
 
 \begin{conexao}
 Limiares como $|z|>2$ ou $|z|>3$ são o jeito mais simples de marcar leituras erradas de sensores,
 fraudes ou erros de digitação. Um valor muito grande, porém, puxa a média e o desvio-padrão para
-perto dele e pode esconder outros valores atípicos: o Exercício 8.11 trata disso.
+perto dele e pode esconder outros valores atípicos: o Exercício 8.11 (valores atípicos
+escondidos) trata disso.
 \end{conexao}
 
 \subsection{Exercícios}
@@ -315,7 +472,9 @@ com $p(x)>0$ se dividem e compare com o número de intervalos devolvidos (espera
 \begin{desafio}[\ -- Quadro de horários]
 Três linhas de ônibus saem juntas às 6h00 e partem a cada 12, 18 e 30 minutos até as 22h00. (a)
 Com \code{Reduce} e \code{mmc}, ache de quanto em quanto tempo as três saem juntas e liste esses
-horários no formato \code{"06:00"}, com \code{sprintf("\%02d:\%02d", h, m)} (esperado:
+horários no formato \code{"06:00"}, com \code{sprintf("\%02d:\%02d", h, m)}, em que \code{h} e
+\code{m} são as horas e os minutos de cada saída (o \code{\%02d} do Capítulo 3 escreve um inteiro
+com 2 dígitos, completando com zero à esquerda: 6 vira \code{06}) (esperado:
 \code{"06:00" "09:00" "12:00" "15:00" "18:00" "21:00"}). (b) Com \code{combn}, conte, para cada
 par de linhas, quantas vezes as duas saem juntas no dia (esperado: 27, 17 e 11). (c) Confira o
 item (a) por força bruta: com \code{sapply}, teste cada minuto de 0 a 960 e guarde os minutos

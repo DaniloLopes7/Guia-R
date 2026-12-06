@@ -10,8 +10,9 @@ S <- matrix(c(1, 2, 2, 5), nrow = 2, byrow = TRUE)
 c(quadrada(matrix(1:6, nrow = 2)), simetrica(S),
   simetrica(matrix(1:4, nrow = 2, byrow = TRUE)))
 @
-Se \code{M} não for quadrada, \code{M} e \code{t(M)} têm tamanhos diferentes e a subtração
-daria erro: por isso o \code{if} testa \code{quadrada} antes.
+Como \code{dim(M)} é um vetor, \code{dim(M)[1]} é o número de linhas e \code{dim(M)[2]}, o de
+colunas. Se \code{M} não for quadrada, \code{M} e \code{t(M)} têm tamanhos diferentes e a
+subtração daria erro: por isso o \code{if} testa \code{quadrada} antes.
 
 \resp{11.2}
 <<r11_2, titulo="Médias ponderadas com o produto de matrizes">>=
@@ -59,7 +60,8 @@ inversa_segura(matrix(c(1, 2, 3, 4), nrow = 2, byrow = TRUE))
 inversa_segura(matrix(c(2, 4, 1, 2), nrow = 2, byrow = TRUE))
 @
 A segunda matriz tem uma linha que é o dobro da outra: determinante 0. Nesse caso a função avisa
-com o \code{cat} e devolve \code{NULL} de forma invisível, em vez de parar com erro.
+com o \code{cat} e devolve \code{NULL} de forma invisível, em vez de parar com erro:
+\code{NULL} é o valor ``nada'', e \code{invisible(x)} devolve \code{x} sem imprimi-lo (Capítulo 7).
 
 \resp{11.6}
 <<r11_6, titulo="Vários sistemas com a mesma matriz">>=
@@ -70,7 +72,7 @@ precos_dias <- function(totais) {
 precos_dias(cbind(c(17, 28), c(23, 38), c(11, 18)))
 resolver(c(2, 1, 3, 2), c(23, 38))
 @
-Cada coluna do resultado é a solução de um dia: a inversa é calculada uma vez e serve para todos.
+Cada coluna do resultado resolve um dia: a inversa é calculada uma vez só.
 
 \resp{11.7}
 <<r11_7, titulo="A reta de mínimos quadrados">>=
@@ -121,9 +123,11 @@ decodifica(cod, K, 5)
 K3 <- matrix(c(1, 2, 0,  0, 1, 3,  1, 0, 1), nrow = 3, byrow = TRUE)
 decodifica(codifica(msg, K3), K3, 5)
 @
-O segundo \code{\%\% n} faz \code{falta} valer 0 quando o tamanho já é múltiplo de \code{n}.
+O vetor \code{cod} tem 6 números: a mensagem de 5 letras foi completada com um 0 para formar 3
+blocos de 2. O \code{\%\% n} de fora faz \code{falta} valer 0 quando o tamanho já é múltiplo de
+\code{n} (sem ele, \code{n - 0} daria um bloco inteiro de zeros a mais).
 
-\resp{11.10}
+\precisa{24\baselineskip}\resp{11.10}
 <<r11_10, fig.show="hide", titulo="O tempo amanhã">>=
 P <- matrix(c(0.7, 0.2, 0.1,  0.3, 0.4, 0.3,  0.2, 0.3, 0.5), nrow = 3, byrow = TRUE)
 c(P %*% rep(1, 3))                    # cada linha soma 1
@@ -137,7 +141,8 @@ e <- solve(S, c(0, 0, 1))
 round(e, 4)
 all(abs(d - e) < 1e-4)
 @
-O gráfico não é mostrado aqui. A probabilidade de chuva sobe de $0{,}1$ e se estabiliza perto de
+O gráfico não é mostrado aqui. Como \code{d} está antes do \code{\%*\%}, \code{d \%*\% P} é
+uma matriz $1\times3$, e \code{d[3]} pega o 3º valor, a probabilidade de chuva. Ela sobe de $0{,}1$ e se estabiliza perto de
 $0{,}26$: a distribuição converge para o equilíbrio.
 
 \resp{11.11}
@@ -155,4 +160,6 @@ abline(a = beta[1], b = beta[2])
 for (i in 1:20) lines(c(x[i], x[i]), c(y[i], prev[i]), lty = 3)
 unname(beta[1] + beta[2] * 25)        # previsão em x = 25
 @
-O gráfico não é mostrado aqui. A soma dos resíduos é zero sempre que o modelo tem intercepto.
+O gráfico não é mostrado aqui. A soma dos resíduos sai \code{-3.863576e-14}, zero a menos de
+arredondamento, como acontece sempre que o modelo tem intercepto; o $R^2$ de $0{,}825$ diz que a
+reta explica cerca de 82,5\% da variação de $y$.

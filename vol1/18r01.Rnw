@@ -44,8 +44,8 @@ pagina_do_item <- function(i, por_pagina) {
 paginas(c(45, 60, 61), 20)
 pagina_do_item(c(1, 20, 21, 45), 20)
 @
-O número de páginas é a divisão arredondada para cima: uma página incompleta ainda é uma página.
-Tirar 1 antes da divisão inteira põe o item 20 na página 1, e não na 2.
+O número de páginas é a divisão arredondada para cima com \code{ceiling}: página incompleta
+ainda é página. Tirar 1 antes da divisão inteira põe o item 20 na página 1, não na 2.
 
 \resp{1.5}
 <<r01_5, titulo="Anos bissextos">>=
@@ -176,12 +176,13 @@ resumo_notas <- function(notas, corte = 6) {
 }
 resumo_notas(medias)                     # (b) média, maior, menor, aprovados, %
 resumo_notas(medias, corte = 7)
-sum(p2 > p1)                             # (c) quantos foram melhor na segunda prova
+sum(p2 > p1)                             # (c) quantos se saíram melhor na P2
 mean(p2 - p1)                            # variação média
 sort(medias, decreasing = TRUE)[1:3]     # (d) as três maiores médias
 sum(medias >= 4 & medias < 6)            # alunos de recuperação
 @
-Como \code{media\_final} é vetorizada, ela recebe os dois vetores inteiros. Em
-\code{resumo\_notas}, \code{sum} de um vetor lógico conta os aprovados, e \code{mean} do mesmo
-vetor dá a porcentagem. Num vetor, todos saem com as mesmas casas decimais: \code{5.00} é a
-contagem de aprovados.
+Como \code{media\_final} é vetorizada, recebe os dois vetores inteiros. Em \code{resumo\_notas},
+\code{sum} de um vetor lógico conta os aprovados, e \code{mean} dá a fração, que vezes 100 vira a
+porcentagem. Num vetor, os valores saem com as mesmas casas: \code{5.00} é a contagem de aprovados.
+Por isso a média aparece como \code{6.30}: é \code{round(6.325, 1)}, ou seja, 6,3, escrita com
+duas casas por causa do \code{9.75}.

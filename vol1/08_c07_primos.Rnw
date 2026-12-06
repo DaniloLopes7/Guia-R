@@ -1,5 +1,5 @@
 % =====================================================================
-\capitulo{Primos e equações: break, next, sapply e sorteios}{Testes de primalidade com eh\_primo() e break, crivo com vetor lógico e which, sapply, fatora(), set.seed e runif, raizes\_2grau(), polyroot, uniroot e divisão de polinômios}
+\capitulo{Primos e equações: break, next, sapply e sorteios}{Testes de primalidade com eh\_primo(), break e next, crivo com vetor lógico e which, sapply, fatora() e prod, NULL, is.null e invisible, set.seed e runif, raizes\_2grau(), polyroot com Re e Im, uniroot e divisão de polinômios}
 
 Neste capítulo você vai testar se um número é primo com um laço que para cedo, gerar todos os
 primos até um limite com o crivo de Eratóstenes e aplicar uma função a um vetor inteiro com
@@ -10,12 +10,31 @@ primos, sortear números com o gerador do R e resolver equações: com funções
 \subsection{Testando se um número é primo}
 Um inteiro $n>1$ é \textbf{primo} quando seus únicos divisores positivos são 1 e ele mesmo. Para
 testar, basta procurar um divisor entre 2 e $\sqrt n$. Achado um divisor, não há mais o que
-procurar.
+procurar: o laço pode parar ali. O R tem duas palavras para mudar o andamento de um laço.
 
 \begin{definicao}[\ -- \code{break} e \code{next}]
 Dentro de um \code{while} ou de um \code{for}, \code{break} encerra o laço na hora, e o R segue
-para a linha depois dele. Já \code{next} pula o resto da volta atual e passa para a próxima.
+para a linha depois dele. Já \code{next} pula o resto da volta atual e passa para a próxima. Os
+dois aparecem quase sempre dentro de um \code{if}: ``se acontecer isto, pare'' ou ``se acontecer
+isto, pule''.
 \end{definicao}
+
+O laço abaixo percorre os números de 1 a 10, pula os pares com \code{next} e para de vez com
+\code{break} quando \code{k} passa de 7:
+
+<<c7_break_next, titulo="break e next num laço curto">>=
+for (k in 1:10) {
+  if (k %% 2 == 0) next         # par: pula para a próxima volta
+  if (k > 7) break              # passou de 7: encerra o laço
+  cat(k, "")                    # mostra k seguido de um espaço
+}
+@
+
+A saída \code{1 3 5 7} mostra os dois efeitos. Os pares não aparecem porque o \code{next} pula o
+\code{cat} deles. O 9 não aparece porque, nele, o \code{break} encerra o laço antes do
+\code{cat}; o 10 nem chega a ser visitado.
+
+Na \code{eh\_primo}, o \code{break} encerra a busca no primeiro divisor encontrado:
 
 <<c7_eh_primo, titulo="A função eh_primo()">>=
 eh_primo <- function(n) {
@@ -34,15 +53,37 @@ eh_primo <- function(n) {
 c(eh_primo(1), eh_primo(2), eh_primo(91), eh_primo(97))
 @
 
-Para 91, o laço para em $d=7$, porque $91=7\cdot13$. Para 97, testa de 2 a 9 ($\sqrt{97}\approx9{,}8$)
-sem achar divisor, e a função devolve \code{TRUE}. A \code{eh\_primo} recebe \textbf{um} número:
-o \code{if} e o \code{while} precisam de uma única condição.
+A função tem três partes. A primeira linha trata 0 e 1: o \code{return} (Capítulo 4) encerra a
+função na hora e devolve \code{FALSE}. Depois, \code{primo} começa valendo \code{TRUE} (``até
+agora, nenhum divisor'') e o \code{while} testa \code{d} igual a 2, 3, 4… enquanto \code{d} não
+passa de $\sqrt n$; se \code{n \%\% d} der 0, \code{d} divide \code{n}, \code{primo} vira
+\code{FALSE} e o \code{break} encerra o laço. Por fim, a última linha devolve \code{primo}.
+
+A saída \code{FALSE TRUE FALSE TRUE} traz uma resposta para cada chamada, na ordem: 1 não é
+primo, 2 é, 91 não é e 97 é. Para 91, o laço para em $d=7$, porque $91=7\cdot13$. Para 97, testa
+de 2 a 9 ($\sqrt{97}\approx9{,}8$) sem achar divisor, e a função devolve \code{TRUE}.
+
+\begin{atento}
+A \code{eh\_primo} recebe \textbf{um} número de cada vez: o \code{if} e o \code{while} precisam
+de uma única condição, \code{TRUE} ou \code{FALSE}. Em \code{eh\_primo(1:30)}, a condição
+\code{n < 2} viraria um vetor de 30 lógicos, e o R pararia com um erro. Para testar vários
+números, use o \code{sapply}, a seguir.
+\end{atento}
 
 \begin{definicao}[\ -- \code{sapply}]
-\code{sapply(x, f)} chama a função \code{f} para cada elemento de \code{x} e junta os resultados
-num vetor. A função pode ser escrita ali mesmo, sem nome:
-\code{sapply(1:5, function(k) k\^{}2)} dá \code{1 4 9 16 25}.
+\code{sapply(x, f)} chama a função \code{f} uma vez para cada elemento de \code{x} e junta os
+resultados num vetor do mesmo tamanho de \code{x}. A função vai sem parênteses:
+\code{sapply(x, eh\_primo)}. Ela também pode ser escrita ali mesmo, sem nome, com
+\code{function(k) ...}: o \code{k} recebe cada elemento de \code{x}, um de cada vez.
 \end{definicao}
+
+<<c7_sapply_sem_nome, titulo="sapply com uma função sem nome">>=
+sapply(1:5, function(k) k^2)        # k vale 1, depois 2, ..., até 5
+@
+
+O R chamou a função sem nome cinco vezes e juntou as respostas: \code{1 4 9 16 25}. Aqui,
+\code{(1:5)\^{}2} daria o mesmo, porque o \code{\^{}} já trabalha com vetores; o \code{sapply}
+serve justamente para funções que, como a \code{eh\_primo}, só aceitam um número:
 
 <<c7_sapply, titulo="Aplicando eh_primo() a um vetor">>=
 x <- 1:30
@@ -51,13 +92,34 @@ x[teste]                            # os primos até 30
 sum(sapply(1:1000, eh_primo))       # quantos primos há até 1000
 @
 
-O vetor lógico \code{teste} tem 30 valores, um para cada número, e filtra \code{x}: há 10 primos
-até 30 e 168 até 1000.
+O vetor lógico \code{teste} tem 30 valores, um \code{TRUE} ou \code{FALSE} para cada número de 1
+a 30. O filtro \code{x[teste]} (Capítulo 2) guarda só os números marcados com \code{TRUE}: há 10
+primos até 30. Na última linha, o \code{sum} de um vetor lógico conta os \code{TRUE}
+(Capítulo 1): há 168 primos até 1000.
 
 \subsection{O crivo de Eratóstenes}
 O crivo acha todos os primos até $n$ de uma vez: começa supondo que todos são primos e, para cada
-primo $p$, risca os múltiplos de $p$ a partir de $p^2$. No R, as marcações ficam num vetor
-lógico, e \code{which} devolve as posições que ficaram \code{TRUE}:
+primo $p$, risca os múltiplos de $p$ a partir de $p^2$ (os menores já foram riscados por primos
+menores). No R, as marcações ficam num vetor lógico. No fim, falta trocar as posições que ficaram
+\code{TRUE} pelos números correspondentes, e é isso que o \code{which} faz.
+
+\begin{definicao}[\ -- \code{which}]
+\code{which(v)} recebe um vetor lógico \code{v} e devolve as \textbf{posições} em que ele vale
+\code{TRUE}. O filtro \code{x[v]} faz outra coisa: devolve os \textbf{valores} de \code{x} nessas
+posições.
+\end{definicao}
+
+<<c7_which, titulo="Posições com which, valores com o filtro">>=
+v <- c(10, 25, 7, 40)
+v > 20                    # um lógico para cada posição
+which(v > 20)             # as posições com TRUE
+v[v > 20]                 # os valores nessas posições
+@
+
+O teste \code{v > 20} dá \code{TRUE} na 2ª e na 4ª posição; o \code{which} devolve \code{2 4}, e
+o filtro devolve os valores, \code{25 40}. No crivo, a posição \code{k} do vetor lógico guarda a
+resposta para o número \code{k}; por isso, as posições devolvidas pelo \code{which} já são os
+próprios primos:
 
 <<c7_crivo, titulo="A função crivo()">>=
 crivo <- function(n) {                     # n >= 4
@@ -74,14 +136,22 @@ length(crivo(10000))
 all(crivo(1000) == (1:1000)[sapply(1:1000, eh_primo)])
 @
 
-O \code{next} pula os números já riscados, porque os múltiplos deles já foram riscados também.
-Uma única atribuição, \code{primo[seq(...)] <- FALSE}, risca todos os múltiplos de uma vez. Há
-1229 primos até 10\,000, e o crivo concorda com a \code{eh\_primo} até 1000.
+Linha a linha:
+\begin{itemize}
+\item \code{rep(TRUE, n)} (Capítulo 2) cria \code{n} cópias de \code{TRUE}: no começo, nada foi
+  riscado. Em seguida, \code{primo[1] <- FALSE} risca o 1, que não é primo.
+\item O \code{!} (Capítulo 2) troca \code{TRUE} por \code{FALSE} e vice-versa; assim,
+  \code{!primo[p]} vale \code{TRUE} quando \code{p} já foi riscado. Nesse caso o \code{next} pula
+  para o próximo \code{p}, porque os múltiplos de um número riscado já foram riscados também.
+\item \code{seq(p * p, n, by = p)} gera $p^2$, $p^2+p$, $p^2+2p$… até \code{n}, e a atribuição
+  \code{primo[seq(...)] <- FALSE} grava \code{FALSE} em todas essas posições de uma vez. Para
+  $p=3$ e $n=50$, as posições riscadas são 9, 12, 15, …, 48.
+\end{itemize}
 
-\begin{observacao}
-\code{which(v)} devolve as posições em que o vetor lógico \code{v} vale \code{TRUE}:
-\code{which(c(FALSE, TRUE, TRUE))} dá \code{2 3}. No crivo, a posição é o próprio número.
-\end{observacao}
+O comentário \code{n >= 4} avisa a condição de uso: com $n<4$, $p^2$ passaria de $n$ e o
+\code{seq} daria erro. A saída de \code{crivo(50)} lista os 15 primos até 50; há 1229 primos até
+10\,000; e o \code{all} (Capítulo 2), que dá \code{TRUE} quando todas as comparações dão
+\code{TRUE}, confirma que o crivo concorda com a \code{eh\_primo} até 1000.
 
 \subsection{Primos de Mersenne e números perfeitos}
 Um \textbf{número de Mersenne} é $2^p-1$; quando ele é primo, é um \textbf{primo de Mersenne}.
@@ -94,8 +164,10 @@ p[sapply(M, eh_primo)]
 c(eh_primo(11), eh_primo(2^11 - 1))
 @
 
-Todos os expoentes encontrados são primos, mas nem todo primo serve: 11 é primo e
-$2^{11}-1=2047$ não é ($2047=23\cdot89$).
+O vetor \code{M} guarda os 30 números $2^2-1=3$, $2^3-1=7$, …, $2^{31}-1=2\,147\,483\,647$. O
+\code{sapply(M, eh\_primo)} testa cada um, e o filtro \code{p[...]} guarda os expoentes cujo
+\code{M} é primo: \code{2 3 5 7 13 17 19 31}. Todos os expoentes encontrados são primos, mas nem
+todo primo serve: 11 é primo e $2^{11}-1=2047$ não é ($2047=23\cdot89$).
 
 Um número é \textbf{perfeito} quando é igual à soma dos seus divisores menores que ele, como
 $6=1+2+3$. A busca abaixo testa todos os números de 2 a 10\,000:
@@ -110,14 +182,18 @@ p <- c(2, 3, 5, 7)                         # os expoentes que deram primos
 2^(p - 1) * (2^p - 1)
 @
 
-Os quatro perfeitos até 10\,000 são 6, 28, 496 e 8128, e cada um é $2^{p-1}(2^p-1)$ para um
-primo de Mersenne $2^p-1$. A função sem nome dentro do \code{sapply} devolve \code{TRUE} ou
-\code{FALSE} para cada \code{n}, e o resultado filtra o vetor \code{2:10000}.
+Na \code{soma\_div}, \code{d} tem os candidatos a divisor, de 1 até a metade de \code{n}; o filtro
+\code{d[n \%\% d == 0]} guarda os que deixam resto 0, e o \code{sum} os soma. A função sem nome
+dentro do \code{sapply} devolve \code{TRUE} ou \code{FALSE} para cada \code{n}, e o resultado
+filtra o vetor \code{2:10000}. Os quatro perfeitos até 10\,000 são 6, 28, 496 e 8128; a última
+linha calcula $2^{p-1}(2^p-1)$ com os quatro primeiros expoentes da busca anterior e dá os mesmos
+quatro números.
 
 \subsection{Fatoração em primos}
 Todo inteiro $n>1$ é um produto de primos, de um único jeito (a menos da ordem). A
 \code{fatora} divide \code{n} pelo menor divisor enquanto puder; cada divisor achado assim é
-primo:
+primo. Os fatores vão sendo guardados num vetor que começa vazio, \code{numeric(0)}
+(Capítulo 4), e cresce com \code{c(fatores, d)}, que devolve o vetor antigo com \code{d} no fim:
 
 <<c7_fatora, titulo="A função fatora()">>=
 fatora <- function(n) {
@@ -140,14 +216,69 @@ unique(f)
 sapply(unique(f), function(p) sum(f == p))  # o expoente de cada primo
 @
 
-\code{prod(f)} multiplica os elementos do vetor e devolve 360, o que confere a fatoração. Como os
-fatores saem em ordem crescente, \code{unique} dá os primos, e \code{sum(f == p)} conta quantas
-vezes cada um aparece: $360=2^3\cdot3^2\cdot5$.
+Para 360, o laço divide três vezes por 2 ($360\to180\to90\to45$), duas por 3 ($45\to15\to5$),
+passa pelo 4 sem dividir e divide uma vez por 5 ($5\to1$); com \code{n} igual a 1, o
+\code{while} termina. A conferência usa uma função nova, o \code{prod}, ao lado de duas
+conhecidas:
+
+\begin{center}\small
+\begin{tabular}{l l l l}
+\toprule
+\bfseries Função & \bfseries O que faz & \bfseries Exemplo & \bfseries Resultado\\\midrule
+\code{sum(x)}    & soma os elementos (Capítulo 1)        & \code{sum(c(2, 3, 4))}    & \code{9}\\
+\code{prod(x)}   & multiplica os elementos               & \code{prod(c(2, 3, 4))}   & \code{24}\\
+\code{unique(x)} & tira as repetições (Capítulo 2)       & \code{unique(c(2, 2, 3))} & \code{2 3}\\\bottomrule
+\end{tabular}
+\end{center}
+
+\code{prod(f)} devolve 360, o que confere a fatoração. Como os fatores saem em ordem crescente,
+\code{unique} dá os primos \code{2 3 5}. Na última linha, para cada primo \code{p}, o teste
+\code{f == p} marca as posições iguais a \code{p} e o \code{sum} as conta: a saída \code{3 2 1}
+são os expoentes, e $360=2^3\cdot3^2\cdot5$.
+
+\begin{definicao}[\ -- \code{NULL} e \code{is.null}]
+\code{NULL} é o ``nada'' do R: um objeto vazio, sem tipo de número nem de texto, com
+\code{length(NULL)} igual a 0. Ele serve para começar um vetor que vai crescer com \code{c}
+(\code{c(NULL, 5)} é só \code{5}) e como resposta de uma função que não tem o que devolver.
+\code{is.null(x)} responde \code{TRUE} se \code{x} é \code{NULL} e \code{FALSE} se não é. Já
+\code{invisible(x)} devolve \code{x} sem mostrá-lo na tela; \code{return(invisible(NULL))} é o
+jeito comum de uma função sair sem devolver nada visível.
+\end{definicao}
+
+<<c7_null, titulo="NULL, o objeto vazio">>=
+x <- NULL
+x
+length(x)
+is.null(x)
+x <- c(x, 5)                              # c junta NULL com 5: sobra só o 5
+x
+is.null(numeric(0))                       # vazio, mas não é NULL
+nada <- function() invisible(NULL)        # devolve NULL sem mostrá-lo
+nada()
+is.null(nada())
+@
+
+A primeira saída mostra a palavra \code{NULL}, e não um \code{[1]}: não há nenhum elemento para
+numerar. O \code{length} dá 0 e o \code{is.null}, \code{TRUE}. Depois de \code{c(x, 5)}, o
+\code{x} é o vetor \code{5}. A última linha mostra a diferença para o \code{numeric(0)}: os dois
+têm comprimento 0, mas o \code{numeric(0)} é um vetor de números vazio, e não o \code{NULL}, por
+isso o \code{is.null} dá \code{FALSE}. Por fim, a chamada \code{nada()} não mostra nada na tela,
+mas o \code{is.null(nada())} dá \code{TRUE}: o \code{NULL} foi devolvido, só não apareceu.
 
 \subsection{Números aleatórios e o Mersenne-Twister}
 O R sorteia números com um gerador \textbf{pseudoaleatório}: uma conta que, a partir de uma
 \textbf{semente}, produz uma sequência que parece aleatória. O gerador padrão é o
-Mersenne-Twister, cujo período, $2^{19937}-1$, é um primo de Mersenne.
+Mersenne-Twister, cujo período (quantos números saem antes de a sequência recomeçar) é
+$2^{19937}-1$, um primo de Mersenne.
+
+\begin{definicao}[\ -- \code{runif} e \code{set.seed}]
+\code{runif(n, a, b)} sorteia \code{n} números decimais entre \code{a} e \code{b}, todos com a
+mesma chance (o nome vem de \emph{random uniform}, ``aleatório uniforme''). Sem \code{a} e
+\code{b}, o intervalo é de 0 a 1. Os extremos \code{a} e \code{b} nunca saem. No R, esses
+argumentos se chamam \code{min} e \code{max}; aqui eles vão pela posição. Já
+\code{set.seed(s)} fixa a semente \code{s}, um inteiro qualquer: depois dele, os sorteios seguem
+sempre a mesma sequência.
+\end{definicao}
 
 <<c7_runif, titulo="set.seed, runif e o gerador padrão">>=
 RNGkind()[1]                  # o nome do gerador em uso
@@ -159,20 +290,29 @@ set.seed(1)
 floor(runif(10, 1, 7))        # 10 lançamentos de um dado
 @
 
-\code{runif(n)} sorteia \code{n} números entre 0 e 1, e \code{runif(n, a, b)} entre \code{a} e
-\code{b}. Com \code{floor}, os números entre 1 e 7 viram inteiros de 1 a 6, como num dado. Depois
-de \code{set.seed(42)}, a sequência é sempre a mesma: é isso que torna um sorteio reproduzível.
+\code{RNGkind()} devolve os nomes dos métodos de sorteio em uso; o \code{[1]} pega o primeiro, o
+que gera os números: \code{"Mersenne-Twister"}. Depois de \code{set.seed(42)}, o \code{runif(3)}
+dá \code{0.9148060 0.9370754 0.2861395}; com a mesma semente outra vez, saem os mesmos três
+números. É isso que torna um sorteio reproduzível: sem \code{set.seed}, cada execução daria
+números diferentes.
+
+Na última linha, \code{runif(10, 1, 7)} sorteia 10 decimais entre 1 e 7 (sem o 7), e o
+\code{floor} (Capítulo 1) corta a parte decimal: cada número vira um inteiro de 1 a 6, todos com a
+mesma chance, como num dado. A saída \code{2 3 4 6 2 6 6 4 4 1} são os dez lançamentos, todos
+entre 1 e 6.
 
 \begin{conexao}
-O Mersenne-Twister é o gerador padrão do R e foi por muito tempo o do NumPy. Simulações, amostras e a divisão dos dados
-em treino e teste dependem dele; o \code{set.seed} no começo do script garante que outra pessoa
+O Mersenne-Twister é o gerador padrão do R e foi por muito tempo o do NumPy. Simulações,
+amostras e a divisão dos dados em treino e teste dependem dele; o \code{set.seed} no começo do script garante que outra pessoa
 (ou você, amanhã) obtenha exatamente os mesmos resultados.
 \end{conexao}
 
 \subsection{Equações do 1º e do 2º grau como funções}
-A equação $ax+b=0$, com $a\neq0$, tem a raiz $x=-b/a$. Já $ax^2+bx+c=0$, com $a\neq0$, depende de
-$\Delta=b^2-4ac$: duas raízes reais, $(-b\pm\sqrt\Delta)/(2a)$, se $\Delta>0$; uma, se
-$\Delta=0$; nenhuma real, se $\Delta<0$. O \code{if} escolhe o caso:
+A raiz de $ax+b=0$ ($a\neq0$) é $-b/a$. Em $ax^2+bx+c=0$, o sinal de $\Delta=b^2-4ac$ diz
+quantas raízes reais há (duas, uma ou nenhuma), e a fórmula $(-b\pm\sqrt\Delta)/(2a)$ as
+calcula. O \code{if} escolhe o caso. A \code{raiz\_1grau} usa o
+\code{stop} (Capítulo 5) para recusar $a=0$, e a \code{raizes\_2grau} usa o \code{return}
+(Capítulo 4) para sair cedo nos casos $\Delta<0$ e $\Delta=0$:
 
 <<c7_2grau, titulo="As funções raiz_1grau() e raizes_2grau()">>=
 raiz_1grau <- function(a, b) {
@@ -195,8 +335,19 @@ avalia_pol(c(-2, -3, 2), r)                # conferindo: 2x^2 - 3x - 2
 @
 
 A \code{raizes\_2grau} sempre devolve um vetor numérico, com 2, 1 ou 0 elementos; assim,
-\code{length} conta as raízes reais. O \code{sort} entrega as raízes em ordem crescente, e
-a \code{avalia\_pol} (Capítulo 6) confere que $-0{,}5$ e 2 zeram o polinômio.
+\code{length} conta as raízes reais. Quando não há raiz real, ela devolve \code{numeric(0)}, o
+vetor numérico vazio, e a saída mostra exatamente \code{numeric(0)}. O \code{sort} entrega as
+raízes em ordem crescente: $x^2-5x+6$ dá \code{2 3}, e $x^2-4x+4$, só \code{2}. O argumento
+chamado \code{c} não atrapalha a função \code{c()} dentro da \code{raizes\_2grau}: o R sabe que
+\code{c(...)}, com parênteses, é a função.
+
+A última linha confere as raízes de $2x^2-3x-2$ com a \code{avalia\_pol}, criada no
+Capítulo 6, que recebe o vetor de coeficientes e calcula o valor do polinômio em cada valor de
+\code{x}. A saída \code{0 0} mostra que $-0{,}5$ e 2 zeram o polinômio. Repare na ordem dos
+coeficientes: a \code{raizes\_2grau} recebe \code{a}, \code{b} e \code{c}, do maior grau para o
+menor, como se escreve a equação; a \code{avalia\_pol} recebe os coeficientes em ordem
+\textbf{crescente} de grau. Por isso o mesmo polinômio aparece como \code{(2, -3, -2)} numa e
+\code{c(-2, -3, 2)} na outra.
 
 \begin{atento}
 O teste \code{delta == 0} é seguro com coeficientes inteiros. Com decimais, um $\Delta$ que
@@ -205,8 +356,22 @@ raízes'' ou ``nenhuma''.
 \end{atento}
 
 \subsection{Raízes de polinômios: polyroot e uniroot}
-A função \code{polyroot} acha todas as raízes de um polinômio, inclusive as complexas. Os
-coeficientes vão em ordem crescente de grau, como na \code{avalia\_pol}:
+A \code{raizes\_2grau} só serve para o 2º grau. Para um polinômio de qualquer grau, o R tem o
+\code{polyroot}. As raízes que ele devolve são números complexos, um tipo novo.
+
+\begin{definicao}[\ -- \code{polyroot}]
+\code{polyroot(cf)} devolve todas as raízes do polinômio de coeficientes \code{cf}, em ordem
+crescente de grau, como na \code{avalia\_pol}: \code{c(-1, 0, 0, 0, 1)} é $-1+x^4$. Um polinômio
+de grau $n$ dá sempre $n$ raízes, contando as complexas e as repetidas, e todas vêm como números
+complexos, sem ordem definida.
+\end{definicao}
+
+\begin{definicao}[\ -- números complexos, \code{Re} e \code{Im}]
+O R escreve um número complexo como \code{3+2i}: 3 é a parte real, 2 é a parte imaginária, e o
+\code{i} marca a parte imaginária ($i^2=-1$). O tipo é \code{"complex"}. \code{Re(z)} devolve as
+partes reais de \code{z} e \code{Im(z)}, as imaginárias, como números comuns. Um complexo com
+parte imaginária 0, como \code{-1+0i}, é um número real.
+\end{definicao}
 
 <<c7_polyroot, titulo="Raízes com polyroot">>=
 z <- polyroot(c(-1, 0, 0, 0, 1))          # x^4 - 1
@@ -218,13 +383,26 @@ Re(z)[abs(Im(z)) < 1e-9]                  # só as raízes reais
 round(Re(polyroot(c(-6, 11, -6, 1))), 6)  # x^3 - 6x^2 + 11x - 6
 @
 
-O resultado é do tipo \code{complex}: cada raiz tem parte real e parte imaginária, como
-\code{0+1i}. \code{Re} e \code{Im} separam as duas partes. As contas deixam restos minúsculos, como
-\code{-6.046735e-17}, no lugar de 0; por isso uma raiz é real quando \code{abs(Im(z))} é menor que
-uma tolerância, e não quando é igual a 0. As raízes reais de $x^4-1$ são $-1$ e 1.
+Arredondadas, as quatro raízes de $x^4-1$ são \code{0+1i} (o número $i$), \code{-1+0i} (o real
+$-1$), \code{0-1i} ($-i$) e \code{1+0i} (o real 1), e o \code{typeof} confirma o tipo
+\code{"complex"}. Sem o \code{round}, as contas deixam restos minúsculos no lugar de 0: na saída
+de \code{Re(z)}, \code{-6.046735e-17} é $-6{,}05\times10^{-17}$ em notação científica
+(Capítulo 5). \code{Im(z)} mostra o mesmo fenômeno: \code{1.000000e+00} é 1 e
+\code{-3.863424e-17} é praticamente 0. Por isso uma raiz é real quando \code{abs(Im(z))} é menor que uma tolerância, e não
+quando é igual a 0. O filtro \code{Re(z)[abs(Im(z)) < 1e-9]} guarda as partes reais dessas raízes:
+\code{-1 1}. Na última linha, \code{Re} e \code{round} limpam as raízes de $x^3-6x^2+11x-6$, que
+são 1, 2 e 3.
 
-Quando só interessa uma raiz real num intervalo, \code{uniroot(f, c(a, b))} a procura entre
-\code{a} e \code{b}. A função precisa ter sinais opostos nas duas pontas:
+Quando só interessa uma raiz real num intervalo, o \code{uniroot} a procura por aproximações
+sucessivas, e serve para qualquer função, não só para polinômios.
+
+\begin{definicao}[\ -- \code{uniroot}]
+\code{uniroot(f, c(a, b))} procura uma raiz da função \code{f} entre \code{a} e \code{b}. A
+função vai sem parênteses, como no \code{sapply}, e precisa ter sinais opostos em \code{a} e
+\code{b}; senão, o R para com um erro. O resultado traz vários valores com nome, e
+\code{\$root} pega a raiz. O argumento \code{tol} diz a precisão: o padrão é cerca de
+$0{,}0001$, e \code{tol = 1e-10} pede bem mais.
+\end{definicao}
 
 <<c7_uniroot, titulo="Uma raiz num intervalo com uniroot">>=
 f <- function(x) x^3 - 2*x - 5
@@ -235,9 +413,9 @@ f(r)
 uniroot(f, c(2, 3), tol = 1e-10)$root     # mais precisão
 @
 
-O \code{uniroot} devolve vários resultados; o \code{\$} (Capítulo 5) pega a raiz pelo nome
-\code{root}. Ela é aproximada: \code{f(r)} dá cerca de $-0{,}0001$. O argumento \code{tol}
-pede mais precisão, e a raiz fica $2{,}094551$.
+A saída \code{-1 16} mostra a troca de sinal entre 2 e 3. O \code{\$} (Capítulo 5) pega o
+resultado de nome \code{root}: $r\approx2{,}094541$. Essa raiz é aproximada: com a precisão padrão,
+\code{f(r)} dá cerca de $-0{,}0001$, e não 0. Com \code{tol = 1e-10}, a raiz fica $2{,}094551$.
 
 \subsection{Divisão de polinômios}
 Dividir $p(x)$ por $d(x)$ é achar o quociente $q(x)$ e o resto $r(x)$ com $p=q\cdot d+r$ e o grau
@@ -269,9 +447,33 @@ q
 p - mult_pol(c(1, 0, 1), q)
 @
 
-Na primeira divisão, o quociente é $x^2-5x+6$ e o resto é zero: $x-1$ divide $p$, e as raízes de
-$p$ são 1 e as raízes do quociente, 2 e 3. Na segunda, o quociente é $x$ e o resto, $x+5$
-(\code{5 1 0 0}). A \code{mult\_pol} do Capítulo 6 confere a divisão: $p-d\cdot q$ é o resto.
+Na primeira divisão, \code{p} tem 4 coeficientes e \code{d}, 2; o quociente tem
+$4-2+1=3$. O \code{for} conta para trás, \code{k} igual a 3, 2 e 1, e cada volta acha um
+coeficiente de \code{q} e zera o termo de maior grau que restava em \code{p}:
+
+\begin{center}\small
+\begin{tabular}{c c c}
+\toprule
+\bfseries Volta (\code{k}) & \bfseries \code{q[k]} & \bfseries \code{p} no fim da volta\\\midrule
+3 & \code{1}  & \code{-6 11 -5 0}\\
+2 & \code{-5} & \code{-6 6 0 0}\\
+1 & \code{6}  & \code{0 0 0 0}\\\bottomrule
+\end{tabular}
+\end{center}
+
+O \code{p} que sobra no fim é o resto, zero aqui. Mudar \code{p} dentro da função não muda o
+\code{p} de fora: a função trabalha com uma cópia, e por isso a linha seguinte ainda usa o
+polinômio original.
+
+A saída \code{6 -5 1} é o quociente $x^2-5x+6$, em ordem crescente de grau. A \code{mult\_pol(p,
+q)}, do Capítulo 6, multiplica dois polinômios dados pelos coeficientes nessa mesma ordem; assim,
+\code{p - mult\_pol(c(-1, 1), q)} calcula $p-d\cdot q$, o resto, e dá \code{0 0 0 0}: $x-1$
+divide $p$. Para achar as raízes do quociente, a \code{raizes\_2grau} recebe os coeficientes na
+ordem \code{a}, \code{b}, \code{c}, do maior grau para o menor; por isso a chamada inverte a
+ordem: \code{q[3], q[2], q[1]}. As raízes de $p$ são 1 e as raízes do quociente, 2 e 3.
+
+Na segunda divisão, o quociente \code{0 1} é $x$, e o resto \code{5 1 0 0} é $x+5$: os zeros nas
+posições de grau alto sobram da conta $p-d\cdot q$.
 
 \subsection{Exercícios}
 \begin{desafio}
@@ -349,11 +551,11 @@ todos (esperado: 7426, com $p=173$) e conte quantos números pares têm $p=3$ (e
 
 \begin{desafio}[\ -- Coprimos ao acaso]
 Dois inteiros sorteados ao acaso são coprimos com probabilidade próxima de $6/\pi^2\approx0{,}6079$.
-(a) Escreva \code{coprimos(n)}, que sorteia \code{n} pares de inteiros de 1 a 1000 com
+(a) Escreva \code{prop\_coprimos(n)}, que sorteia \code{n} pares de inteiros de 1 a 1000 com
 \code{floor(runif(n, 1, 1001))} e devolve a proporção de pares com \code{mdc} (Capítulo 4) igual a 1
 (use \code{sapply} sobre \code{seq\_len(n)}; sorteie primeiro os \code{n} primeiros números dos
 pares e depois os \code{n} segundos). (b) Depois de \code{set.seed(2026)}, chame
-\code{coprimos} com \code{n} igual a 100, 1000 e 10\,000, nessa ordem, num \code{for} (esperado:
+\code{prop\_coprimos} com \code{n} igual a 100, 1000 e 10\,000, nessa ordem, num \code{for} (esperado:
 \code{0.65}, \code{0.605} e \code{0.6039}). (c) Mostre a distância de cada estimativa até
 $6/\pi^2$ (esperado: cerca de 0,042, 0,003 e 0,004). Com 100 pares o erro é grande; com mais
 pares ele fica pequeno, mas, por ser sorteio, não diminui a cada passo.

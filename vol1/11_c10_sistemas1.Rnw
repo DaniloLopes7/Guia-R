@@ -1,5 +1,5 @@
 % =====================================================================
-\capitulo{Sistemas I: matrizes e escalonamento}{Sistemas como matriz e vetor, solve e conferência com o produto de matrizes, retas no gráfico, matriz aumentada com cbind e unname, escalonamento com a função escalona e classificação com classifica e det}
+\capitulo{Sistemas I: matrizes e escalonamento}{Sistemas como matriz e vetor, solve e conferência com o produto de matrizes, retas no gráfico, matriz aumentada com cbind e unname, escalonamento com which.max e a função escalona e classificação com classifica e det}
 
 Um sistema linear é um conjunto de equações do 1º grau que valem ao mesmo tempo. No R, ele vira
 uma \textbf{matriz} de coeficientes e um vetor de termos independentes, e uma única chamada de
@@ -9,10 +9,68 @@ que serão usadas até o fim do guia: \code{escalona}, que leva o sistema à for
 \code{classifica}, que diz se ele tem uma solução, infinitas ou nenhuma.
 
 \subsection{Sistemas como matriz e vetor}
-O sistema $\begin{cases} 2x+y=7\\ 3x-y=8\end{cases}$ fica inteiro guardado em dois objetos: a
-matriz $A$ dos coeficientes (uma linha por equação, uma coluna por incógnita) e o vetor
-$\mathbf{b}$ dos termos independentes. Resolver o sistema é achar o vetor $\mathbf{x}$ com
+Antes do sistema, o objeto novo: a matriz.
+
+\begin{definicao}[\ -- \code{matrix}]
+Uma \textbf{matriz} é uma tabela de números com linhas e colunas. Ela se cria com
+\code{matrix(valores, nrow = )} ou \code{matrix(valores, ncol = )}: \code{valores} é um vetor com
+todos os números, \code{nrow} é o número de linhas e \code{ncol} o de colunas (basta dar um dos
+dois; o R calcula o outro). Os valores entram \textbf{coluna por coluna}: primeiro enchem a 1ª
+coluna, de cima para baixo, depois a 2ª, e assim por diante.
+\end{definicao}
+
+<<c10_matriz, titulo="Criar uma matriz, ler a saída e pegar partes dela">>=
+M <- matrix(1:6, nrow = 2)       # 6 valores em 2 linhas: sobram 3 colunas
+M
+M[2, 3]                          # linha 2, coluna 3
+M[1, ]                           # a linha 1 inteira
+M[, 2]                           # a coluna 2 inteira
+c(nrow(M), ncol(M))              # número de linhas e de colunas
+@
+
+A saída de uma matriz tem rótulos nas bordas, como as do \code{combn} (Capítulo 2) e do
+\code{outer} (Capítulo 6). Na margem esquerda, \code{[1,]} e \code{[2,]} são as linhas 1 e 2: o
+número vem \textbf{antes} da vírgula. No alto, \code{[,1]}, \code{[,2]} e \code{[,3]} são as
+colunas: o número vem \textbf{depois} da vírgula. O 1 e o 2 ficaram na coluna 1, o 3 e o 4 na
+coluna 2: é o preenchimento por coluna.
+
+Os colchetes com uma vírgula pegam partes da matriz. Antes da vírgula vai a linha; depois, a
+coluna; um lado em branco quer dizer ``todas''.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\bfseries Código & \bfseries O que devolve & \bfseries Aqui\\\midrule
+\code{M[i, j]} & o elemento da linha \code{i} e coluna \code{j} & \code{M[2, 3]} é 6\\
+\code{M[i, ]} & a linha \code{i} inteira, como um vetor & \code{M[1, ]} é \code{1 3 5}\\
+\code{M[, j]} & a coluna \code{j} inteira, como um vetor & \code{M[, 2]} é \code{3 4}\\
+\code{nrow(M)}, \code{ncol(M)} & o número de linhas e o de colunas & 2 e 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Uma linha ou uma coluna sai como um vetor comum, com \code{\#\# [1]}, e não mais com os rótulos
+da matriz.
+
+\begin{atento}
+Como o preenchimento é por coluna, \code{matrix(c(2, 3, 1, -1), nrow = 2)} tem o 2 e o 3 na 1ª
+coluna, e não na 1ª linha. Ao digitar um sistema, escreva os valores coluna a coluna: primeiro
+todos os coeficientes de $x$, depois todos os de $y$. (O Capítulo 11 mostra um argumento que
+preenche por linhas.)
+\end{atento}
+
+Agora o sistema. O sistema $\begin{cases} 2x+y=7\\ 3x-y=8\end{cases}$ fica inteiro guardado em
+dois objetos: a matriz $A$ dos coeficientes (uma linha por equação, uma coluna por incógnita) e o
+vetor $\mathbf{b}$ dos termos independentes. Resolver o sistema é achar o vetor $\mathbf{x}$ com
 $A\mathbf{x}=\mathbf{b}$.
+
+\begin{definicao}[\ -- \code{solve} e \code{\%*\%}]
+\code{solve(A, b)} resolve o sistema $A\mathbf{x}=\mathbf{b}$: \code{A} é a matriz dos
+coeficientes (quadrada: tantas equações quanto incógnitas) e \code{b} o vetor dos termos
+independentes. Ele devolve um vetor com o valor de cada incógnita, na ordem das colunas de
+\code{A}. O operador \code{A \%*\% x} é o \textbf{produto de matrizes}: multiplica cada linha de
+\code{A} pelo vetor \code{x}, termo a termo, e soma. Com ele se confere uma solução.
+\end{definicao}
 
 <<c10_sistema, titulo="Matriz dos coeficientes, solve e conferência">>=
 A <- matrix(c(2, 3,               # 1ª coluna: coeficientes de x
@@ -27,18 +85,16 @@ A[1, ]                            # a 1ª linha: a 1ª equação
 A[, 2]                            # a 2ª coluna: os coeficientes de y
 @
 
-\begin{definicao}[\ -- matriz]
-Uma \textbf{matriz} é uma tabela de números com linhas e colunas. \code{matrix(valores, nrow = 2)}
-distribui os valores \textbf{coluna por coluna}, em 2 linhas. \code{M[i, j]} é o elemento da
-linha $i$ e coluna $j$; \code{M[i, ]} (coluna em branco) é a linha $i$ inteira, e \code{M[, j]}
-a coluna $j$. \code{nrow} e \code{ncol} dão o número de linhas e de colunas.
-\end{definicao}
+A saída de \code{A} mostra a matriz como ela está no papel: a linha \code{[1,]} é a 1ª equação
+(\code{2 1}) e a linha \code{[2,]} a 2ª (\code{3 -1}). O \code{solve} devolve \code{3 1}: a
+solução é $x=3$ e $y=1$, na ordem das colunas.
 
-A solução é $x=3$ e $y=1$. O operador \code{\%*\%} é o \textbf{produto de matrizes}: cada linha
-de \code{A} é multiplicada, termo a termo, pelo vetor \code{s}, e os produtos são somados
-($2\cdot3+1\cdot1=7$ e $3\cdot3-1\cdot1=8$). Como o resultado é uma matriz de uma coluna, ele
-aparece com o cabeçalho \code{[,1]}. Conferir com \code{A \%*\% s} é o hábito que pega um
-coeficiente digitado errado.
+No \code{A \%*\% s}, cada linha de \code{A} é multiplicada, termo a termo, por \code{s}, e os
+produtos são somados: $2\cdot3+1\cdot1=7$ e $3\cdot3-1\cdot1=8$. O resultado é uma matriz de uma
+coluna só, por isso aparece com o cabeçalho \code{[,1]} e uma linha para cada equação; o 7 e o 8
+batem com \code{b}. Conferir com \code{A \%*\% s} é o hábito que pega um coeficiente digitado
+errado. As três últimas linhas dizem que \code{A} tem 2 linhas e 2 colunas, que a 1ª equação tem
+os coeficientes \code{2 1} e que os coeficientes de $y$ são \code{1 -1}.
 
 \begin{exemplo}[\ -- preços na lanchonete]
 Dois sucos e um salgado custam R\$ 17; três sucos e dois salgados custam R\$ 28. Com $s$ o preço
@@ -51,7 +107,8 @@ c(suco = p[1], salgado = p[2])
 @
 
 O suco custa R\$ 6 e o salgado, R\$ 5. Como \code{solve} devolve um vetor sem nomes, o
-\code{c(suco = , salgado = )} dá nome a cada valor.
+\code{c(suco = p[1], salgado = p[2])} dá nome a cada valor, e a saída mostra cada nome acima do
+seu número.
 \end{exemplo}
 
 \begin{conexao}
@@ -61,23 +118,61 @@ variável (um produto), o mesmo formato de uma tabela de dados.
 \end{conexao}
 
 \subsection{Interseção de retas no gráfico}
-No plano, cada equação $ax+by=c$ (com $b\neq0$) é a reta $y=\frac{c}{b}-\frac{a}{b}\,x$, e a
+No plano, cada equação $px+qy=r$ (com $q\neq0$) é a reta $y=\frac{r}{q}-\frac{p}{q}\,x$, e a
 solução do sistema é o ponto em que as retas se cruzam. Há três casos: as retas se cortam num
-ponto (uma solução), são paralelas (nenhuma) ou são a mesma reta (infinitas). O
-\textbf{determinante} \code{det(A)}, um número calculado a partir da matriz, separa o primeiro
-caso dos outros dois: ele é diferente de zero exatamente quando há solução única. Cada painel
-do gráfico desenha as duas retas de um sistema e marca o ponto de interseção, quando existe.
+ponto (uma solução), são paralelas (nenhuma) ou são a mesma reta (infinitas).
 
-<<c10_retas, fig.height=2.2, fig.show="hold", titulo="Os três casos de um sistema 2 × 2">>=
+\begin{definicao}[\ -- \code{det}]
+\code{det(A)} devolve o \textbf{determinante} da matriz quadrada \code{A}: um único número
+calculado a partir dela. Ele separa o primeiro caso dos outros dois: é diferente de zero
+exatamente quando o sistema tem solução única.
+\end{definicao}
+
+Cada painel do gráfico abaixo desenha as duas retas de um sistema e marca o ponto de interseção,
+quando existe. A função \code{desenha} é só um ajudante deste bloco; ela usa os recursos de
+gráfico do Capítulo 9 e alguns recursos novos, explicados na tabela (o principal é o
+\code{plot(NULL, ...)}, com o \code{NULL} do Capítulo 7 no lugar dos pontos):
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\bfseries Código & \bfseries O que faz\\\midrule
+\code{plot(NULL, xlim = , ylim = )} & abre um gráfico vazio, só com os eixos; \code{xlim} e
+  \code{ylim} são os intervalos de $x$ e de $y$; \code{xlab}, \code{ylab} e \code{main} são os
+  nomes dos eixos e o título\\
+\code{abline(a = , b = )} & desenha a reta $y=a+bx$: \code{a} é o valor em $x=0$ e \code{b} a
+  inclinação (o Capítulo 8 usou \code{abline(h = 0)}, a reta horizontal)\\
+\code{col}, \code{lwd}, \code{lty} & cor, espessura e tipo da linha (\code{lty = 2} é
+  tracejada)\\
+\code{points(x, y, pch = 19)} & marca o ponto $(x;\,y)$ com um círculo cheio\\
+\code{op <- par(mfrow = c(1, 3), mar = )} & divide a figura em 1 linha e 3 painéis e ajusta as
+  margens; \code{par(op)} volta ao normal\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+<<c10_desenha, titulo="Um ajudante que desenha as duas retas">>=
 desenha <- function(A, b, titulo) {
   plot(NULL, xlim = c(-1, 5), ylim = c(-1, 6), xlab = "x", ylab = "y", main = titulo)
   abline(a = b[1] / A[1, 2], b = -A[1, 1] / A[1, 2], col = "#2F5D50", lwd = 2)
   abline(a = b[2] / A[2, 2], b = -A[2, 1] / A[2, 2], col = "#A4512B", lty = 2)
-  if (abs(det(A)) > 1e-10) {               # só desenha o ponto se houver um
+  if (abs(det(A)) > 1e-10) {               # 1e-10 = 0,0000000001 (Capítulo 5)
     s <- solve(A, b)
     points(s[1], s[2], pch = 19)
   }
 }
+@
+
+Dentro da \code{desenha}, a 1ª equação é $px+qy=r$: $p$ é \code{A[1, 1]}, $q$ é \code{A[1, 2]}
+e $r$ é \code{b[1]} (o vetor \code{b} guarda os termos independentes). A reta é
+$y=\frac{r}{q}-\frac{p}{q}\,x$: o valor em $x=0$ (argumento \code{a} do \code{abline}) é
+\code{b[1] / A[1, 2]}, e a inclinação (argumento \code{b} do \code{abline}) é
+\code{-A[1, 1] / A[1, 2]}. A 2ª reta usa a linha 2 de \code{A} e \code{b[2]}. O \code{if} só
+desenha o ponto quando o determinante não é (praticamente) zero.
+
+Agora, os três sistemas, um em cada painel:
+
+<<c10_retas, fig.height=2.2, fig.show="hold", titulo="Os três casos de um sistema 2 × 2">>=
 A1 <- matrix(c(2, 3, 1, -1), nrow = 2)    # 2x + y = 7 e 3x - y = 8
 A2 <- matrix(c(1, 2, 1, 2), nrow = 2)     # x + y = ... e 2x + 2y = ...
 c(det(A1), det(A2))
@@ -88,18 +183,19 @@ desenha(A2, c(3, 6), "infinitas")          # a 2ª equação é o dobro da 1ª
 par(op)
 @
 
-O \code{plot(NULL, ...)} abre um gráfico vazio, só com os eixos nos limites de \code{xlim} e
-\code{ylim}; as retas entram com \code{abline(a = , b = )}, em que \code{a} é o valor em $x=0$ e
-\code{b} a inclinação. O determinante de \code{A1} é $-5$, e o ponto $(3;\,1)$ aparece no
-cruzamento. Os dois últimos sistemas têm a mesma matriz \code{A2}, de determinante 0: só os termos
-independentes mudam, e eles decidem se as retas são paralelas ou coincidentes.
+A saída \code{\#\# [1] -5 0} traz os dois determinantes: o de \code{A1} é $-5$, e o ponto
+$(3;\,1)$ aparece no cruzamento. Os dois últimos sistemas têm a mesma matriz \code{A2}, de
+determinante 0: só os termos independentes mudam, e eles decidem se as retas são paralelas ou
+coincidentes. No painel ``infinitas'' as duas retas coincidem, por isso parece haver uma só.
 
 \begin{atento}
 Com determinante 0, \code{solve(A2, c(3, 10))} não devolve nada: o R para com um erro dizendo que
-o sistema é singular (de propósito, essa chamada não aparece em nenhum bloco). Por isso a função
+o sistema é singular, isto é, de matriz com determinante 0, sem solução única (de propósito,
+essa chamada não aparece em nenhum bloco). Por isso a função
 \code{desenha} testa \code{det(A)} antes de chamar \code{solve}. O teste é
-\code{abs(det(A)) > 1e-10}, e não \code{det(A) != 0}, porque, como você vai ver na última seção, o determinante calculado pelo R pode sair $-3{,}3\times10^{-16}$ em vez de 0,
-mesmo com coeficientes inteiros.
+\code{abs(det(A)) > 1e-10}, e não \code{det(A) != 0}, porque, como você vai ver na última seção,
+o determinante calculado pelo R pode sair $-3{,}3\times10^{-16}$ em vez de 0, mesmo com
+coeficientes inteiros.
 \end{atento}
 
 \subsection{Matriz aumentada e operações nas linhas}
@@ -108,6 +204,13 @@ $[A\,|\,\mathbf{b}]$: a matriz $A$ com o vetor $\mathbf{b}$ como última coluna.
 nas linhas não mudam as soluções: trocar duas linhas, multiplicar uma linha por um número
 diferente de zero e somar a uma linha um múltiplo de outra. No R, cada uma é uma linha de código
 sobre \code{M[i, ]}. O sistema abaixo é $x+y+z=6$, $2x-y+z=3$ e $x+2y-z=2$.
+
+\begin{definicao}[\ -- \code{cbind} e \code{unname}]
+\code{cbind(v1, v2, ...)} junta vetores (ou matrizes) lado a lado, cada um como uma coluna, e
+devolve uma matriz. É outro jeito de montar a matriz de um sistema: uma coluna por incógnita.
+Quando uma das partes é uma variável solta, como \code{b}, o nome dela vira o nome da coluna.
+\code{unname(M)} devolve a mesma matriz sem esses nomes.
+\end{definicao}
 
 <<c10_aumentada, titulo="cbind, unname e as operações nas linhas">>=
 A <- cbind(c(1, 2, 1), c(1, -1, 2), c(1, 1, -1))   # colunas: x, y, z
@@ -121,13 +224,19 @@ M[3, ] <- M[3, ] + 3 * M[2, ]     # L3 <- L3 + 3 L2
 M
 @
 
-\code{cbind} junta vetores (ou matrizes) lado a lado, como colunas; quando uma das partes é uma
-variável, o nome dela vira o nome da coluna. \code{unname} tira esses nomes. A troca de linhas
-usa indexação: \code{M[c(3, 2), ]} são as linhas 3 e 2, nessa ordem, gravadas nas posições 2 e 3.
+Na saída de \code{cbind(A, b)}, só a última coluna tem cabeçalho, \code{b}: as de \code{A} não
+têm nome. Esse nome iria parar nos resultados das contas (como na resposta do Exercício 10.11 sem
+o \code{unname}); por isso \code{M} é gravada com \code{unname}, e as colunas voltam a aparecer
+como \code{[,1]} a \code{[,4]}.
 
-A matriz final está na \textbf{forma escalonada}: cada linha começa com mais zeros que a de cima.
-A última linha diz $-7z=-21$; daí, de baixo para cima, sai cada incógnita
-(\textbf{substituição regressiva}):
+Cada operação nas linhas é uma atribuição: \code{M[2, ] <- M[2, ] - 2 * M[1, ]} calcula, posição
+a posição, a linha 2 menos o dobro da linha 1 (as contas com vetores do Capítulo 1) e grava o
+resultado no lugar da linha 2. A troca de linhas usa indexação: \code{M[c(3, 2), ]} são as
+linhas 3 e 2, nessa ordem, gravadas nas posições 2 e 3.
+
+\precisa{13\baselineskip}
+A matriz final está na \textbf{forma escalonada} (ou forma em escada): cada linha começa com mais zeros que a de cima.
+A última diz $-7z=-21$; de baixo para cima sai cada incógnita (\textbf{substituição regressiva}):
 
 <<c10_regressiva, titulo="Substituição regressiva e conferência">>=
 z <- M[3, 4] / M[3, 3]
@@ -137,10 +246,32 @@ c(x = x, y = y, z = z)
 solve(A, b)                       # o R faz tudo de uma vez
 @
 
+Na matriz aumentada, a coluna 4 é a de $\mathbf{b}$: \code{M[3, 4] / M[3, 3]} é $-21/(-7)=3$. A
+linha de \code{y} desconta o termo de \code{z}, já conhecido, e a de \code{x} desconta os de
+\code{y} e \code{z}. O vetor com nomes mostra $x=1$, $y=2$ e $z=3$, e o \code{solve} dá o mesmo
+\code{1 2 3}.
+
 \subsection{Escalonamento como função}
 Escalonar é repetir sempre o mesmo passo, coluna por coluna: escolher um \textbf{pivô} (o número
 que vai zerar os de baixo), trazê-lo para cima com uma troca de linhas e zerar o resto da coluna.
-Um laço faz isso para uma matriz aumentada de qualquer tamanho.
+Um laço faz isso para uma matriz aumentada de qualquer tamanho. Para escolher o pivô, a função
+usa um recurso novo.
+
+\begin{definicao}[\ -- \code{which.max}]
+\code{which.max(v)} devolve a \textbf{posição} do maior valor do vetor \code{v}, e não o valor.
+Se o maior aparece mais de uma vez, devolve a primeira posição. Com \code{abs(v)}, acha o maior
+em módulo, sem olhar o sinal.
+\end{definicao}
+
+<<c10_which_max, titulo="Posição do maior valor">>=
+v <- c(3, -8, 5)
+which.max(v)                     # o 5 está na posição 3
+which.max(abs(v))                # em módulo, o maior é o -8, na posição 2
+@
+
+O resto da \code{escalona} usa recursos já vistos: \code{break} e \code{next} (Capítulo 7)
+encerram o laço ou pulam para a próxima volta, e \code{seq\_len(n)} (Capítulo 4) é a sequência
+\code{1:n}, vazia quando \code{n} é 0.
 
 <<c10_escalona, titulo="A função escalona()">>=
 escalona <- function(M) {
@@ -167,9 +298,9 @@ E[3, 4] / E[3, 3]                 # z
 @
 
 \begin{definicao}[\ -- o laço da \code{escalona}]
-Para cada coluna \code{j}, \code{which.max} dá a posição do maior valor de um vetor; aplicado a
-\code{abs(M[lin:m, j])}, acha o maior número (em módulo) da coluna, da linha \code{lin} para
-baixo. Somar \code{lin - 1} converte essa posição na linha da matriz. Se o maior for zero, a
+Para cada coluna \code{j}, \code{which.max(abs(M[lin:m, j]))} acha a posição do maior número
+(em módulo) da coluna, da linha \code{lin} para baixo. Essa posição conta a partir de
+\code{lin}: somar \code{lin - 1} a converte na linha da matriz. Se o maior for zero, a
 coluna não tem pivô e o \code{next} pula para a próxima; senão, a troca põe o pivô na linha
 \code{lin}, e o \code{for} interno faz $L_i\leftarrow L_i-\frac{M_{ij}}{M_{\mathrm{lin},j}}\,
 L_{\mathrm{lin}}$ em cada linha de baixo. Essas linhas são \code{lin + seq\_len(m - lin)}, ou
@@ -177,14 +308,22 @@ seja, de \code{lin + 1} a \code{m}; na última linha, \code{seq\_len(0)} é vazi
 roda.
 \end{definicao}
 
+Depois do laço, \code{M[abs(M) < 1e-10] <- 0} faz uma limpeza. O \code{abs(M) < 1e-10} é uma
+matriz de \code{TRUE} e \code{FALSE} do mesmo tamanho de \code{M}, com \code{TRUE} onde o número
+é praticamente zero; usada entre colchetes, ela escolhe essas posições, e o \code{<- 0} grava 0
+em todas elas (o mesmo filtro lógico do Capítulo 2, agora numa matriz).
+
 O resultado não é igual ao da seção anterior, porque a função escolheu outros pivôs (o 2 da 2ª
 linha, na 1ª coluna), mas descreve o mesmo sistema: a última linha dá $1{,}4z=4{,}2$, e de novo
-$z=3$. Escolher o maior pivô também resolve o caso de um zero no lugar do pivô, que travaria a
-conta à mão.
+$z=3$, como mostra \code{E[3, 4] / E[3, 3]}. Na saída de \code{E}, cada coluna é escrita com o
+mesmo número de casas decimais: por isso aparecem \code{-1.0} e \code{0.0} ao lado de
+\code{2.5}. Escolher o maior pivô também resolve o caso de um zero no lugar do pivô, que travaria
+a conta à mão.
 
 \begin{atento}
-Contas com decimais deixam resíduos: \code{0.3 - 3 * 0.1} dá $-5{,}55\times10^{-17}$, e não 0
-(Capítulo 3). Na \code{escalona}, um ``zero'' que sobra assim seria tomado como pivô. Por isso todo
+Contas com decimais deixam resíduos: \code{0.3 - 3 * 0.1} dá \code{-5.551115e-17}, que em
+notação científica (Capítulo 5) é $-5{,}55\times10^{-17}$, e não 0 (o Capítulo 3 já avisou sobre
+esse tipo de resíduo). Na \code{escalona}, um ``zero'' que sobra assim seria tomado como pivô. Por isso todo
 teste de zero usa uma tolerância, \code{abs(x) < 1e-10}, e nunca \code{x == 0}.
 \end{atento}
 
@@ -214,14 +353,38 @@ classifica(A, b)
 c(det(A), det(A3))
 @
 
+A \code{classifica} recebe \code{A} e \code{b}, monta a matriz aumentada e a escalona. Depois
+percorre as linhas de \code{E}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\bfseries Código & \bfseries O que faz\\\midrule
+\code{E[i, 1:n]} & a parte da linha \code{i} que vem de \code{A} (as \code{n} primeiras
+  colunas); \code{E[i, n + 1]} é o termo de $\mathbf{b}$\\
+\code{all(abs(E[i, 1:n]) < 1e-10)} & \code{TRUE} se todos os coeficientes da linha são
+  (praticamente) zero; \code{all} vem do Capítulo 2\\
+\code{return("impossível")} & achou $0=d$: devolve a resposta e encerra a função na hora, sem
+  terminar o laço\\
+\code{if (!zerada) pivos <- pivos + 1} & conta as linhas com pivô; \code{!} (Capítulo 2) inverte
+  o lógico\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent A última linha da função é um \code{if}/\code{else} cujo valor é o texto devolvido.
+
 Na matriz \code{A3}, a 3ª equação é a soma das duas primeiras. Com $\mathbf{b}=(3;\,1;\,4)$, os
 termos independentes também somam ($3+1=4$): a última linha zera inteira, sobra uma incógnita
 livre e há infinitas soluções. Trocando o 4 por 5, a última linha vira $0=d$, e o sistema fica
 impossível. A \code{classifica} só olha a matriz escalonada, então serve para qualquer número de
 equações e de incógnitas.
 
-O \code{det} confirma a primeira classificação: \code{det(A)} é 7, diferente de zero, e o sistema
-tem solução única. Mas \code{det(A3)} sai $-3{,}3\times10^{-16}$, um resíduo no lugar do zero, e
+A saída da última linha, \code{7.000000e+00 -3.330669e-16}, está toda em notação científica:
+quando um número do vetor precisa dela, o R escreve todos assim. O primeiro é $7\times10^{0}=7$.
+O \code{det} confirma a classificação de \code{A}: \code{det(A)} é 7, diferente de zero, e o
+sistema tem solução única. Mas \code{det(A3)} sai $-3{,}3\times10^{-16}$, um resíduo no lugar do
+zero, e
 mesmo o zero exato não diria se o sistema é impossível ou indeterminado: isso depende de
 $\mathbf{b}$, que o determinante nem vê. Além disso, o determinante só existe para matrizes
 quadradas. O escalonamento resolve todos esses casos: solução única, infinitas soluções, nenhuma
@@ -253,7 +416,8 @@ $3x+2y=12$, $x-2y=4$: \code{TRUE} para a solução dada por \code{solve} e \code
 Num estacionamento há carros (4 rodas) e motos (2 rodas). Escreva \code{veiculos(total, rodas)},
 que resolve o sistema com \code{solve} e devolve \code{c(carros = , motos = )}. Se a resposta não
 for formada por inteiros não negativos, mostre com \code{cat} a mensagem \code{dados
-impossíveis} e devolva \code{NULL}. Esperado: \code{veiculos(30, 100)} dá 20 carros e 10 motos;
+impossíveis} e devolva \code{NULL} sem mostrá-lo (com \code{invisible}, Capítulo 7). Esperado:
+\code{veiculos(30, 100)} dá 20 carros e 10 motos;
 \code{veiculos(30, 101)} e \code{veiculos(30, 130)} mostram a mensagem.
 \end{desafio}
 
