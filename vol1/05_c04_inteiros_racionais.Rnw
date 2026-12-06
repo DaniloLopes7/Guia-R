@@ -1,5 +1,5 @@
 % =====================================================================
-\capitulo{Números inteiros e racionais}{Decisões e laços (if, while, for), algarismos, mdc() pelo algoritmo de Euclides, razões, frações e dízimas}
+\capitulo{Inteiros e racionais: decisões e laços (if, while,~for)}{Decisões e laços (if, while, for), algarismos, mdc() pelo algoritmo de Euclides, razões, frações e dízimas}
 
 Até aqui, o código rodava de cima para baixo, uma linha de cada vez. Neste capítulo o R passa a
 \textbf{tomar decisões}, com \code{if} e \code{else}, e a \textbf{repetir passos}, com

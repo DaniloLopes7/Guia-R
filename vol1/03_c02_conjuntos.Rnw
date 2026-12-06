@@ -1,5 +1,5 @@
 % =====================================================================
-\capitulo{Teoria dos conjuntos}{Vetores como conjuntos, pertinência, subconjuntos, operações, cardinalidade, produto cartesiano e combinações}
+\capitulo{Conjuntos e vetores}{Vetores como conjuntos, pertinência, subconjuntos, operações, cardinalidade, produto cartesiano e combinações}
 
 No R, um conjunto finito é guardado num vetor. Neste capítulo você vai usar vetores para tirar
 repetições, testar se um elemento pertence a um conjunto, comparar conjuntos, fazer união,

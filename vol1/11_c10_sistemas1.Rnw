@@ -1,5 +1,5 @@
 % =====================================================================
-\capitulo{Sistemas de equações I}{Sistemas como matriz e vetor, solve e conferência com o produto de matrizes, retas no gráfico, matriz aumentada com cbind e unname, escalonamento com a função escalona e classificação com classifica e det}
+\capitulo{Sistemas I: matrizes e escalonamento}{Sistemas como matriz e vetor, solve e conferência com o produto de matrizes, retas no gráfico, matriz aumentada com cbind e unname, escalonamento com a função escalona e classificação com classifica e det}
 
 Um sistema linear é um conjunto de equações do 1º grau que valem ao mesmo tempo. No R, ele vira
 uma \textbf{matriz} de coeficientes e um vetor de termos independentes, e uma única chamada de

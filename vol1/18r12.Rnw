@@ -1,4 +1,4 @@
-\respcap{12}{Funções II}
+\respcap{12}{Funções II: funções que recebem funções, composição e inversa}
 \resp{12.1}
 <<r12_1, titulo="Duas vezes a mesma função e a imagem">>=
 duas_vezes <- function(f) function(x) f(f(x))

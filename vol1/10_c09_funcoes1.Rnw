@@ -1,6 +1,6 @@
 % =====================================================================
 \parte{III}{Funções e sistemas}
-\capitulo{Funções I: conceito, domínio, módulo, afim e quadrática}{Funções vetorizadas, domínio com NaN e is.nan, abs e ifelse, retas a partir de dois pontos, vértice com optimize e gráficos com plot, points, lines, text, legend e par}
+\capitulo{Funções I e gráficos}{Funções vetorizadas, domínio com NaN e is.nan, abs e ifelse, retas a partir de dois pontos, vértice com optimize e gráficos com plot, points, lines, text, legend e par}
 
 Uma função matemática é uma regra que transforma cada entrada numa saída, e é exatamente isso que
 uma \code{function} do R faz. Neste capítulo você vai escrever funções matemáticas que trabalham

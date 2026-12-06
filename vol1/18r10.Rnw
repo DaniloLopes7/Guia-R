@@ -1,4 +1,4 @@
-\respcap{10}{Sistemas de equações I}
+\respcap{10}{Sistemas I: matrizes e escalonamento}
 \resp{10.1}
 <<r10_1, titulo="Um sistema 2 × 2 a partir dos coeficientes">>=
 sistema2 <- function(a1, b1, c1, a2, b2, c2) {

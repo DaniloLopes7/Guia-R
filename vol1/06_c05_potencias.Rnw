@@ -1,6 +1,6 @@
 % =====================================================================
 \parte{II}{Leis algébricas}
-\capitulo{Potências e radicais}{O operador \^{} vetorizado, notação científica, propriedades conferidas com all.equal, binário com dec\_para\_bin() e strtoi(), ponto flutuante por dentro e a função raiz()}
+\capitulo{Potências, radicais e contas com vetores}{O operador \^{} vetorizado, notação científica, propriedades conferidas com all.equal, binário com dec\_para\_bin() e strtoi(), ponto flutuante por dentro e a função raiz()}
 
 Neste capítulo você vai calcular muitas potências de uma vez com o \code{\^{}} vetorizado, ler e
 escrever números em notação científica e conferir as propriedades das potências no próprio R.

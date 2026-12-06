@@ -1,5 +1,5 @@
 % =====================================================================
-\capitulo{Sistemas de equações II}{Matrizes com byrow, dim, t e diag, produto elemento a elemento e produto de matrizes, inversa com solve, a função resolver e mínimos quadrados com as equações normais e com lm e coef}
+\capitulo{Sistemas II: operações com matrizes e regressão com~lm}{Matrizes com byrow, dim, t e diag, produto elemento a elemento e produto de matrizes, inversa com solve, a função resolver e mínimos quadrados com as equações normais e com lm e coef}
 
 No Capítulo 10, um sistema virou uma matriz e um vetor, e \code{solve} deu a solução. Agora você
 vai trabalhar com as matrizes em si: criá-las linha por linha, transpor, montar identidades,

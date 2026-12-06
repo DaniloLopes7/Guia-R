@@ -1,4 +1,4 @@
-\respcap{5}{Potências e radicais}
+\respcap{5}{Potências, radicais e contas com vetores}
 \resp{5.1}
 <<r05_1, titulo="Tabela de potências">>=
 potencias <- function(b, n) b^(0:n)

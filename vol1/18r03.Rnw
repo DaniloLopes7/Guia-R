@@ -1,4 +1,4 @@
-\respcap{3}{Conjuntos numéricos}
+\respcap{3}{Conjuntos numéricos e tipos de dados}
 \resp{3.1}
 <<r03_1, titulo="Tipo e classe">>=
 descreve <- function(x) paste(typeof(x), class(x), sep = " / ")

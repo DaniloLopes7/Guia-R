@@ -1,5 +1,5 @@
 % =====================================================================
-\capitulo{Primos, polinômios e equações}{Testes de primalidade com eh\_primo() e break, crivo com vetor lógico e which, sapply, fatora(), set.seed e runif, raizes\_2grau(), polyroot, uniroot e divisão de polinômios}
+\capitulo{Primos e equações: break, next, sapply e sorteios}{Testes de primalidade com eh\_primo() e break, crivo com vetor lógico e which, sapply, fatora(), set.seed e runif, raizes\_2grau(), polyroot, uniroot e divisão de polinômios}
 
 Neste capítulo você vai testar se um número é primo com um laço que para cedo, gerar todos os
 primos até um limite com o crivo de Eratóstenes e aplicar uma função a um vetor inteiro com

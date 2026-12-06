@@ -1,5 +1,5 @@
 % =====================================================================
-\capitulo{Regra de três, produtos notáveis e fatoração}{Regra de três direta, inversa e composta como funções, identidades conferidas em vetores, polinômios como vetores de coeficientes, outer, fatoração por busca e o z-score com sd}
+\capitulo{Regra de três, fatoração e funções próprias}{Regra de três direta, inversa e composta como funções, identidades conferidas em vetores, polinômios como vetores de coeficientes, outer, fatoração por busca e o z-score com sd}
 
 Neste capítulo a regra de três vira um par de funções, que se encadeiam para resolver a regra de
 três composta. Depois, você vai conferir produtos notáveis em muitos valores de uma vez, guardar

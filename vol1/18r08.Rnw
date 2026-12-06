@@ -1,4 +1,4 @@
-\respcap{8}{Proporção, MDC, MMC e inequações}
+\respcap{8}{MDC, MMC e inequações: recursão e Reduce}
 \resp{8.1}
 <<r08_1, titulo="Prazo com quatro grandezas">>=
 prazo <- function(costureiras, camisas, horas) {   # costureiras e horas: inversas

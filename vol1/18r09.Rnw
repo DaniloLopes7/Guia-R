@@ -1,4 +1,4 @@
-\respcap{9}{Funções I}
+\respcap{9}{Funções I e gráficos}
 \resp{9.1}
 <<r09_1, titulo="A função só cresce na grade?">>=
 eh_crescente <- function(f, x) all(diff(f(x)) > 0)   # cada valor maior que o anterior

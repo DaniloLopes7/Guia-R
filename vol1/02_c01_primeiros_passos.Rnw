@@ -1,6 +1,6 @@
 % =====================================================================
 \parte{I}{Fundamentos}
-\capitulo{Primeiros passos no R}{Instalação, operações, divisão inteira e resto, funções prontas, variáveis, vetores, valores lógicos e funções próprias}
+\capitulo{Primeiros passos: operações, variáveis e~vetores}{Instalação, operações, divisão inteira e resto, funções prontas, variáveis, vetores, valores lógicos e funções próprias}
 
 Este volume ensina a programar em R a partir dos temas do primeiro ciclo: conjuntos, números,
 álgebra, funções e sistemas. Cada capítulo parte de um tema e mostra os recursos do R que servem
@@ -246,7 +246,7 @@ em \code{1:(n - 1)}.
 Dois vetores do mesmo tamanho também podem ser operados entre si: a conta é feita
 \textbf{elemento a elemento}, o 1º com o 1º, o 2º com o 2º e assim por diante:
 
-<<c1_vetor2, titulo="Operações entre dois vetores">>=
+<<c1_vetor2, titulo="Operações com vetores">>=
 precos <- c(12.90, 5.50, 3.00)   # preço de cada produto
 qtd <- c(2, 4, 10)               # quantidade comprada de cada um
 precos * qtd                     # subtotal de cada produto
@@ -254,9 +254,9 @@ sum(precos * qtd)                # total da compra
 (1:9) %% 3                       # o rodízio em 3 grupos da seção de resto
 @
 
-Já em \code{notas + 1}, no começo da seção, o vetor foi operado com um único número, e esse
-número foi usado com todos os elementos. A última linha aplica o resto a cada número de 1 a 9 e mostra o rodízio em grupos
-da seção ``Divisão inteira e resto'': \code{1 2 0 1 2 0 1 2 0}.
+A última linha volta ao caso de \code{notas + 1}, do começo da seção: um vetor operado com um
+único número, que é usado com cada elemento. Ela aplica o resto da divisão por 3 aos números de 1 a 9
+e mostra o rodízio em grupos da seção ``Divisão inteira e resto'': \mbox{\code{1 2 0 1 2 0 1 2 0}}.
 
 \subsection{Comparações e valores lógicos}
 Comparações devolvem \code{TRUE} (verdadeiro) ou \code{FALSE} (falso). Feitas com um vetor, elas

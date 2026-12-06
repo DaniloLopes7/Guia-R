@@ -1,4 +1,4 @@
-\respcap{6}{Regra de três, produtos notáveis e fatoração}
+\respcap{6}{Regra de três, fatoração e funções próprias}
 \resp{6.1}
 <<r06_1, titulo="Receita em escala">>=
 escala_receita <- function(ingredientes, pessoas_base, pessoas) {

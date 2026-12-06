@@ -1,4 +1,4 @@
-\respcap{11}{Sistemas de equações II}
+\respcap{11}{Sistemas II: operações com matrizes e regressão com lm}
 \resp{11.1}
 <<r11_1, titulo="Matriz quadrada e simétrica">>=
 quadrada <- function(M) dim(M)[1] == dim(M)[2]

@@ -1,5 +1,5 @@
 % =====================================================================
-\capitulo{Funções II: operações, composição, inversa e catálogo}{Funções que recebem e devolvem funções, compor e Reduce, domínio da composição com NaN, inversa numérica com uniroot, reflexão com asp = 1, catálogo com curve, exp e log e transformações com par(mfrow)}
+\capitulo{Funções II: funções que recebem funções, composição e inversa}{Funções que recebem e devolvem funções, compor e Reduce, domínio da composição com NaN, inversa numérica com uniroot, reflexão com asp = 1, catálogo com curve, exp e log e transformações com par(mfrow)}
 
 No R, uma função é um valor como outro qualquer: pode ser guardada numa variável, passada para
 outra função e devolvida como resultado. Neste capítulo você vai usar isso para somar e compor

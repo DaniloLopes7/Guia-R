@@ -1,5 +1,5 @@
 % =====================================================================
-\capitulo{Conjuntos numéricos}{Tipos double e integer, testes de intervalo, valores especiais (Inf, NaN, NA) e ponto flutuante}
+\capitulo{Conjuntos numéricos e tipos de dados}{Tipos double e integer, testes de intervalo, valores especiais (Inf, NaN, NA) e ponto flutuante}
 
 Naturais, inteiros, racionais e reais são conjuntos da matemática; no R, todo número fica guardado
 num de dois tipos, \code{double} ou \code{integer}. Neste capítulo você vai descobrir o tipo de um

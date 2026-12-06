@@ -1,4 +1,4 @@
-\precisa{18\baselineskip}\respcap{4}{Números inteiros e racionais}
+\precisa{18\baselineskip}\respcap{4}{Inteiros e racionais: decisões e laços (if, while, for)}
 \resp{4.1}
 <<r04_1, titulo="Sinal e paridade">>=
 descreve_inteiro <- function(n) {

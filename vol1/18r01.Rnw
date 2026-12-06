@@ -1,4 +1,4 @@
-\respcap{1}{Primeiros passos no R}
+\respcap{1}{Primeiros passos: operações, variáveis e vetores}
 \resp{1.1}
 <<r01_1, titulo="Celsius para Fahrenheit">>=
 fahrenheit <- function(celsius) {

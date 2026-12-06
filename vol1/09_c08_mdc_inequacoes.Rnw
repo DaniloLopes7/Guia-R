@@ -1,5 +1,5 @@
 % =====================================================================
-\capitulo{Proporção, MDC, MMC e inequações}{Regra de três composta com regra3\_composta() e quatro grandezas, mdc\_rec() recursivo, mmc(), Reduce, inequações numa grade com which, range, diff e uniroot, curve e abline}
+\capitulo{MDC, MMC e inequações: recursão e Reduce}{Regra de três composta com regra3\_composta() e quatro grandezas, mdc\_rec() recursivo, mmc(), Reduce, inequações numa grade com which, range, diff e uniroot, curve e abline}
 
 Neste capítulo você vai usar a \code{regra3\_composta} num problema com quatro grandezas,
 escrever o MDC como uma função que chama a si mesma, criar a \code{mmc} e estender as duas para

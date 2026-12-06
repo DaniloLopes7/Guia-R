@@ -1,4 +1,4 @@
-\respcap{7}{Primos, polinômios e equações}
+\respcap{7}{Primos e equações: break, next, sapply e sorteios}
 \resp{7.1}
 <<r07_1, titulo="Divisores e um segundo teste de primo">>=
 divisores <- function(n) {
