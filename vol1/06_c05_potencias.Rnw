@@ -406,7 +406,7 @@ num \code{for} e usa \code{raiz} (esperado: 4 para \code{c(2, 8)}). Uma aplicaç
 Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
 
 \begin{desafio}[\ -- Qualquer base de 2 a 16]
-Use os algarismos \code{simbolos <- c(0:9, "A", "B", "C", "D", "E", "F")}: o algarismo de valor
+Use o vetor de algarismos \code{simbolos <- c(0:9, "A", "B", "C", "D", "E", "F")}: o algarismo de valor
 \code{v} é \code{simbolos[v + 1]}. (a) Escreva \code{dec\_para\_base(n, b)}, que devolve o texto
 de \code{n} na base \code{b} (esperado: \code{"FF"} para 255 na base 16, \code{"7EA"} para 2026 na
 base 16 e \code{"3752"} na base 8). (b) Escreva \code{base\_para\_dec(s, b)}, que recebe os

@@ -301,7 +301,7 @@ c(-(abs(P):1), 1:abs(P))     # de -6 a -1 e de 1 a 6, sem o 0
 @
 
 \precisa{10\baselineskip}
-\noindent O \code{abs(P):1} conta de 6 até 1; o sinal de menos na frente troca o sinal de todos, e o
+\noindent O \code{abs(P):1} gera a sequência de 6 até 1 (de $|P|$ até 1); o sinal de menos na frente troca o sinal de todos, e o
 \code{c} junta esses negativos com \code{1:abs(P)}. O \code{abs} deixa a lista certa também quando
 $P$ é negativo. O 0 fica de fora porque não se divide por zero. A função testa cada candidato:
 

@@ -54,8 +54,8 @@ a função faz por dentro: numa grandeza inversa, o valor é multiplicado por \c
 
 Na última chamada, os argumentos vão \textbf{por posição}, sem os nomes: o R os liga a
 \code{valor}, \code{antes}, \code{depois} e \code{inversa} pela ordem. O \code{sapply}
-(Capítulo 7) chama a função sem nome \code{function(k) ...} uma vez para cada jornada de
-\code{h}, trocando o \code{k} por 6, 8, 10 e 12, e junta as respostas num vetor; o \code{round(...,
+(Capítulo 7) chama a função sem nome \code{function(k) ...} uma vez para cada valor de
+\code{h} (as horas por dia), trocando o \code{k} por 6, 8, 10 e 12, e junta as respostas num vetor; o \code{round(...,
 2)} deixa duas casas. A saída \code{26.67 20.00 16.00 13.33} se lê na ordem de \code{h}: com 6 h
 por dia são cerca de 26,67 dias, e com 12 h, 13,33.
 
@@ -276,13 +276,14 @@ round(c(uniroot(f, c(0, 2.5))$root, uniroot(f, c(2.5, 5))$root), 4)
 A última linha da \code{intervalos} monta um texto para cada pedaço com \code{paste0}
 (Capítulo 2), que cola os pedaços sem espaço, posição por posição; o \code{round(..., 4)} evita
 casas decimais demais. Por isso a saída é um vetor de textos, entre aspas, um por pedaço. Se
-\code{ok} não tiver nenhum \code{TRUE}, o \code{i} fica vazio e a função não faz sentido; daí o
-comentário na primeira linha.
+\code{ok} não tiver nenhum \code{TRUE}, o \code{i} fica vazio e sai um texto sem valor, \code{"[NA, ]"}; daí o aviso no comentário da
+primeira linha.
 
 Há um pulo nas posições entre 1,99 e 3,01, e por isso saem dois pedaços; as pontas $-5$ e 10 são
 as da grade. O \code{uniroot}, em dois intervalos que separam as raízes, dá as fronteiras 2 e 3:
 $S=(-\infty,2)\cup(3,+\infty)$. Já $-x^2+4\ge0$ tem um pedaço só, $[-2,2]$.
 
+\precisa{24\baselineskip}
 \subsection{Produto, quociente e a função sign}
 O sinal de um produto ou de um quociente depende só dos sinais dos fatores. A função
 \code{sign(x)}, do Capítulo 5, devolve $-1$ se \code{x} é negativo, 0 se é zero e 1 se é positivo.

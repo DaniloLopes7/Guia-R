@@ -1,0 +1,87 @@
+% =====================================================================
+% TESTE DE DESIGN -- duas páginas no estilo do guia "Linguagem R"
+% Este arquivo é concatenado com vol1/00_preambulo.Rnw por build.ps1.
+% =====================================================================
+\begin{document}
+<<setup, include=FALSE>>=
+library(knitr)
+opts_chunk$set(comment = "##", fig.align = "center", fig.width = 6.4, fig.height = 3.2,
+               out.width = "0.84\\linewidth", dev = "cairo_pdf", tidy = FALSE,
+               size = "footnotesize", error = FALSE, par = TRUE, collapse = TRUE)
+options(width = 80, OutDec = ".", scipen = 0)
+knit_hooks$set(par = function(before, options, envir) {
+  if (before) par(mar = c(4, 4, 1.8, 1), mgp = c(2.4, 0.7, 0), las = 1, tcl = -0.3,
+                  cex.axis = 0.85, bty = "n", family = "HankenGrotesk", font.main = 1,
+                  cex.main = 1, col.main = "#141414", col.axis = "#5D5D5A",
+                  col.lab = "#3A3A38", fg = "#8E8E89")
+})
+# cada bloco recebe o título da opção 'titulo'; blocos curtos não se dividem entre páginas
+bloco_original <- knit_hooks$get("chunk")
+knit_hooks$set(chunk = function(x, options) {
+  tit <- if (!is.null(options$titulo)) options$titulo else "Código R"
+  tit <- gsub("([_%&#$])", "\\\\\\1", tit)
+  corpo <- regmatches(x, regexpr("\\\\begin\\{kframe\\}[\\s\\S]*?\\\\end\\{kframe\\}", x, perl = TRUE))
+  linhas <- if (length(corpo)) lengths(regmatches(corpo, gregexpr("\n", corpo))) else 0
+  modo <- if (linhas > 30) "breakable" else "unbreakable"
+  paste0("\\def\\cbtitle{", tit, "}\\def\\cbmodo{", modo, "}", bloco_original(x, options))
+})
+@
+
+\hypersetup{pdftitle={Teste de design -- Linguagem R},pdfauthor={Demonstração}}
+
+% =====================================================================
+% PÁGINA 1 -- capa de capítulo (página "aleatória", só com o design)
+% =====================================================================
+\setcounter{capaidx}{12}
+\setcounter{section}{12}
+\parte{D}{Demonstração}
+\capitulo{Aleatoriedade e simulação}{Sorteios com \code{sample}, sementes com
+\code{set.seed}, o argumento \code{replace} e a leitura das saídas}
+
+% =====================================================================
+% PÁGINA 2 -- página de conteúdo (prosa, caixas e bloco de código)
+% =====================================================================
+\subsection{Sorteios com \code{sample}}
+A função \code{sample} escolhe elementos de um vetor ao acaso: é a base dos
+sorteios e das simulações em R.
+
+\begin{definicao}[\ -- \code{sample} e \code{set.seed}]
+\code{sample(x, size, replace = FALSE)} sorteia \code{size} elementos de \code{x}.
+Com \code{replace = TRUE}, um elemento pode sair mais de uma vez; sem ele, cada
+um sai no máximo uma vez. \code{set.seed(n)} fixa a sequência: o mesmo código
+produz sempre a mesma saída.
+\end{definicao}
+
+<<c13_dado, titulo="Dez lançamentos de um dado">>=
+set.seed(7)                     # fixa a sequência de sorteios
+dado <- sample(1:6, 10, replace = TRUE)
+dado                            # dez lançamentos
+mean(dado)                      # média dos lançamentos
+round(mean(dado), 2)            # média com duas casas decimais
+@
+
+A saída mostra os dez lançamentos e a média 3,3. Com a semente fixada, o mesmo
+código devolve sempre a mesma sequência.
+
+\subsection{Sementes e reprodutibilidade}
+A semente inicializa o gerador pseudoaleatório do R e torna o sorteio reproduzível.
+
+\begin{tcbraster}[raster columns=2,raster equal height=rows,raster column skip=5mm]
+\begin{atento}\raggedright
+Sem \code{replace = TRUE}, \code{sample(1:6, 10)} daria erro: não há dez
+valores distintos em \code{1:6}. E a semente precisa vir antes do sorteio.
+\end{atento}
+\begin{conexao}\raggedright
+Em Ciência de Dados, sorteios criam amostras, embaralham registros e separam
+dados em treino e teste. A semente garante reprodutibilidade.
+\end{conexao}
+\end{tcbraster}
+
+\subsection{Exercícios}
+\begin{desafio}
+Escreva \code{media\_dado(n)}, que sorteia \code{n} lançamentos e devolve a
+média. (a) Rode com \code{n = 100} e compare com 3,5. (b) Repita com as
+sementes 1, 2 e 3 e veja a média se aproximar de 3,5.
+\end{desafio}
+
+\end{document}

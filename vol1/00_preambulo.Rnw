@@ -168,53 +168,50 @@
   {\contentslabel[\grot\small\color{ink3}\thecontentslabel]{2.6em}}{}{\hfill\grot\small\color{ink2}\contentspage}
 
 % ---------------------------------------------------------------------
-% Blocos de código: cabeçalho cinza + logo do R + título; corpo GitHub Dark.
-% Blocos curtos (até 30 linhas) nunca se dividem entre páginas.
+% Blocos de código ("Papel"): fundo de papel, filete fino, rótulo como o das
+% outras caixas e cores de sintaxe tiradas da paleta do guia (tinta, argila e verde para a saída).
 % ---------------------------------------------------------------------
+\definecolor{cBg}{HTML}{F6F5F1}
+\definecolor{cFg}{HTML}{141414}
+\definecolor{cKw}{HTML}{141414}
+\definecolor{cFn}{HTML}{141414}
+\definecolor{cArg}{HTML}{3A3A36}
+\definecolor{cOpt}{HTML}{3A3A36}
+\definecolor{cNum}{HTML}{8C3E1C}
+\definecolor{cStr}{HTML}{8C3E1C}
+\definecolor{cCom}{HTML}{3F3F3A}
+\definecolor{cOut}{HTML}{2F5D50}
+\definecolor{cWarn}{HTML}{8C3E1C}
+
+\renewcommand{\hlstd}[1]{\textcolor{cFg}{#1}}%
+\renewcommand{\hlnum}[1]{\textcolor{cNum}{#1}}%
+\renewcommand{\hlstr}[1]{\textcolor{cStr}{#1}}%
+\renewcommand{\hlcom}[1]{\textcolor{cCom}{#1}}%
+\renewcommand{\hlopt}[1]{\textcolor{cOpt}{#1}}%
+\renewcommand{\hlkwa}[1]{\textcolor{cKw}{\bfseries #1}}%
+\renewcommand{\hlkwb}[1]{\textcolor{cKw}{#1}}%
+\renewcommand{\hlkwc}[1]{\textcolor{cArg}{#1}}%
+\renewcommand{\hlkwd}[1]{\textcolor{cFn}{#1}}%
+\colorlet{fgcolor}{cFg}
+\colorlet{ghOut}{cOut}   % o pos_tex.py pinta as saídas com ghOut
+\colorlet{messagecolor}{cOut}
+\colorlet{warningcolor}{cWarn}
+\colorlet{errorcolor}{cWarn}
+\AtBeginEnvironment{verbatim}{\color{cOut}}
 \AtBeginEnvironment{kframe}{\setlength{\parskip}{0pt}\setlength{\topsep}{1pt}\setlength{\partopsep}{0pt}\setlength{\parsep}{0pt}}
-\definecolor{cbBorder}{HTML}{E2E2DD}
-\definecolor{cbCard}{HTML}{F1F1EE}
-\definecolor{cbMuted}{HTML}{8E8E89}
-\definecolor{cbTitle}{HTML}{3A3A38}
-\definecolor{ghBg}{HTML}{24292E}
-\definecolor{ghFg}{HTML}{E1E4E8}
-\definecolor{ghKw}{HTML}{F97583}
-\definecolor{ghFn}{HTML}{B392F0}
-\definecolor{ghStr}{HTML}{9ECBFF}
-\definecolor{ghNum}{HTML}{79B8FF}
-\definecolor{ghArg}{HTML}{FFAB70}
-\definecolor{ghCom}{HTML}{8B949E}
-\definecolor{ghOut}{HTML}{A8B1BB}
-\renewcommand{\hlstd}[1]{\textcolor{ghFg}{#1}}%
-\renewcommand{\hlnum}[1]{\textcolor{ghNum}{#1}}%
-\renewcommand{\hlstr}[1]{\textcolor{ghStr}{#1}}%
-\renewcommand{\hlcom}[1]{\textcolor{ghCom}{#1}}%
-\renewcommand{\hlopt}[1]{\textcolor{ghKw}{#1}}%
-\renewcommand{\hlkwa}[1]{\textcolor{ghKw}{#1}}%
-\renewcommand{\hlkwb}[1]{\textcolor{ghKw}{#1}}%
-\renewcommand{\hlkwc}[1]{\textcolor{ghArg}{#1}}%
-\renewcommand{\hlkwd}[1]{\textcolor{ghFn}{#1}}%
-\definecolor{fgcolor}{HTML}{E1E4E8}
-\definecolor{messagecolor}{HTML}{79B8FF}
-\definecolor{warningcolor}{HTML}{FFAB70}
-\definecolor{errorcolor}{HTML}{F97583}
-\AtBeginEnvironment{verbatim}{\color{ghOut}}
-\newcommand{\copyicon}{\tikz[baseline={([yshift=-0.55ex]current bounding box.center)},
-  line width=0.6pt,draw=cbMuted,rounded corners=0.7pt]{%
-  \draw (0.09,-0.09) rectangle ++(0.24,-0.24);
-  \draw (0.05,-0.25) -- (0,-0.25) -- (0,0) -- (0.25,0) -- (0.25,-0.05);}}
 \providecommand{\cbtitle}{Código R}
 \providecommand{\cbmodo}{breakable}
+
+\newcommand{\cbcabeca}[1]{\raisebox{-0.5ex}{\includegraphics[height=1.45em]{rlogo.pdf}}\hspace{7pt}%
+  {\grot\small\color{ink}#1}}
 \newtcolorbox{codecard}[1][]{enhanced,
-  colback=ghBg,colframe=cbBorder,boxrule=0.6pt,arc=2.4mm,
-  colbacktitle=cbCard,coltitle=cbMuted,titlerule=0.6pt,titlerule style=cbBorder,
+  colback=cBg,colframe=line,boxrule=0.6pt,arc=1.6mm,
+  colbacktitle=cBg,coltitle=ink2,titlerule=0.6pt,titlerule style=line,
   toptitle=4pt,bottomtitle=4pt,lefttitle=10pt,righttitle=9pt,
   left=11pt,right=11pt,top=9pt,bottom=9pt,
-  coltext=ghFg,before skip=10pt,after skip=10pt,
-  title={\raisebox{-0.5ex}{\includegraphics[height=1.45em]{rlogo.pdf}}\hspace{7pt}%
-    {\grot\small\color{cbTitle}\cbtitle}},
-  title after break={\raisebox{-0.5ex}{\includegraphics[height=1.45em]{rlogo.pdf}}\hspace{7pt}%
-    {\grot\small\color{cbTitle}\cbtitle\ \textcolor{cbMuted}{(continuação)}}},#1}
+  coltext=cFg,before skip=10pt,after skip=10pt,
+  title={\cbcabeca{\cbtitle}},
+  title after break={\cbcabeca{\cbtitle\ \textcolor{ink3}{(continuação)}}},#1}
 \renewenvironment{kframe}{\expandafter\codecard\expandafter[\cbmodo]}{\endcodecard}
 
 \hypersetup{pdftitle={Linguagem R -- Volume 1: primeiro ciclo},pdfauthor={Danilo Almeida Lopes}}
