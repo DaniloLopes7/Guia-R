@@ -14,7 +14,7 @@ r
 (r["so_A"] + r["ambos"]) + (r["so_B"] + r["ambos"]) - r["ambos"] == r["total"]
 @
 O último teste é $|A|+|B|-|A\cap B|=|A\cup B|$; o nome \code{so\_A} na saída vem do primeiro
-termo da conta. A limpeza vem antes de contar: sem o \code{unique}, a matrícula 105 contaria duas vezes na oficina de Python.
+termo da conta. A limpeza vem antes de contar: sem o \code{unique}, as matrículas 101 e 105 contariam duas vezes na oficina de Python.
 Cada oficina tem 6 matrículas diferentes, e $6+6-3=9$.
 
 \resp{A.2}

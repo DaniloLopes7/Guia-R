@@ -104,7 +104,7 @@ proibida, e não a saída.
 \end{atento}
 
 \subsection{Módulo e funções definidas por partes}
-O módulo $|x|$ é a distância de $x$ até 0: vale $x$ se $x\ge0$ e $-x$ se $x<0$. O R já tem a
+O módulo $|x|$ é a distância de $x$ até 0: vale $x$ se $x\ge0$ e $-x$ se $x<0$. O R já tem o
 \code{abs} (Capítulo 1), que tira o sinal de menos de cada elemento; a definição por partes vira
 código com \code{ifelse}, e o mesmo molde serve para qualquer função com várias regras.
 
@@ -121,7 +121,7 @@ prev <- c(11, 12, 7, 16)
 mean(abs(real - prev))               # erro absoluto médio (MAE)
 @
 
-O \code{TRUE} confirma que a \code{modulo} e a \code{abs} dão o mesmo resultado em toda a grade.
+O \code{TRUE} confirma que a \code{modulo} e o \code{abs} dão o mesmo resultado em toda a grade.
 Como \code{abs(x - 2)} é a distância de \code{x} até 2, o filtro \code{abs(x - 2) < 1} guarda os
 pontos da grade entre 1 e 3 (sem as pontas): 1,5, 2 e 2,5.
 
