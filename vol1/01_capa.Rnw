@@ -1,15 +1,44 @@
 \begin{document}
 <<setup, include=FALSE>>=
 library(knitr)
-opts_chunk$set(comment = "##", fig.align = "center", fig.width = 6.4, fig.height = 3.2,
+# Gráficos: três alturas padrão (3.0, 2.6 e 2.2 pol.); a largura da figura (fig.width) é sempre a
+# largura real de saída, calculada do out.width sobre o texto de 146 mm, para as letras do gráfico
+# saírem no tamanho em que foram pedidas (sem redução). Padrão: 0.84 do texto = 4.83 pol.
+texto_pol <- 146 / 25.4
+opts_chunk$set(comment = "##", fig.align = "center", fig.height = 2.6,
                out.width = "0.84\\linewidth", dev = "cairo_pdf", tidy = FALSE,
                size = "footnotesize", error = FALSE, par = TRUE, collapse = TRUE)
+opts_hooks$set(out.width = function(options) {
+  ow <- options$out.width
+  n <- sub("\\\\linewidth$", "", ow)
+  frac <- if (grepl("%$", ow)) as.numeric(sub("%$", "", ow)) / 100 else
+    if (n == "") 1 else if (n != ow) as.numeric(n) else NA
+  if (is.na(frac)) stop("out.width sem fração do texto: ", ow)
+  options$fig.width <- round(frac * texto_pol, 2)
+  if (!options$fig.height %in% c(3.0, 2.6, 2.2))
+    stop("fig.height fora das alturas padrão (3.0, 2.6, 2.2): ", options$label)
+  if (options$fig.width / options$fig.height > 2.4) stop("gráfico achatado: ", options$label)
+  options
+})
 options(width = 80, OutDec = ".", scipen = 0)
+# xpd = TRUE só nos blocos com a opção 'xpd': com ele, abline atravessaria as margens
 knit_hooks$set(par = function(before, options, envir) {
   if (before) par(mar = c(4, 4, 1.8, 1), mgp = c(2.4, 0.7, 0), las = 1, tcl = -0.3,
+                  xpd = isTRUE(options$xpd),
                   cex.axis = 0.85, bty = "n", family = "HankenGrotesk", font.main = 1,
                   cex.main = 1, col.main = "#141414", col.axis = "#5D5D5A",
                   col.lab = "#3A3A38", fg = "#8E8E89")
+})
+# mensagens de erro (só nos blocos _erro, com error=TRUE) não quebram de linha sozinhas: as
+# maiores que 80 caracteres são divididas entre palavras, e cada continuação começa com "##"
+erro_original <- knit_hooks$get("error")
+knit_hooks$set(error = function(x, options) {
+  linhas <- strsplit(sub("\n+$", "", x), "\n")[[1]]
+  quebra <- function(l) if (nchar(l) <= 80) l else {
+    p <- strwrap(sub("^## ", "", l), width = 76)
+    c(paste("##", p[1]), paste("##  ", strwrap(paste(p[-1], collapse = " "), width = 74)))
+  }
+  erro_original(paste0(paste(unlist(lapply(linhas, quebra)), collapse = "\n"), "\n"), options)
 })
 # cada bloco recebe o título da opção 'titulo'; blocos curtos não se dividem entre páginas
 bloco_original <- knit_hooks$get("chunk")
@@ -85,7 +114,7 @@ por dados. Não é preciso saber programar -- o Capítulo 1 começa do zero.
 \begin{tcolorbox}[caixa,colback=tint]
 {\grot\bfseries\scriptsize\color{leaf}\addfontfeatures{LetterSpace=16}COMO FOI PRODUZIDO}\par\vspace{4pt}
 \small\raggedright Todo o código em R foi executado no R 4.3; resultados e gráficos foram gerados
-com o pacote \code{knitr}. Diagramação em \LaTeX\ com Newsreader, Hanken Grotesk e Fira Mono. A
+com o pacote \code{knitr}. Diagramação em \LaTeX\ com Newsreader, Hanken Grotesk e JetBrains Mono. A
 arte da capa é um herbário desenhado por código e convertido em pontos.
 \end{tcolorbox}
 \end{tcbraster}
@@ -188,6 +217,12 @@ exemplo.\end{definicao}
 \begin{exemplo}\raggedright Um problema do tema resolvido em R, passo a passo.\end{exemplo}
 \begin{conexao}\raggedright Onde aquele recurso aparece no trabalho com dados.\end{conexao}
 \begin{atento}\raggedright Armadilhas do R e erros comuns.\end{atento}
+\begin{erro}\raggedright Um erro de verdade do R: o que a mensagem diz, a causa e a
+correção.\end{erro}
+\begin{tcolorbox}[caixa,colback=white,borderline={0.6pt}{0pt}{line}]
+\rotulo{ink2}{O QUE VOCÊ APRENDEU}\par\vspace{2pt}
+\raggedright No fim de cada capítulo: os recursos numa tabela, para consultar depois.
+\end{tcolorbox}
 \begin{tcolorbox}[caixa,colback=white,borderline={0.8pt}{0pt}{leaf!45}]
 \iconequadro\enspace\rotulo{leaf}{EXERCÍCIO}\par\vspace{2pt}
 \raggedright No fim de cada capítulo; respostas no Apêndice B.
@@ -196,13 +231,23 @@ exemplo.\end{definicao}
 \end{minipage}
 
 \subsubsection*{Exercícios, desafios e respostas}
-Cada capítulo abre com uma capa própria e um resumo ``Neste capítulo'' e termina com duas listas.
+Cada capítulo abre com uma capa própria e um resumo ``Neste capítulo'' e termina com duas listas. Antes delas, a caixa \textbf{O que você aprendeu} reúne numa tabela os recursos do capítulo, cada um com o que faz e um exemplo curto: é a parte para consultar depois.
 Os \textbf{Exercícios} são a prática: cada um pede um pedaço de código -- uma função, um filtro, um
 laço, um gráfico -- e treina um recurso de cada vez, em dificuldade crescente. Os
 \textbf{Desafios} são problemas de várias etapas, que juntam o capítulo com os anteriores. Nenhum
 deles se resolve digitando uma conta, e todos usam só o que já foi ensinado até ali.
+Ao lado do número de cada exercício, três bolinhas dão a dificuldade: {\nivel{1}\pontosnivel}
+para os mais diretos, {\nivel{2}\pontosnivel} para os de mais passos e {\nivel{3}\pontosnivel} nos
+Desafios. Ao lado delas, o link ``resposta, p.~\ldots'' leva direto à resposta comentada.
 
 O \textbf{Apêndice A} traz desafios de revisão dos Capítulos 1 a 8, com uma bateria de inequações
-no R, e o \textbf{Apêndice B}, as respostas comentadas, com o código completo e executado. Funções
+no R; como juntam vários capítulos, as bolinhas deles vão de {\nivel{2}\pontosnivel} a
+{\nivel{3}\pontosnivel}. O \textbf{Apêndice B} traz as respostas comentadas, com o código completo e executado. Funções
 criadas nos capítulos, como \code{mdc} e \code{eh\_primo}, voltam adiante: guarde o seu código. Tente cada exercício \textbf{antes} de olhar a resposta:
-errar no R não quebra nada.
+errar no R não quebra nada, e as caixas \textbf{Quando dá erro} mostram como ler a mensagem
+e corrigir o código.
+
+Para voltar a um recurso, use o \textbf{Índice de funções}, no fim do guia: ele lista, em ordem
+alfabética, cada recurso do R com a página em que o guia o apresenta pela primeira vez, e o número
+da página é um link. Nas respostas, o ``enunciado, p.~\ldots'' faz o caminho de volta, até o
+exercício.

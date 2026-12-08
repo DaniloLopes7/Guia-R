@@ -5,16 +5,20 @@ Um sistema linear é um conjunto de equações do 1º grau que valem ao mesmo te
 uma \textbf{matriz} de coeficientes e um vetor de termos independentes, e uma única chamada de
 \code{solve} devolve a solução. Neste capítulo você vai montar e resolver sistemas, ver a solução
 como o encontro de retas no gráfico, operar nas linhas da matriz aumentada e escrever duas funções
-que serão usadas até o fim do guia: \code{escalona}, que leva o sistema à forma em escada, e
-\code{classifica}, que diz se ele tem uma solução, infinitas ou nenhuma.
+que serão usadas até o fim do guia:
+
+\begin{itemize}
+\item \code{escalona}, que leva o sistema à forma em escada;
+\item \code{classifica}, que diz se ele tem uma solução, infinitas ou nenhuma.
+\end{itemize}
 
 \subsection{Sistemas como matriz e vetor}
 Antes do sistema, o objeto novo: a matriz.
 
 \begin{definicao}[\ -- \code{matrix}]
 Uma \textbf{matriz} é uma tabela de números com linhas e colunas. Ela se cria com
-\code{matrix(valores, nrow = )} ou \code{matrix(valores, ncol = )}: \code{valores} é um vetor com
-todos os números, \code{nrow} é o número de linhas e \code{ncol} o de colunas (basta dar um dos
+\indfun{matrix}{matrix}\code{matrix(valores, nrow = )} ou \code{matrix(valores, ncol = )}: \code{valores} é um vetor com
+todos os números, \indfun{nrow}{nrow}\code{nrow} é o número de linhas e \indfun{ncol}{ncol}\code{ncol} o de colunas (basta dar um dos
 dois; o R calcula o outro). Os valores entram \textbf{coluna por coluna}: primeiro enchem a 1ª
 coluna, de cima para baixo, depois a 2ª, e assim por diante.
 \end{definicao}
@@ -65,10 +69,10 @@ vetor $\mathbf{b}$ dos termos independentes. Resolver o sistema é achar o vetor
 $A\mathbf{x}=\mathbf{b}$.
 
 \begin{definicao}[\ -- \code{solve} e \code{\%*\%}]
-\code{solve(A, b)} resolve o sistema $A\mathbf{x}=\mathbf{b}$: \code{A} é a matriz dos
+\indfun{solve}{solve}\code{solve(A, b)} resolve o sistema $A\mathbf{x}=\mathbf{b}$: \code{A} é a matriz dos
 coeficientes (quadrada: tantas equações quanto incógnitas) e \code{b} o vetor dos termos
 independentes. Ele devolve um vetor com o valor de cada incógnita, na ordem das colunas de
-\code{A}. O operador \code{A \%*\% x} é o \textbf{produto de matrizes}: multiplica cada linha de
+\code{A}. O operador \indfun{matmul}{\%*\%}\code{A \%*\% x} é o \textbf{produto de matrizes}: multiplica cada linha de
 \code{A} pelo vetor \code{x}, termo a termo, e soma. Com ele se confere uma solução.
 \end{definicao}
 
@@ -93,8 +97,13 @@ No \code{A \%*\% s}, cada linha de \code{A} é multiplicada, termo a termo, por 
 produtos são somados: $2\cdot3+1\cdot1=7$ e $3\cdot3-1\cdot1=8$. O resultado é uma matriz de uma
 coluna só, por isso aparece com o cabeçalho \code{[,1]} e uma linha para cada equação; o 7 e o 8
 batem com \code{b}. Conferir com \code{A \%*\% s} é o hábito que pega um coeficiente digitado
-errado. As três últimas linhas dizem que \code{A} tem 2 linhas e 2 colunas, que a 1ª equação tem
-os coeficientes \code{2 1} e que os coeficientes de $y$ são \code{1 -1}.
+errado. As três últimas linhas dizem que:
+
+\begin{itemize}
+\item \code{A} tem 2 linhas e 2 colunas;
+\item a 1ª equação tem os coeficientes \code{2 1};
+\item os coeficientes de $y$ são \code{1 -1}.
+\end{itemize}
 
 \begin{exemplo}[\ -- preços na lanchonete]
 Dois sucos e um salgado custam R\$ 17; três sucos e dois salgados custam R\$ 28. Com $s$ o preço
@@ -123,7 +132,7 @@ solução do sistema é o ponto em que as retas se cruzam. Há três casos: as r
 ponto (uma solução), são paralelas (nenhuma) ou são a mesma reta (infinitas).
 
 \begin{definicao}[\ -- \code{det}]
-\code{det(A)} devolve o \textbf{determinante} da matriz quadrada \code{A}: um único número
+\indfun{det}{det}\code{det(A)} devolve o \textbf{determinante} da matriz quadrada \code{A}: um único número
 calculado a partir dela. Ele separa o primeiro caso dos outros dois: é diferente de zero
 exatamente quando o sistema tem solução única.
 \end{definicao}
@@ -172,7 +181,7 @@ desenha o ponto quando o determinante não é (praticamente) zero.
 
 Agora, os três sistemas, um em cada painel:
 
-<<c10_retas, fig.height=2.2, fig.show="hold", titulo="Os três casos de um sistema 2 × 2">>=
+<<c10_retas, fig.height=2.6, out.width="\\linewidth", fig.show="hold", titulo="Os três casos de um sistema 2 × 2">>=
 A1 <- matrix(c(2, 3, 1, -1), nrow = 2)    # 2x + y = 7 e 3x - y = 8
 A2 <- matrix(c(1, 2, 1, 2), nrow = 2)     # x + y = ... e 2x + 2y = ...
 c(det(A1), det(A2))
@@ -188,15 +197,28 @@ $(3;\,1)$ aparece no cruzamento. Os dois últimos sistemas têm a mesma matriz \
 determinante 0: só os termos independentes mudam, e eles decidem se as retas são paralelas ou
 coincidentes. No painel ``infinitas'' as duas retas coincidem, por isso parece haver uma só.
 
-\begin{atento}
-Com determinante 0, \code{solve(A2, c(3, 10))} não devolve nada: o R para com um erro dizendo que
-o sistema é singular, isto é, de matriz com determinante 0, sem solução única (de propósito,
-essa chamada não aparece em nenhum bloco). Por isso a função
-\code{desenha} testa \code{det(A)} antes de chamar \code{solve}. O teste é
-\code{abs(det(A)) > 1e-10}, e não \code{det(A) != 0}, porque, como você vai ver na última seção,
-o determinante calculado pelo R pode sair $-3{,}3\times10^{-16}$ em vez de 0, mesmo com
-coeficientes inteiros.
-\end{atento}
+\begin{erro}
+Com determinante 0, o \code{solve} não tem o que devolver:
+
+<<c10_solve_erro, error=TRUE, titulo="solve com uma matriz de determinante 0">>=
+solve(A2, c(3, 10))            # det(A2) é 0: não há solução única
+if (abs(det(A2)) > 1e-10) solve(A2, c(3, 10)) else "sem solução única"
+@
+
+A mensagem tem três partes:
+
+\begin{itemize}
+\item \msg{system is exactly singular} diz que o sistema é \textbf{singular}: a matriz tem
+  determinante 0, e não há solução única;
+\item \msg{Lapack routine dgesv} é a rotina de cálculo que o \code{solve} usa por dentro;
+\item \msg{U[2,2] = 0} mostra onde ela achou o zero.
+\end{itemize}
+
+A correção é
+testar o determinante antes, como faz a \code{desenha}. O teste é \code{abs(det(A)) > 1e-10}, e
+não \code{det(A) != 0}, porque, como você vai ver na última seção, o determinante calculado pelo
+R pode sair $-3{,}3\times10^{-16}$ em vez de 0, mesmo com coeficientes inteiros.
+\end{erro}
 
 \subsection{Matriz aumentada e operações nas linhas}
 Para escalonar, só os coeficientes importam, e eles vão para a \textbf{matriz aumentada}
@@ -206,10 +228,10 @@ diferente de zero e somar a uma linha um múltiplo de outra. No R, cada uma é u
 sobre \code{M[i, ]}. O sistema abaixo é $x+y+z=6$, $2x-y+z=3$ e $x+2y-z=2$.
 
 \begin{definicao}[\ -- \code{cbind} e \code{unname}]
-\code{cbind(v1, v2, ...)} junta vetores (ou matrizes) lado a lado, cada um como uma coluna, e
+\indfun{cbind}{cbind}\code{cbind(v1, v2, ...)} junta vetores (ou matrizes) lado a lado, cada um como uma coluna, e
 devolve uma matriz. É outro jeito de montar a matriz de um sistema: uma coluna por incógnita.
 Quando uma das partes é uma variável solta, como \code{b}, o nome dela vira o nome da coluna.
-\code{unname(M)} devolve a mesma matriz sem esses nomes.
+\indfun{unname}{unname}\code{unname(M)} devolve a mesma matriz sem esses nomes.
 \end{definicao}
 
 <<c10_aumentada, titulo="cbind, unname e as operações nas linhas">>=
@@ -258,7 +280,7 @@ Um laço faz isso para uma matriz aumentada de qualquer tamanho. Para escolher o
 usa um recurso novo.
 
 \begin{definicao}[\ -- \code{which.max}]
-\code{which.max(v)} devolve a \textbf{posição} do maior valor do vetor \code{v}, e não o valor.
+\indfun{which.max}{which.max}\code{which.max(v)} devolve a \textbf{posição} do maior valor do vetor \code{v}, e não o valor.
 Se o maior aparece mais de uma vez, devolve a primeira posição. Com \code{abs(v)}, acha o maior
 em módulo, sem olhar o sinal.
 \end{definicao}
@@ -298,14 +320,18 @@ E[3, 4] / E[3, 3]                 # z
 @
 
 \begin{definicao}[\ -- o laço da \code{escalona}]
-Para cada coluna \code{j}, \code{which.max(abs(M[lin:m, j]))} acha a posição do maior número
-(em módulo) da coluna, da linha \code{lin} para baixo. Essa posição conta a partir de
-\code{lin}: somar \code{lin - 1} a converte na linha da matriz. Se o maior for zero, a
-coluna não tem pivô e o \code{next} pula para a próxima; senão, a troca põe o pivô na linha
-\code{lin}, e o \code{for} interno faz $L_i\leftarrow L_i-\frac{M_{ij}}{M_{\mathrm{lin},j}}\,
-L_{\mathrm{lin}}$ em cada linha de baixo. Essas linhas são \code{lin + seq\_len(m - lin)}, ou
-seja, de \code{lin + 1} a \code{m}; na última linha, \code{seq\_len(0)} é vazio e o laço não
-roda.
+Para cada coluna \code{j}, o laço segue três passos:
+\begin{enumerate}
+\item \code{which.max(abs(M[lin:m, j]))} acha a posição do maior número (em módulo) da coluna, da
+  linha \code{lin} para baixo. Essa posição conta a partir de \code{lin}: somar \code{lin - 1} a
+  converte na linha da matriz;
+\item se o maior for zero, a coluna não tem pivô e o \code{next} pula para a próxima; senão, a
+  troca põe o pivô na linha \code{lin};
+\item o \code{for} interno faz $L_i\leftarrow L_i-\frac{M_{ij}}{M_{\mathrm{lin},j}}\,
+  L_{\mathrm{lin}}$ em cada linha de baixo. Essas linhas são \code{lin + seq\_len(m - lin)}, ou
+  seja, de \code{lin + 1} a \code{m}; na última linha, \code{seq\_len(0)} é vazio e o laço não
+  roda.
+\end{enumerate}
 \end{definicao}
 
 Depois do laço, \code{M[abs(M) < 1e-10] <- 0} faz uma limpeza. O \code{abs(M) < 1e-10} é uma
@@ -383,12 +409,20 @@ equações e de incógnitas.
 A saída da última linha, \code{7.000000e+00 -3.330669e-16}, está toda em notação científica:
 quando um número do vetor precisa dela, o R escreve todos assim. O primeiro é $7\times10^{0}=7$.
 O \code{det} confirma a classificação de \code{A}: \code{det(A)} é 7, diferente de zero, e o
-sistema tem solução única. Mas \code{det(A3)} sai $-3{,}3\times10^{-16}$, um resíduo no lugar do
-zero, e
-mesmo o zero exato não diria se o sistema é impossível ou indeterminado: isso depende de
-$\mathbf{b}$, que o determinante nem vê. Além disso, o determinante só existe para matrizes
-quadradas. O escalonamento resolve todos esses casos: solução única, infinitas soluções, nenhuma
-solução e matrizes não quadradas.
+sistema tem solução única.
+
+\precisa{4\baselineskip}
+Para classificar qualquer sistema, porém, o determinante não basta:
+
+\begin{itemize}
+\item \code{det(A3)} sai $-3{,}3\times10^{-16}$, um resíduo no lugar do zero;
+\item mesmo o zero exato não diria se o sistema é impossível ou indeterminado: isso depende de
+  $\mathbf{b}$, que o determinante nem vê;
+\item o determinante só existe para matrizes quadradas.
+\end{itemize}
+
+O escalonamento resolve todos esses casos: solução única, infinitas soluções, nenhuma solução e
+matrizes não quadradas.
 
 \begin{conexao}
 O \code{solve} faz por dentro uma versão refinada deste mesmo algoritmo, com troca de linhas, e
@@ -398,13 +432,27 @@ como \code{A3}: o determinante é zero e o sistema não tem solução única. Na
 chama \textbf{multicolinearidade}, e o modelo não consegue separar o efeito de cada variável.
 \end{conexao}
 
+\begin{resumo}
+\rr{\code{matrix}}{monta uma matriz com os valores de um vetor, coluna por coluna}{\code{matrix(c(2, 3, 1, 2), nrow = 2)}}
+\rr{\code{M[i, j]}}{o elemento da linha \code{i} e coluna \code{j}; \code{M[i, ]} e \code{M[, j]} dão a linha e a coluna inteiras}{\code{M[2, 3]}}
+\rr{\code{nrow}, \code{ncol}}{o número de linhas e o de colunas}{\code{c(nrow(M), ncol(M))}}
+\rr{\code{solve}}{resolve o sistema \code{A x = b}}{\code{solve(A, b)}}
+\rr{\code{\%*\%}}{produto de matrizes (matriz por vetor também vale)}{\code{A \%*\% s}}
+\rr{\code{det}}{o determinante: zero quando não há solução única}{\code{det(A)}}
+\rr{\code{cbind}, \code{unname}}{junta colunas (a matriz aumentada); tira os nomes}{\code{unname(cbind(A, b))}}
+\rr{\code{which.max}}{a posição do maior valor}{\code{which.max(abs(v))}}
+\rr{\code{escalona}, \code{classifica}}{funções do guia: a forma escalonada; o tipo do sistema}{\code{classifica(A, b)}}
+\end{resumo}
+
 \subsection{Exercícios}
+\nivel{1}
 \begin{desafio}
 Escreva \code{sistema2(a1, b1, c1, a2, b2, c2)}, que monta o sistema $a_1x+b_1y=c_1$,
 $a_2x+b_2y=c_2$ com \code{matrix}, resolve com \code{solve} e devolve \code{c(x = , y = )}.
 Esperado: \code{sistema2(1, -1, 1, 2, 1, 8)} dá \code{x = 3} e \code{y = 2}.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{confere(A, x, b)}, que devolve \code{TRUE} se \code{A \%*\% x} é igual a \code{b}
 a menos de \code{1e-9} em todas as posições (use \code{abs} e \code{all}). Teste com o sistema
@@ -412,6 +460,7 @@ $3x+2y=12$, $x-2y=4$: \code{TRUE} para a solução dada por \code{solve} e \code
 \code{c(4, 1)}.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Num estacionamento há carros (4 rodas) e motos (2 rodas). Escreva \code{veiculos(total, rodas)},
 que resolve o sistema com \code{solve} e devolve \code{c(carros = , motos = )}. Se a resposta não
@@ -421,6 +470,7 @@ impossíveis} e devolva \code{NULL} sem mostrá-lo (com \code{invisible}, Capít
 \code{veiculos(30, 101)} e \code{veiculos(30, 130)} mostram a mensagem.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Desenhe as retas $x-y=1$ e $2x+y=8$ em $[0,5]$ com \code{plot(NULL, ...)} e \code{abline}, com
 cores diferentes e uma legenda. Ache o ponto de encontro com \code{solve}, marque-o com
@@ -428,12 +478,14 @@ cores diferentes e uma legenda. Ache o ponto de encontro com \code{solve}, marqu
 \code{(3; 2)}).
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{soma\_mult(M, i, j, k)}, que faz $L_i\leftarrow L_i+k\,L_j$ e devolve a matriz
 nova. Com ela, escalone a matriz aumentada de $x+y+z=6$, $x-y+z=2$, $2x+y-z=1$ em três
 chamadas, sem usar a \code{escalona}. Esperado: a última linha fica \code{0 0 -3 -9}.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Escreva \code{regressiva(E)}, que recebe uma matriz aumentada escalonada com $n$ linhas e $n+1$
 colunas (um pivô em cada linha) e devolve a solução pela substituição regressiva, com um
@@ -442,6 +494,7 @@ colunas (um pivô em cada linha) e devolve a solução pela substituição regre
 compare com \code{solve}.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Para o sistema $x+y=2$, $2x+ky=d$, escreva \code{tabela\_k(d)}, que usa \code{sapply} para devolver
 a classificação dada pela \code{classifica} para cada \code{k} de 0 a 3, e mostre também
@@ -450,6 +503,7 @@ indeterminado''; com \code{d = 5}, só \code{k = 2} dá ``impossível''; nos doi
 \code{k} com determinante 0.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Escreva \code{livres(A, b)}, que devolve o número de incógnitas livres de um sistema possível
 (número de incógnitas menos o número de pivôs da forma escalonada) e \code{NA} se ele for
@@ -461,6 +515,7 @@ impossível. Esperado: 0 para o sistema de \code{A} e \code{b} da seção ``Matr
 \subsection{Desafios}
 Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
 
+\nivel{3}
 \begin{desafio}[\ -- Relatório de um sistema 3 × 3]
 Escreva \code{relatorio(A, b)}, que: (a) mostra com \code{cat} a classificação dada pela
 \code{classifica} e o determinante arredondado com \code{round(det(A), 10)}; (b) se o sistema for
@@ -471,8 +526,10 @@ da seção ``Classificando o sistema''. (d) Com \code{set.seed(10)}, sorteie 300
 coeficientes e termos inteiros de $-1$ a 1 (\code{round(runif(9, -1, 1))} para a matriz e
 \code{round(runif(3, -1, 1))} para $\mathbf{b}$) e conte, com a \code{classifica}, quantos caem
 em cada uma das três classes.
+\par\emph{Dica:} a \code{regressiva} recebe a matriz aumentada já escalonada pela \code{escalona}; em (d), sorteie dentro de um \code{sapply} de 1 a 300 (primeiro a matriz, depois o $\mathbf{b}$) e conte cada classe com \code{sum}.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Três retas e um ponto]
 Três retas no plano formam um sistema de 3 equações e 2 incógnitas. (a) Com a \code{classifica},
 decida se $x+y=3$, $x-y=1$ e $2x+y=5$ passam por um mesmo ponto; (b) escreva
@@ -480,8 +537,10 @@ decida se $x+y=3$, $x-y=1$ e $2x+y=5$ passam por um mesmo ponto; (b) escreva
 \code{combn(3, 2)}), marca com \code{points} o encontro do par, se ele existir; (c) teste com o
 sistema de (a) (um ponto só) e trocando $2x+y=5$ por $2x+y=6$ (esperado: ``impossível'' e três
 pontos, os vértices de um triângulo).
+\par\emph{Dica:} isole $y$ na equação de cada reta para achar os dois números do \code{abline}; resolva cada par com \code{solve} só se o \code{det} dele não for zero.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- O polinômio que passa pelos pontos]
 Por $n$ pontos com $x$ diferentes passa um único polinômio de grau $n-1$. Para achar os
 coeficientes $a_0,a_1,\dots$ em $a_0+a_1x+a_2x^2+\cdots$, cada ponto $(x_i;\,y_i)$ dá uma
@@ -492,4 +551,5 @@ c(2, 3, 6))} dá \code{3 -2 1}, ou seja, $x^2-2x+3$. (b) Confira que \code{avali
 (Capítulo 6) devolve \code{y} nos pontos dados. (c) Ache o polinômio de grau 3 que passa por
 $(0;\,1)$, $(1;\,3)$, $(2;\,2)$ e $(4;\,5)$ e confira-o do mesmo jeito. (d) Com a \code{classifica}, mostre o que acontece quando dois pontos têm o mesmo
 $x$: com $y$ iguais e com $y$ diferentes.
+\par\emph{Dica:} comece a matriz com a coluna \code{x\^{}0} e, no \code{for}, cole \code{x\^{}k} à direita com \code{cbind}; o \code{unname} impede que o nome da coluna vá para a solução.
 \end{desafio}

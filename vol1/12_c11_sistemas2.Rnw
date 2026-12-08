@@ -42,10 +42,10 @@ a matriz impressa antes de resolver o sistema.
 Três funções medem e reorganizam uma matriz pronta.
 
 \begin{definicao}[\ -- \code{dim}, \code{t} e \code{diag}]
-\code{dim(M)} devolve as \textbf{dimensões}: um vetor com o número de linhas e o de colunas, o
-mesmo que \code{c(nrow(M), ncol(M))}. \code{t(M)} devolve a \textbf{transposta}: a linha 1 vira a
+\indfun{dim}{dim}\code{dim(M)} devolve as \textbf{dimensões}: um vetor com o número de linhas e o de colunas, o
+mesmo que \code{c(nrow(M), ncol(M))}. \indfun{t}{t}\code{t(M)} devolve a \textbf{transposta}: a linha 1 vira a
 coluna 1, a linha 2 vira a coluna 2, e assim por diante (o \code{t} vem de ``transpor''). A
-\code{diag} muda de papel conforme o que recebe: com um número \code{n}, cria a
+\indfun{diag}{diag}\code{diag} muda de papel conforme o que recebe: com um número \code{n}, cria a
 \textbf{identidade} $n\times n$ (1 na diagonal, 0 fora dela); com uma matriz, devolve os elementos
 da diagonal principal; com um vetor, cria uma matriz com esse vetor na diagonal.
 \end{definicao}
@@ -68,7 +68,7 @@ matrix(0, nrow = 2, ncol = 3)       # matriz nula
 @
 
 \begin{center}\small
-\begin{tabular}{@{}llp{6.2cm}@{}}
+\begin{tabular}{@{}llp{5.8cm}@{}}
 \toprule
 \bfseries Código & \bfseries O que recebe & \bfseries O que devolve aqui\\\midrule
 \code{diag(3)} & um número & a identidade $3\times3$\\
@@ -130,14 +130,23 @@ $(7;\,8)$, os termos independentes do sistema: $x=3$, $y=1$ resolve o sistema. J
 com \code{P} de tamanho $3\times3$, dá uma matriz $1\times3$. Por fim,
 \code{dim(A \%*\% M)} mostra que uma matriz $2\times2$ vezes uma $2\times3$ dá uma $2\times3$.
 
-\begin{atento}
-O produto \code{A \%*\% M} só existe quando \code{ncol(A)} é igual a \code{nrow(M)}, e o resultado
-tem \code{nrow(A)} linhas e \code{ncol(M)} colunas. Na ordem inversa, \code{M \%*\% A} para
-com o erro \code{non-conformable arguments} (``argumentos de tamanhos incompatíveis''; você verá
-essa mensagem se tentar). Já trocar
-\code{\%*\%} por \code{*} não dá erro nenhum entre matrizes do mesmo tamanho: o resultado sai
-errado em silêncio.
-\end{atento}
+\begin{erro}
+O produto \code{A \%*\% M} só existe quando \code{ncol(A)} é igual a \code{nrow(M)}. Na ordem
+inversa:
+
+<<c11_produto_erro, error=TRUE, titulo="Produto de matrizes com tamanhos que não combinam">>=
+dim(M); dim(A)                 # 2 x 3 e 2 x 2
+M %*% A                        # 3 colunas em M, 2 linhas em A
+A %*% M                        # nesta ordem os tamanhos combinam
+@
+
+A mensagem \msg{argumentos não compatíveis} diz que os tamanhos não permitem o produto: cada
+linha de \code{M} tem 3 números, e cada coluna de \code{A}, só 2. A correção é conferir os
+\code{dim} e pôr as matrizes na ordem certa (ou transpor uma delas com \code{t}, se for o caso):
+\code{A \%*\% M} dá uma matriz com \code{nrow(A)} linhas e \code{ncol(M)} colunas, $2\times3$.
+Já trocar \code{\%*\%} por \code{*} não dá erro nenhum entre matrizes do mesmo tamanho: o
+resultado sai errado em silêncio.
+\end{erro}
 
 \subsection{A forma matricial e a matriz inversa}
 O sistema é $A\mathbf{x}=\mathbf{b}$. A \textbf{inversa} $A^{-1}$ é a matriz com
@@ -287,11 +296,11 @@ erros, e a soma dos quadrados é $0{,}02667$. Nenhuma outra reta tem soma menor.
 chega aos mesmos dois números com uma função pronta.
 
 \begin{definicao}[\ -- \code{lm}, a fórmula \code{y \~{} x} e \code{coef}]
-\code{lm(y \~{} x)} ajusta um \textbf{modelo linear}, a reta de mínimos quadrados (\code{lm} vem
+\indfun{lm}{lm}\code{lm(y \~{} x)} ajusta um \textbf{modelo linear}, a reta de mínimos quadrados (\code{lm} vem
 de \emph{linear model}). O argumento \code{y \~{} x} é uma \textbf{fórmula}: o til \code{\~{}}
 separa a variável que se quer explicar, à esquerda, da variável usada para explicá-la, à direita,
 e se lê ``$y$ em função de $x$''. O \code{lm} monta sozinho a coluna de 1. A função
-\code{coef(modelo)} extrai os coeficientes do modelo num vetor nomeado: \code{(Intercept)} é
+\indfun{coef}{coef}\code{coef(modelo)} extrai os coeficientes do modelo num vetor nomeado: \code{(Intercept)} é
 $b_0$, o valor da reta em $x=0$, e \code{x} é a inclinação $b_1$.
 \end{definicao}
 
@@ -314,7 +323,7 @@ Para desenhar a reta, \code{beta[1]} e \code{beta[2]} pegam os dois números da 
 e \code{beta[2, 1]}. No \code{abline} (Capítulo 9), \code{a} é o valor em $x=0$ e \code{b}, a
 inclinação:
 
-<<c11_minimos_graf, fig.height=2.4, out.width="60%", titulo="A reta de mínimos quadrados">>=
+<<c11_minimos_graf, fig.height=2.6, titulo="A reta de mínimos quadrados">>=
 plot(x, y, pch = 19)
 abline(a = beta[1], b = beta[2], col = "#2F5D50", lwd = 2)
 @
@@ -346,7 +355,37 @@ modelo ajustado. Se uma coluna de $X$ for combinação das outras, $X^{\top}X$ t
 e o sistema normal não tem solução única: é a \textbf{multicolinearidade} do Capítulo 10.
 \end{conexao}
 
+\begin{exemplo}[\ -- temperatura e vendas de sorvete]
+Uma sorveteria anotou a temperatura máxima (em °C) e os sorvetes vendidos em cinco dias. Qual reta
+descreve a relação, e quantos sorvetes ela prevê para um dia de 28\,°C?
+
+<<c11_sorvete, titulo="Uma previsão com lm e coef">>=
+temp <- c(22, 25, 27, 30, 32)
+vendas <- c(110, 135, 150, 178, 190)
+coefs <- coef(lm(vendas ~ temp))
+coefs
+unname(coefs[1] + coefs[2] * 28)   # previsão para 28 °C
+@
+
+O \code{lm} ajusta a reta de mínimos quadrados, e o \code{coef} devolve os dois números: a
+inclinação, $8{,}14$, diz que cada grau a mais vende cerca de 8 sorvetes. A previsão é o valor da reta em
+$x=28$: \code{coefs[1]} mais \code{coefs[2]} vezes 28, cerca de 159 sorvetes. O \code{unname} (Capítulo
+10) tira o nome \code{(Intercept)}, que viria do primeiro coeficiente.
+\end{exemplo}
+
+\begin{resumo}
+\rr{\code{byrow = TRUE}}{no \code{matrix}, preenche a matriz linha por linha}{\code{matrix(1:6, nrow = 2, byrow = TRUE)}}
+\rr{\code{dim}, \code{t}}{as linhas e as colunas; a transposta}{\code{dim(t(M))}}
+\rr{\code{diag}}{a identidade, uma matriz diagonal ou a diagonal de uma matriz}{\code{diag(3)}}
+\rr{\code{*}, \code{\%*\%}}{produto elemento a elemento; produto de matrizes (a ordem importa)}{\code{B \%*\% A}}
+\rr{\code{solve(A)}}{com um argumento só, a matriz inversa}{\code{Ainv <- solve(A)}}
+\rr{\code{resolver}}{função do guia: monta e resolve o sistema a partir dos coeficientes, linha a linha}{\code{resolver(c(2, 1, 3, 2), c(17, 28))}}
+\rr{equações normais}{mínimos quadrados com matrizes: resolve o sistema \code{t(X) \%*\% X} $\cdot$ \code{b} $=$ \code{t(X) \%*\% y}}{\code{solve(t(X) \%*\% X, t(X) \%*\% y)}}
+\rr{\code{lm(y \~{} x)}, \code{coef}}{ajusta a reta de mínimos quadrados; os coeficientes do modelo}{\code{coef(lm(y \~{} x))}}
+\end{resumo}
+
 \subsection{Exercícios}
+\nivel{2}
 \begin{desafio}
 Escreva \code{quadrada(M)}, que devolve \code{TRUE} se \code{M} tem tantas linhas quanto colunas
 (use \code{dim}), e \code{simetrica(M)}, que devolve \code{TRUE} se \code{M} é quadrada e igual à
@@ -354,6 +393,7 @@ sua transposta, a menos de \code{1e-10}. Teste com \code{matrix(1:6, nrow = 2)} 
 com a matriz de linhas $(1,2)$ e $(2,5)$ (simétrica) e com a de linhas $(1,2)$ e $(3,4)$.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Três alunos fizeram três provas. As notas, uma linha por aluno, são $(7,8,6)$, $(5,9,8)$ e
 $(10,6,7)$, e as provas têm pesos $0{,}2$, $0{,}3$ e $0{,}5$. Monte a matriz com \code{byrow} e
@@ -361,6 +401,7 @@ calcule as médias ponderadas com \code{\%*\%} (esperado: \code{6.8 7.7 7.3}). M
 \code{notas * pesos} devolve e explique por que não é a resposta.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{comutam(A, B)}, que devolve \code{TRUE} se \code{A \%*\% B} e \code{B \%*\% A} são
 iguais a menos de \code{1e-10}. Teste com as matrizes de linhas $(1,2)$, $(0,3)$ e $(2,0)$,
@@ -368,6 +409,7 @@ $(1,1)$ (esperado: \code{FALSE}), com \code{A} e \code{diag(2)}, e com \code{A} 
 \code{5 * diag(2)}.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{pot\_matriz(A, k)}, que calcula $A^k=A\cdot A\cdots A$ ($k$ vezes) com um
 \code{for}, começando de \code{diag(nrow(A))}. Teste com a matriz de linhas $(1,1)$ e $(1,0)$ e
@@ -375,6 +417,7 @@ $k=10$ (esperado: linhas \code{89 55} e \code{55 34}, números de Fibonacci) e c
 \code{A\^{}10}, que eleva cada elemento.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{inversa\_segura(A)}, que devolve \code{NULL} e mostra com \code{cat} a mensagem
 \code{matriz sem inversa} quando \code{abs(det(A)) < 1e-10}; senão, calcula a inversa, confere
@@ -382,6 +425,7 @@ com \code{diag} e uma tolerância que o produto pela matriz dá a identidade e d
 Teste com as linhas $(1,2)$, $(3,4)$ (esperado: \code{-2 1} e \code{1.5 -0.5}) e $(2,4)$, $(1,2)$.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Na lanchonete do Capítulo 10, os pedidos são sempre ``2 sucos e 1 salgado'' e ``3 sucos e 2
 salgados'', e os totais mudam a cada dia. Escreva \code{precos\_dias(totais)}, que recebe uma
@@ -390,12 +434,14 @@ inversa. Teste com os dias $(17;\,28)$, $(23;\,38)$ e $(11;\,18)$ (esperado: lin
 \code{5 7 3}) e confira o segundo dia com a \code{resolver}.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{reta\_mq(x, y)}, que monta $X$ com \code{cbind} e devolve \code{c(b0 = , b1 = )}
 pelas equações normais. Teste com $x=(1,2,3,4)$ e $y=(1{,}1;\ 1{,}9;\ 3{,}2;\ 3{,}8)$ (esperado:
 $0{,}15$ e $0{,}94$) e confira com \code{coef(lm(y \~{} x))}.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Escreva \code{ajusta\_pol(x, y, g)}, que ajusta por mínimos quadrados um polinômio de grau
 \code{g}: a matriz $X$ tem as colunas \code{x\^{}0}, \code{x}, \dots, \code{x\^{}g}, montadas com um
@@ -407,6 +453,7 @@ um ruído \code{runif(6, -0.3, 0.3)}, com \code{set.seed(3)}, e ajuste de novo.
 \subsection{Desafios}
 Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
 
+\nivel{3}
 \begin{desafio}[\ -- Mensagem cifrada com uma matriz]
 Uma mensagem vira números ($A=1$, $B=2$, \dots): ``DADOS'' é \code{c(4, 1, 4, 15, 19)}. (a)
 Escreva \code{codifica(msg, K)}, que completa a mensagem com zeros até um múltiplo de
@@ -416,8 +463,10 @@ as colunas). Se \code{K} não tiver inversa, a função para com \code{stop}. (b
 \code{decodifica(cod, K, n)}, que desfaz a conta com \code{solve(K)}, arredonda com \code{round}
 e devolve os \code{n} primeiros números. (c) Teste com \code{K} de linhas $(2,1)$ e $(3,2)$. (d)
 Repita com uma chave $3\times3$ de sua escolha e determinante diferente de zero.
+\par\emph{Dica:} use \code{\%\%} para saber quantos números sobram no último bloco (e quantos zeros faltam) e \code{matrix} com \code{nrow = nrow(K)} para arrumar os blocos.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- O tempo amanhã]
 O tempo de cada dia é ensolarado, nublado ou chuvoso, e a matriz \code{P} de linhas
 $(0{,}7;\ 0{,}2;\ 0{,}1)$, $(0{,}3;\ 0{,}4;\ 0{,}3)$ e $(0{,}2;\ 0{,}3;\ 0{,}5)$ dá a
@@ -428,8 +477,10 @@ probabilidade de chuva em cada um dos próximos 15 dias e faça o gráfico. (c) 
 equilíbrio $\mathbf{e}$ satisfaz $(P^{\top}-I)\,\mathbf{e}=\mathbf{0}$ e soma 1: troque a última
 linha de \code{t(P) - diag(3)} por uma linha de 1, use $\mathbf{b}=(0;\,0;\,1)$ e resolva. (d)
 Confira que a distribuição do dia 15 está a menos de \code{1e-4} do equilíbrio.
+\par\emph{Dica:} no \code{for}, troque \code{d} por \code{d \%*\% P} a cada volta e guarde o 3º valor, a chance de chuva; em (c), guarde \code{t(P) - diag(3)} numa variável e troque a linha 3 inteira de uma vez.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Uma regressão do começo ao fim]
 Com \code{set.seed(7)}, \code{x <- 1:20} e \code{y <- round(3 + 0.5*x + runif(20, -2, 2), 1)}:
 (a) ache os coeficientes com a \code{reta\_mq} do Exercício 11.7 e confira com \code{lm}; (b)
@@ -438,4 +489,5 @@ que os resíduos somam praticamente zero; (c) calcule
 $R^2=1-\frac{\sum\text{resíduos}^2}{\sum(y_i-\bar y)^2}$, a fração da variação de $y$ que a reta
 explica; (d) desenhe os pontos, a reta e, com \code{lines} num \code{for}, um segmento vertical de
 cada ponto até a reta; (e) use os coeficientes para prever $y$ em $x=25$.
+\par\emph{Dica:} a matriz \code{X} é \code{cbind(1, x)}; para o segmento do ponto $i$, o \code{lines} recebe os dois $x$, iguais, e os dois $y$: o observado e o previsto.
 \end{desafio}

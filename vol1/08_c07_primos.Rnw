@@ -13,8 +13,8 @@ testar, basta procurar um divisor entre 2 e $\sqrt n$. Achado um divisor, não h
 procurar: o laço pode parar ali. O R tem duas palavras para mudar o andamento de um laço.
 
 \begin{definicao}[\ -- \code{break} e \code{next}]
-Dentro de um \code{while} ou de um \code{for}, \code{break} encerra o laço na hora, e o R segue
-para a linha depois dele. Já \code{next} pula o resto da volta atual e passa para a próxima. Os
+Dentro de um \code{while} ou de um \code{for}, \indfun{break}{break}\code{break} encerra o laço na hora, e o R segue
+para a linha depois dele. Já \indfun{next}{next}\code{next} pula o resto da volta atual e passa para a próxima. Os
 dois aparecem quase sempre dentro de um \code{if}: ``se acontecer isto, pare'' ou ``se acontecer
 isto, pule''.
 \end{definicao}
@@ -71,7 +71,7 @@ números, use o \code{sapply}, a seguir.
 \end{atento}
 
 \begin{definicao}[\ -- \code{sapply}]
-\code{sapply(x, f)} chama a função \code{f} uma vez para cada elemento de \code{x} e junta os
+\indfun{sapply}{sapply}\code{sapply(x, f)} chama a função \code{f} uma vez para cada elemento de \code{x} e junta os
 resultados num vetor do mesmo tamanho de \code{x}. A função vai sem parênteses:
 \code{sapply(x, eh\_primo)}. Ela também pode ser escrita ali mesmo, sem nome, com
 \code{function(k) ...}: o \code{k} recebe cada elemento de \code{x}, um de cada vez.
@@ -104,7 +104,7 @@ menores). No R, as marcações ficam num vetor lógico. No fim, falta trocar as 
 \code{TRUE} pelos números correspondentes, e é isso que o \code{which} faz.
 
 \begin{definicao}[\ -- \code{which}]
-\code{which(v)} recebe um vetor lógico \code{v} e devolve as \textbf{posições} em que ele vale
+\indfun{which}{which}\code{which(v)} recebe um vetor lógico \code{v} e devolve as \textbf{posições} em que ele vale
 \code{TRUE}. O filtro \code{x[v]} faz outra coisa: devolve os \textbf{valores} de \code{x} nessas
 posições.
 \end{definicao}
@@ -143,8 +143,8 @@ Linha a linha:
 \item O \code{!} (Capítulo 2) troca \code{TRUE} por \code{FALSE} e vice-versa; assim,
   \code{!primo[p]} vale \code{TRUE} quando \code{p} já foi riscado. Nesse caso o \code{next} pula
   para o próximo \code{p}, porque os múltiplos de um número riscado já foram riscados também.
-\item \code{seq(p * p, n, by = p)} gera $p^2$, $p^2+p$, $p^2+2p$… até \code{n}, e a atribuição
-  \code{primo[seq(...)] <- FALSE} grava \code{FALSE} em todas essas posições de uma vez. Para
+\item \code{seq(p * p, n, by = p)} gera os múltiplos de \code{p} a partir de $p^2$ ($p^2$, $p^2+p$,
+  $p^2+2p$…) até \code{n}, e a atribuição \code{primo[seq(...)] <- FALSE} grava \code{FALSE} em todas essas posições de uma vez. Para
   $p=3$ e $n=50$, as posições riscadas são 9, 12, 15, …, 48.
 \end{itemize}
 
@@ -218,7 +218,7 @@ sapply(unique(f), function(p) sum(f == p))  # o expoente de cada primo
 
 Para 360, o laço divide três vezes por 2 ($360\to180\to90\to45$), duas por 3 ($45\to15\to5$),
 passa pelo 4 sem dividir e divide uma vez por 5 ($5\to1$); com \code{n} igual a 1, o
-\code{while} termina. A conferência usa uma função nova, o \code{prod}, ao lado de duas
+\code{while} termina. A conferência usa uma função nova, o \indfun{prod}{prod}\code{prod}, ao lado de duas
 conhecidas:
 
 \begin{center}\small
@@ -237,11 +237,11 @@ conhecidas:
 são os expoentes, e $360=2^3\cdot3^2\cdot5$.
 
 \begin{definicao}[\ -- \code{NULL} e \code{is.null}]
-\code{NULL} é o ``nada'' do R: um objeto vazio, sem tipo de número nem de texto, com
+\indfun{NULL}{NULL}\code{NULL} é o ``nada'' do R: um objeto vazio, sem tipo de número nem de texto, com
 \code{length(NULL)} igual a 0. Ele serve para começar um vetor que vai crescer com \code{c}
 (\code{c(NULL, 5)} é só \code{5}) e como resposta de uma função que não tem o que devolver.
-\code{is.null(x)} responde \code{TRUE} se \code{x} é \code{NULL} e \code{FALSE} se não é. Já
-\code{invisible(x)} devolve \code{x} sem mostrá-lo na tela; \code{return(invisible(NULL))} é o
+\indfun{is.null}{is.null}\code{is.null(x)} responde \code{TRUE} se \code{x} é \code{NULL} e \code{FALSE} se não é. Já
+\indfun{invisible}{invisible}\code{invisible(x)} devolve \code{x} sem mostrá-lo na tela; \code{return(invisible(NULL))} é o
 jeito comum de uma função sair sem devolver nada visível.
 \end{definicao}
 
@@ -272,11 +272,11 @@ Mersenne-Twister, cujo período (quantos números saem antes de a sequência rec
 $2^{19937}-1$, um primo de Mersenne.
 
 \begin{definicao}[\ -- \code{runif} e \code{set.seed}]
-\code{runif(n, a, b)} sorteia \code{n} números decimais entre \code{a} e \code{b}, todos com a
+\indfun{runif}{runif}\code{runif(n, a, b)} sorteia \code{n} números decimais entre \code{a} e \code{b}, todos com a
 mesma chance (o nome vem de \emph{random uniform}, ``aleatório uniforme''). Sem \code{a} e
 \code{b}, o intervalo é de 0 a 1. Os extremos \code{a} e \code{b} nunca saem. No R, esses
 argumentos se chamam \code{min} e \code{max}; aqui eles vão pela posição. Já
-\code{set.seed(s)} fixa a semente \code{s}, um inteiro qualquer: depois dele, os sorteios seguem
+\indfun{set.seed}{set.seed}\code{set.seed(s)} fixa a semente \code{s}, um inteiro qualquer: depois dele, os sorteios seguem
 sempre a mesma sequência.
 \end{definicao}
 
@@ -290,7 +290,7 @@ set.seed(1)
 floor(runif(10, 1, 7))        # 10 lançamentos de um dado
 @
 
-\code{RNGkind()} devolve os nomes dos métodos de sorteio em uso; o \code{[1]} pega o primeiro, o
+\indfun{RNGkind}{RNGkind}\code{RNGkind()} devolve os nomes dos métodos de sorteio em uso; o \code{[1]} pega o primeiro, o
 que gera os números: \code{"Mersenne-Twister"}. Depois de \code{set.seed(42)}, o \code{runif(3)}
 dá \code{0.9148060 0.9370754 0.2861395}; com a mesma semente outra vez, saem os mesmos três
 números. É isso que torna um sorteio reproduzível: sem \code{set.seed}, cada execução daria
@@ -306,6 +306,27 @@ O Mersenne-Twister é o gerador padrão do R e foi por muito tempo o do NumPy. S
 amostras e a divisão dos dados em treino e teste dependem dele; o \code{set.seed} no começo do script garante que outra pessoa
 (ou você, amanhã) obtenha exatamente os mesmos resultados.
 \end{conexao}
+
+\begin{exemplo}[\ -- dois dados e uma soma prima]
+Num jogo, lançam-se dois dados e ganha quem tirar uma soma prima. Com que frequência isso
+acontece? Uma simulação de 1000 jogadas responde, com a \code{eh\_primo} aplicada a cada soma.
+
+<<c7_dados, titulo="Sorteio, sapply e eh_primo()">>=
+set.seed(2026)
+d1 <- floor(runif(1000, 1, 7))      # 1000 lançamentos do 1º dado
+d2 <- floor(runif(1000, 1, 7))      # e do 2º
+soma <- d1 + d2
+soma[1:10]
+mean(sapply(soma, eh_primo))        # fração das jogadas com soma prima
+15 / 36                             # a chance exata
+@
+
+O \code{set.seed} torna a simulação reproduzível. Como a \code{eh\_primo} testa um número de
+cada vez, o \code{sapply} a aplica às 1000 somas e devolve 1000 valores lógicos; o \code{mean}
+dá a fração de \code{TRUE}: $0{,}393$, perto da chance exata, $15/36\approx0{,}417$ (das 36
+combinações de dois dados, 15 dão soma 2, 3, 5, 7 ou 11). Com mais jogadas, a fração simulada
+tende a ficar ainda mais perto dela.
+\end{exemplo}
 
 \subsection{Equações do 1º e do 2º grau como funções}
 A raiz de $ax+b=0$ ($a\neq0$) é $-b/a$. Em $ax^2+bx+c=0$, o sinal de $\Delta=b^2-4ac$ diz
@@ -360,7 +381,7 @@ A \code{raizes\_2grau} só serve para o 2º grau. Para um polinômio de qualquer
 \code{polyroot}. As raízes que ele devolve são números complexos, um tipo novo.
 
 \begin{definicao}[\ -- \code{polyroot}]
-\code{polyroot(cf)} devolve todas as raízes do polinômio de coeficientes \code{cf}, em ordem
+\indfun{polyroot}{polyroot}\code{polyroot(cf)} devolve todas as raízes do polinômio de coeficientes \code{cf}, em ordem
 crescente de grau, como na \code{avalia\_pol}: \code{c(-1, 0, 0, 0, 1)} é $-1+x^4$. Um polinômio
 de grau $n$ dá sempre $n$ raízes, contando as complexas e as repetidas, e todas vêm como números
 complexos, sem ordem definida.
@@ -368,8 +389,8 @@ complexos, sem ordem definida.
 
 \begin{definicao}[\ -- números complexos, \code{Re} e \code{Im}]
 O R escreve um número complexo como \code{3+2i}: 3 é a parte real, 2 é a parte imaginária, e o
-\code{i} marca a parte imaginária ($i^2=-1$). O tipo é \code{"complex"}. \code{Re(z)} devolve as
-partes reais de \code{z} e \code{Im(z)}, as imaginárias, como números comuns. Um complexo com
+\code{i} marca a parte imaginária ($i^2=-1$). O tipo é \code{"complex"}. \indfun{Re}{Re}\code{Re(z)} devolve as
+partes reais de \code{z} e \indfun{Im}{Im}\code{Im(z)}, as imaginárias, como números comuns. Um complexo com
 parte imaginária 0, como \code{-1+0i}, é um número real.
 \end{definicao}
 
@@ -383,21 +404,31 @@ Re(z)[abs(Im(z)) < 1e-9]                  # só as raízes reais
 round(Re(polyroot(c(-6, 11, -6, 1))), 6)  # x^3 - 6x^2 + 11x - 6
 @
 
-Arredondadas, as quatro raízes de $x^4-1$ são \code{0+1i} (o número $i$), \code{-1+0i} (o real
-$-1$), \code{0-1i} ($-i$) e \code{1+0i} (o real 1), e o \code{typeof} confirma o tipo
-\code{"complex"}. Sem o \code{round}, as contas deixam restos minúsculos no lugar de 0: na saída
-de \code{Re(z)}, \code{-6.046735e-17} é $-6{,}05\times10^{-17}$ em notação científica
-(Capítulo 5). \code{Im(z)} mostra o mesmo fenômeno: \code{1.000000e+00} é 1 e
-\code{-3.863424e-17} é praticamente 0. Por isso uma raiz é real quando \code{abs(Im(z))} é menor que uma tolerância, e não
-quando é igual a 0. O filtro \code{Re(z)[abs(Im(z)) < 1e-9]} guarda as partes reais dessas raízes:
-\code{-1 1}. Na última linha, \code{Re} e \code{round} limpam as raízes de $x^3-6x^2+11x-6$, que
-são 1, 2 e 3.
+\precisa{4\baselineskip}
+A saída, linha a linha:
+
+\begin{itemize}
+\item arredondadas, as quatro raízes de $x^4-1$ são \code{0+1i} (o número $i$), \code{-1+0i} (o
+  real $-1$), \code{0-1i} ($-i$) e \code{1+0i} (o real 1), e o \code{typeof} confirma o tipo
+  \code{"complex"};
+\item sem o \code{round}, as contas deixam restos minúsculos no lugar de 0: na saída de
+  \code{Re(z)}, \code{-6.046735e-17} é $-6{,}05\times10^{-17}$ em notação científica
+  (Capítulo 5), e \code{Im(z)} mostra o mesmo fenômeno: \code{1.000000e+00} é 1 e
+  \code{-3.863424e-17} é praticamente 0;
+\item o filtro \code{Re(z)[abs(Im(z)) < 1e-9]} guarda as partes reais das raízes reais:
+  \code{-1 1};
+\item na última linha, \code{Re} e \code{round} limpam as raízes de $x^3-6x^2+11x-6$, que são 1, 2
+  e 3.
+\end{itemize}
+
+Por causa desses restos, uma raiz é real quando \code{abs(Im(z))} é menor que uma tolerância, e
+não quando é igual a 0; é essa a regra do filtro.
 
 Quando só interessa uma raiz real num intervalo, o \code{uniroot} a procura por aproximações
 sucessivas, e serve para qualquer função, não só para polinômios.
 
 \begin{definicao}[\ -- \code{uniroot}]
-\code{uniroot(f, c(a, b))} procura uma raiz da função \code{f} entre \code{a} e \code{b}. A
+\indfun{uniroot}{uniroot}\code{uniroot(f, c(a, b))} procura uma raiz da função \code{f} entre \code{a} e \code{b}. A
 função vai sem parênteses, como no \code{sapply}, e precisa ter sinais opostos em \code{a} e
 \code{b}; senão, o R para com um erro. O resultado traz vários valores com nome, e
 \code{\$root} pega a raiz. O argumento \code{tol} diz a precisão: o padrão é cerca de
@@ -416,6 +447,22 @@ uniroot(f, c(2, 3), tol = 1e-10)$root     # mais precisão
 A saída \code{-1 16} mostra a troca de sinal entre 2 e 3. O \code{\$} (Capítulo 5) pega o
 resultado de nome \code{root}: $r\approx2{,}094541$. Essa raiz é aproximada: com a precisão padrão,
 \code{f(r)} dá cerca de $-0{,}0001$, e não 0. Com \code{tol = 1e-10}, a raiz fica $2{,}094551$.
+
+\begin{erro}
+Um intervalo sem troca de sinal faz o \code{uniroot} parar:
+
+<<c7_uniroot_erro, error=TRUE, titulo="Um intervalo sem troca de sinal">>=
+c(f(3), f(4))                  # os dois valores são positivos
+uniroot(f, c(3, 4))
+uniroot(f, c(2, 3))$root       # entre 2 e 3 há troca de sinal
+@
+
+A mensagem \msg{valores f() nas extremidades não têm sinais opostos} diz que \code{f(3)} e
+\code{f(4)} têm o mesmo sinal: 16 e 51, os dois positivos. Sem troca de sinal, o \code{uniroot}
+não tem garantia de que a curva cruza o zero, e por isso recusa o intervalo. A correção é olhar
+os valores nas pontas antes de chamar o \code{uniroot} e escolher um intervalo em que eles tenham
+sinais opostos, como $[2,3]$, onde está a raiz $2{,}094541$.
+\end{erro}
 
 \subsection{Divisão de polinômios}
 Dividir $p(x)$ por $d(x)$ é achar o quociente $q(x)$ e o resto $r(x)$ com $p=q\cdot d+r$ e o grau
@@ -475,7 +522,26 @@ ordem: \code{q[3], q[2], q[1]}. As raízes de $p$ são 1 e as raízes do quocien
 Na segunda divisão, o quociente \code{0 1} é $x$, e o resto \code{5 1 0 0} é $x+5$: os zeros nas
 posições de grau alto sobram da conta $p-d\cdot q$.
 
+\begin{resumo}
+\rr{\code{break}, \code{next}}{encerra o laço; pula para a próxima volta}{\code{if (k > 7) break}}
+\rr{\code{sapply}}{aplica uma função a cada elemento e junta as respostas num vetor}{\code{sapply(1:1000, eh\_primo)}}
+\rr{\code{which}}{as posições em que um vetor lógico é \code{TRUE}}{\code{which(v > 20)}}
+\rr{\code{prod}}{o produto de todos os elementos}{\code{f <- fatora(360)}\newline\code{prod(f)}}
+\rr{\code{NULL}, \code{is.null}}{o ``nada'' do R (não é o vetor vazio); o teste que o reconhece}{\code{is.null(numeric(0))}}
+\rr{\code{invisible}}{devolve um valor sem mostrá-lo na tela}{\code{invisible(NULL)}}
+\rr{\code{set.seed}, \code{runif}}{fixa a semente do sorteio; sorteia números entre dois limites}{\code{set.seed(1)}\newline\code{floor(runif(10, 1, 7))}}
+\rr{\code{RNGkind}}{o nome do gerador de números aleatórios}{\code{RNGkind()[1]}}
+\rr{\code{polyroot}}{todas as raízes de um polinômio (coeficientes em ordem crescente), como números complexos}{\code{polyroot(c(-1, 0, 0, 0, 1))}}
+\rr{\code{Re}, \code{Im}}{parte real e parte imaginária de um número complexo}{\code{Re(z)[abs(Im(z)) < 1e-9]}}
+\rr{\code{uniroot}}{um zero da função num intervalo com troca de sinal}{\code{uniroot(f, c(2, 3))\$root}}
+\rr{\code{eh\_primo}, \code{crivo}}{funções do guia: testa se o número é primo; todos os primos até \code{n}}{\code{crivo(50)}}
+\rr{\code{fatora}}{função do guia: os fatores primos, em ordem crescente}{\code{fatora(360)}}
+\rr{\code{raizes\_2grau}}{função do guia: as raízes reais de $ax^2+bx+c$}{\code{raizes\_2grau(1, -5, 6)}}
+\rr{\code{divide\_pol}}{função do guia: o quociente da divisão de dois polinômios}{\code{divide\_pol(p, c(-1, 1))}}
+\end{resumo}
+
 \subsection{Exercícios}
+\nivel{1}
 \begin{desafio}
 Escreva \code{divisores(n)}, que devolve os divisores positivos de \code{n} com um filtro em
 \code{1:n} (esperado: \code{divisores(28)} dá \code{1 2 4 7 14 28}). Depois escreva
@@ -483,6 +549,7 @@ Escreva \code{divisores(n)}, que devolve os divisores positivos de \code{n} com 
 \code{sapply} que ela concorda com \code{eh\_primo} para todos os números de 1 a 200.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{primos\_entre(a, b)}, que devolve os primos de \code{a} a \code{b} usando
 \code{sapply} e \code{eh\_primo} (esperado: \code{primos\_entre(90, 110)} dá
@@ -491,12 +558,14 @@ Escreva \code{primos\_entre(a, b)}, que devolve os primos de \code{a} a \code{b}
 113 e 1).
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Com a \code{crivo}, conte com um \code{for} quantos primos há em cada bloco de mil números até
 10\,000 (de 1 a 1000, de 1001 a 2000 etc.) e guarde as contagens num vetor. Esperado:
 \code{168 135 127 120 119 114 117 107 110 112}: os primos ficam mais raros.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Escreva \code{fatora\_texto(n)}, que usa \code{fatora} e devolve a fatoração como texto, com o
 expoente só quando ele passa de 1 (esperado: \code{"2\^{}3 * 3\^{}2 * 5"} para 360, \code{"97"} para
@@ -505,6 +574,7 @@ Depois escreva \code{n\_div(n)}, que dá o número de divisores como o produto d
 (expoente + 1) da fatoração, e confira que \code{n\_div(360)} e \code{length(divisores(360))} dão 24.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{dado(n)}, que devolve \code{n} lançamentos de um dado com \code{runif}. Com
 \code{set.seed(7)}, lance o dado 6000 vezes, conte com \code{sapply} quantas vezes saiu cada
@@ -512,13 +582,16 @@ face (esperado: \code{1019 975 1011 988 1036 971}) e calcule a média dos lança
 cerca de 3,49, perto do valor teórico 3,5).
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Com \code{raizes\_2grau} e dois \code{for}, percorra as equações $x^2+bx+c=0$ com \code{b} e
 \code{c} de $-5$ a 5 e conte quantas têm duas, uma e nenhuma raiz real (esperado: 85, 5 e 31, num
-total de 121). Dica: guarde as contagens num vetor \code{cont <- numeric(3)} e some 1 na posição
+total de 121).
+\par\emph{Dica:} guarde as contagens num vetor \code{cont <- numeric(3)} e some 1 na posição
 \code{length(r) + 1}.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 A equação $2^x=x+3$ tem duas soluções reais. Escreva \code{f <- function(x) 2\^{}x - x - 3}, confira
 os sinais de \code{f} nas pontas dos intervalos $[-4,0]$ e $[0,4]$ e use \code{uniroot} com
@@ -526,6 +599,7 @@ os sinais de \code{f} nas pontas dos intervalos $[-4,0]$ e $[0,4]$ e use \code{u
 quase 0 nas duas.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Escreva \code{resto\_pol(p, d)}, que usa \code{divide\_pol} e \code{mult\_pol} e devolve só o
 resto, com \code{length(d) - 1} coeficientes (esperado: \code{5 1} para $p=x^3+2x+5$ e
@@ -538,6 +612,7 @@ zero (esperado: $-2$ e 1).
 \subsection{Desafios}
 Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
 
+\nivel{3}
 \begin{desafio}[\ -- Conjectura de Goldbach]
 Todo número par maior que 2 parece ser a soma de dois primos. (a) Escreva
 \code{goldbach(n, primos)}, que percorre o vetor \code{primos} com um \code{for} e devolve o par
@@ -547,8 +622,10 @@ pare com \code{break} quando \code{p} passar de $n/2$); se não houver par, devo
 \code{primos <- crivo(10000)}. (b) Com \code{sapply}, confira que todos os números pares de 4 a
 10\,000 (são 4999) têm um par de primos. (c) Ache o número par cujo menor \code{p} é o maior de
 todos (esperado: 7426, com $p=173$) e conte quantos números pares têm $p=3$ (esperado: 1228).
+\par\emph{Dica:} um \code{return} dentro do \code{for} encerra a função no primeiro par achado.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Coprimos ao acaso]
 Dois inteiros sorteados ao acaso são coprimos com probabilidade próxima de $6/\pi^2\approx0{,}6079$.
 (a) Escreva \code{prop\_coprimos(n)}, que sorteia \code{n} pares de inteiros de 1 a 1000 com
@@ -559,8 +636,10 @@ pares e depois os \code{n} segundos). (b) Depois de \code{set.seed(2026)}, chame
 \code{0.65}, \code{0.605} e \code{0.6039}). (c) Mostre a distância de cada estimativa até
 $6/\pi^2$ (esperado: cerca de 0,042, 0,003 e 0,004). Com 100 pares o erro é grande; com mais
 pares ele fica pequeno, mas, por ser sorteio, não diminui a cada passo.
+\par\emph{Dica:} com os dois vetores de sorteios prontos, a função sem nome do \code{sapply} recebe a posição \code{i} e testa o par \code{i}; o \code{mean} de um vetor lógico é a proporção de \code{TRUE}.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Todas as raízes reais]
 (a) Escreva \code{raizes\_reais(p)}, que usa \code{polyroot}, guarda as partes reais das
 raízes com \code{abs(Im(z)) < 1e-8}, ordena-as, confere com \code{avalia\_pol} que todas zeram o
@@ -572,4 +651,5 @@ raízes com 6 casas. Esperado: \code{-1 1} para $x^4-1$, \code{1 2 3} para $x^3-
 $x^2+bx+c$ com \code{b} e \code{c} de $-5$ a 5 e conte em quantas equações
 \code{raizes\_reais} e \code{raizes\_2grau} devolvem quantidades diferentes de raízes (esperado:
 5). Mostre os pares \code{(b, c)} com \code{cat} e explique a diferença.
+\par\emph{Dica:} em (c), atenção à ordem dos coeficientes: a \code{raizes\_2grau} recebe \code{a, b, c}, e o \code{polyroot}, os coeficientes em ordem crescente de grau.
 \end{desafio}

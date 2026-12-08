@@ -40,10 +40,19 @@ Uma \code{function(x) 2*x + 1} escrita direto na chamada é uma \textbf{função
 \end{definicao}
 
 A \code{imagem} calcula \code{f(x)} na grade inteira, tira as repetições com \code{unique}
-(Capítulo 2) e põe em ordem com \code{sort} (Capítulo 1). A primeira saída, \code{0 1 4}, mostra
-que $-2$ e 2 dão a mesma saída, 4: duas entradas podem ter a mesma saída, mas cada entrada tem uma
-só. A segunda usa o \code{abs} do R, e a terceira, uma função sem nome, que leva \code{1:4} em
-\code{3 5 7 9}. Você já passou funções como argumento antes: no \code{sapply} e no \code{uniroot}
+(Capítulo 2) e põe em ordem com \code{sort} (Capítulo 1).
+
+\precisa{4\baselineskip}
+As três chamadas:
+
+\begin{itemize}
+\item a primeira saída, \code{0 1 4}, mostra que $-2$ e 2 dão a mesma saída, 4: duas entradas
+  podem ter a mesma saída, mas cada entrada tem uma só;
+\item a segunda usa o \code{abs} do R;
+\item a terceira usa uma função sem nome, que leva \code{1:4} em \code{3 5 7 9}.
+\end{itemize}
+
+\noindent Você já passou funções como argumento antes: no \code{sapply} e no \code{uniroot}
 (Capítulo 7) e no \code{optimize} (Capítulo 9).
 
 \subsection{Operações e composição}
@@ -81,13 +90,38 @@ for chamada com um \code{x}. A função devolvida guarda o \code{f} e o \code{g}
 \end{tabularx}
 \end{center}
 
-A \code{s} é uma função, por isso se escreve \code{s(2)}: $f(2)+g(2)=3+4=7$. A \code{compor}
-segue a notação: \code{compor(g, f)} é $g\circ f$, que aplica \code{f} \textbf{primeiro}. A saída
-com nomes (um vetor nomeado, como o da \code{simplifica} do Capítulo 4) mostra que a ordem
-importa: em $x=2$, a \code{gof} dá $g(3)=9$, e a \code{fog} dá $f(4)=5$. Como $f$ e $g$ são
-vetorizadas, a \code{gof} também é, e \code{gof(0:3)} dá \code{1 4 9 16}. Também dá para chamar
-a função devolvida sem guardá-la: \code{compor(g, f)(2)} dá os mesmos 9, com os dois pares de
-parênteses em sequência.
+\precisa{4\baselineskip}
+O que o bloco mostra:
+
+\begin{itemize}
+\item a \code{s} é uma função, por isso se escreve \code{s(2)}: $f(2)+g(2)=3+4=7$;
+\item a \code{compor} segue a notação: \code{compor(g, f)} é $g\circ f$, que aplica \code{f}
+  \textbf{primeiro};
+\item a saída com nomes (um vetor nomeado, como o da \code{simplifica} do Capítulo 4) mostra que a
+  ordem importa: em $x=2$, a \code{gof} dá $g(3)=9$, e a \code{fog} dá $f(4)=5$;
+\item como $f$ e $g$ são vetorizadas, a \code{gof} também é, e \code{gof(0:3)} dá
+  \code{1 4 9 16}.
+\end{itemize}
+
+Também dá para chamar a função devolvida sem guardá-la: \code{compor(g, f)(2)} dá os mesmos 9,
+com os dois pares de parênteses em sequência.
+
+\begin{erro}
+Um par de parênteses a mais guarda o \textbf{resultado}, e não a função:
+
+<<c12_parenteses_erro, error=TRUE, titulo="Um número guardado no lugar da função">>=
+dobro <- function(x) 2 * x
+dobro_de_f <- compor(dobro, f)(2)   # o (2) a mais guarda o número 6
+dobro_de_f(5)
+dobro_de_f <- compor(dobro, f)      # sem o (2): guarda a função
+dobro_de_f(5)
+@
+
+A mensagem \msg{não foi possível encontrar a função "dobro\_de\_f"} parece estranha, porque a
+variável existe. Mas ela guarda o número 6, o resultado de \code{compor(dobro, f)(2)}, e o R
+procurou uma \emph{função} com esse nome. A correção é guardar a função, sem o \code{(2)}; aí
+\code{dobro\_de\_f(5)} calcula $2\cdot(5+1)=12$.
+\end{erro}
 
 \subsection{O domínio da composição}
 Para calcular $g(f(x))$, o $x$ precisa estar no domínio de $f$, e a saída $f(x)$ precisa estar no
@@ -212,14 +246,20 @@ exatamente onde $f(x)=v$\\
 \end{tabularx}
 \end{center}
 
-O \code{\$root} pega a raiz no resultado do \code{uniroot} (Capítulo 7). O \code{tol} é a
-tolerância do \code{uniroot}, o erro máximo aceito na raiz: \code{1e-10} (0,0000000001) é bem
-menor que o padrão, então a resposta sai mais exata. Os ajudantes do exemplo são \code{c2f}, que converte Celsius em Fahrenheit, e
-\code{f2c}, a inversa dela, feita pela \code{inversa} com a busca em $[-100, 200]$\,°C. A
-\code{f2c} devolveu 0, 37 e 100\,°C. A \code{finv} é a inversa de $x^3+2x+1$, que não tem fórmula
-fácil, e devolveu $-1$, 0, 1 e 2. A última linha confere que \code{f(finv(y))} volta para
-\code{y}. A comparação usa uma tolerância, nunca \code{==}: a resposta do \code{uniroot} é
-aproximada.
+\precisa{4\baselineskip}
+O que o bloco mostra:
+
+\begin{itemize}
+\item o \code{\$root} pega a raiz no resultado do \code{uniroot} (Capítulo 7);
+\item o \code{tol} é a tolerância do \code{uniroot}, o erro máximo aceito na raiz:
+  \code{1e-10} (isto é, $10^{-10}$) é bem menor que o padrão, então a resposta sai mais exata;
+\item a \code{c2f} converte Celsius em Fahrenheit, e a \code{f2c}, a inversa dela feita pela
+  \code{inversa} com a busca em $[-100, 200]$\,°C, devolveu 0, 37 e 100\,°C;
+\item a \code{finv} é a inversa de $x^3+2x+1$, que não tem fórmula fácil, e devolveu $-1$, 0, 1
+  e 2;
+\item a última linha confere que \code{f(finv(y))} volta para \code{y}, com uma tolerância e
+  nunca com \code{==}, porque a resposta do \code{uniroot} é aproximada.
+\end{itemize}
 
 \subsubsection{Por que o intervalo precisa de troca de sinal}
 O \code{uniroot} só tem garantia de achar um zero se a função muda de sinal entre as pontas: se
@@ -234,8 +274,7 @@ inversa(f, 0, 3)(4)
 @
 
 \noindent Em $[-3,3]$, as duas pontas dão \code{5}, positivas; o \code{uniroot} pararia com o
-erro \emph{f() values at end points not of opposite sign} (``os valores nas pontas não têm sinais
-opostos''). E nem há uma inversa ali: o $y=4$ vem de $x=-2$ e de $x=2$. Em $[0,3]$, onde $x^2$ só
+erro de pontas sem sinais opostos (o da caixa ``Quando dá erro'' do Capítulo 7). E nem há uma inversa ali: o $y=4$ vem de $x=-2$ e de $x=2$. Em $[0,3]$, onde $x^2$ só
 cresce, as pontas dão \code{-4} e \code{5}, e a inversa existe: é a raiz quadrada, e
 \code{inversa(f, 0, 3)(4)} dá 2.
 
@@ -243,22 +282,7 @@ No gráfico, a inversa é uma \textbf{reflexão}: se $(a;\,b)$ está no gráfico
 $(b;\,a)$ está no de $f^{-1}$, e o gráfico da inversa é o espelho do de $f$ na reta $y=x$. Como a
 \code{inversa} devolve uma função vetorizada, ela vai direto para o \code{curve}.
 
-<<c12_reflexao, fig.height=2.8, fig.width=2.8, out.width="26%", fig.show="hold", titulo="A inversa como reflexão em y = x">>=
-lninv <- inversa(exp, -5, 2)                      # inversa de e^x, pelo uniroot
-curve(exp(x), -2.5, 1.2, xlim = c(-2.5, 2.5), ylim = c(-2.5, 2.5), asp = 1,
-      lwd = 2, col = "#2F5D50", xlab = "x", ylab = "y")
-curve(lninv(x), 0.05, 2.5, add = TRUE, lwd = 2, col = "#A4512B")
-abline(0, 1, lty = 2, col = "gray50")             # a reta y = x
-abline(h = 0, v = 0, col = "gray85")
-points(c(0, 1), c(1, 0), pch = 19)                # (0, 1) e o reflexo (1, 0)
-all(abs(lninv(c(0.5, 1, 2)) - log(c(0.5, 1, 2))) < 1e-8)
-@
-
-O ajudante \code{lninv} é a inversa de $e^x$ (o \code{exp}), com a busca em $[-5,2]$; por isso
-ele responde aos $y$ entre $e^{-5}\approx0{,}0067$ e $e^2\approx7{,}39$, e o segundo
-\code{curve} vai de 0,05 a 2,5. O \code{curve(expressão, de, até)} é o do Capítulo 8, e
-\code{xlim}, \code{ylim}, \code{lwd}, \code{col}, \code{lty} e \code{pch} são os do Capítulo 9.
-Três detalhes são novos:
+Três detalhes do bloco seguinte são novos:
 
 \begin{center}\small
 \begin{tabularx}{\linewidth}{l X}
@@ -273,9 +297,48 @@ $y=x$\\
 \end{tabularx}
 \end{center}
 
+<<c12_reflexao, fig.height=2.6, out.width="0.45\\linewidth", fig.show="hold", titulo="A inversa como reflexão em y = x">>=
+lninv <- inversa(exp, -5, 2)                      # inversa de e^x, pelo uniroot
+curve(exp(x), -2.5, 1.2, xlim = c(-2.5, 2.5), ylim = c(-2.5, 2.5), asp = 1,
+      lwd = 2, col = "#2F5D50", xlab = "x", ylab = "y")
+curve(lninv(x), 0.05, 2.5, add = TRUE, lwd = 2, col = "#A4512B")
+abline(0, 1, lty = 2, col = "gray50")             # a reta y = x
+abline(h = 0, v = 0, col = "gray85")
+points(c(0, 1), c(1, 0), pch = 19, col = "black") # (0, 1) e o reflexo (1, 0)
+all(abs(lninv(c(0.5, 1, 2)) - log(c(0.5, 1, 2))) < 1e-8)
+@
+
+O ajudante \code{lninv} é a inversa de $e^x$ (o \code{exp}), com a busca em $[-5,2]$; por isso
+ele responde aos $y$ entre $e^{-5}\approx0{,}0067$ e $e^2\approx7{,}39$, e o segundo
+\code{curve} vai de 0,05 a 2,5. O \code{curve(expressão, de, até)} é o do Capítulo 8, e
+\code{xlim}, \code{ylim}, \code{lwd}, \code{col}, \code{lty} e \code{pch} são os do Capítulo 9.
+
 Os dois pontos pretos são $(0;\,1)$, na curva de $e^x$, e o reflexo $(1;\,0)$, na da inversa. A
 saída \code{TRUE} confirma que a inversa numérica de $e^x$ coincide com \code{log}, o logaritmo
 natural.
+
+\subsubsection{Reduce e inversa no mesmo problema}
+\begin{exemplo}[\ -- o custo de uma compra no exterior]
+Um produto custa $p$ dólares. Para saber o custo em reais, converte-se pela cotação (R\$ 5,40),
+soma-se o frete (R\$ 25) e aplica-se o imposto (60\%). Quanto custam produtos de 10, 50 e 100
+dólares? E até quantos dólares dá para comprar com R\$ 500?
+
+<<c12_compra, titulo="Um pipeline com Reduce e a inversa()">>=
+para_real   <- function(p) p * 5.4      # cotação do dólar
+com_frete   <- function(p) p + 25       # frete fixo
+com_imposto <- function(p) p * 1.6      # imposto de 60%
+custo <- Reduce(compor, c(com_imposto, com_frete, para_real))
+custo(c(10, 50, 100))
+orcamento <- inversa(custo, 0, 1000)
+orcamento(500)                          # dólares que cabem em R$ 500
+custo(orcamento(500))                   # conferência
+@
+
+O \code{Reduce} junta as três etapas na ordem da compra: a última do \code{c(...)},
+\code{para\_real}, é a primeira a agir. Os três produtos custam R\$ 126,40, R\$ 472 e R\$ 904. A
+\code{inversa} faz o caminho de volta: com R\$ 500, dá para comprar até cerca de 53,24 dólares, e
+a conferência devolve os R\$ 500.
+\end{exemplo}
 
 \subsection{Catálogo de funções com curve}
 Cada família do catálogo tem uma forma característica, e o \code{curve} desenha qualquer uma com
@@ -305,7 +368,7 @@ em uma centena de pontos entre a segunda e a terceira posição (o começo e o f
 
 Agora, os doze painéis:
 
-<<c12_catalogo, fig.height=3.4, fig.width=7, fig.show="hold", titulo="O catálogo em doze painéis">>=
+<<c12_catalogo, fig.height=3.0, out.width="\\linewidth", fig.show="hold", titulo="O catálogo em doze painéis">>=
 op <- par(mfrow = c(3, 4), mar = c(2.2, 2.2, 1.6, 0.6))
 painel(function(x) 2*x-1, -3, 3, "afim"); painel(function(x) x^2, -3, 3, "quadrática")
 painel(function(x) x^3, -3, 3, "cúbica");   painel(sqrt, 0, 9, "raiz quadrada")
@@ -320,14 +383,23 @@ painel(sigmoide, -6, 6, "sigmoide"); painel(relu, -3, 3, "ReLU")
 par(op)
 @
 
-O \code{par(mfrow = c(3, 4))} divide a figura em 3 linhas e 4 colunas, preenchidas linha a linha;
-o \code{mar} encolhe as margens, e o par \code{op <- par(...)} e \code{par(op)} guarda e
-restaura as configurações (Capítulo 9). O ponto e vírgula (Capítulo 1) põe dois painéis numa
-linha. A raiz cúbica usa a \code{raiz(x, n)} do Capítulo 5, que calcula a raiz n-ésima e aceita
-$x<0$ quando o índice é ímpar. Os intervalos respeitam o domínio: \code{sqrt} começa em 0, \code{log} em 0,05 (porque
-\code{log(0)} dá \code{-Inf}), e a $1/x$ é desenhada em dois ramos, com \code{add = TRUE} no
-segundo, deixando de fora o zero, onde ela não existe. As três últimas, gaussiana (o sino),
-sigmoide (o ``S'') e ReLU (a rampa), são as ``estrelas'' da Ciência de Dados.
+\precisa{4\baselineskip}
+Como o bloco monta o painel:
+
+\begin{itemize}
+\item o \code{par(mfrow = c(3, 4))} divide a figura em 3 linhas e 4 colunas, preenchidas linha a
+  linha; o \code{mar} encolhe as margens, e o par \code{op <- par(...)} e \code{par(op)} guarda e
+  restaura as configurações (Capítulo 9);
+\item o ponto e vírgula (Capítulo 1) põe dois painéis numa linha;
+\item a raiz cúbica usa a \code{raiz(x, n)} do Capítulo 5, que calcula a raiz n-ésima e aceita
+  $x<0$ quando o índice é ímpar;
+\item os intervalos respeitam o domínio: \code{sqrt} começa em 0, \code{log} em 0,05 (porque
+  \code{log(0)} dá \code{-Inf}), e a $1/x$ é desenhada em dois ramos, com \code{add = TRUE} no
+  segundo, deixando de fora o zero, onde ela não existe.
+\end{itemize}
+
+As três últimas funções do painel, gaussiana (o sino), sigmoide (o ``S'') e ReLU (a rampa), são as ``estrelas'' da
+Ciência de Dados.
 
 \begin{center}\small
 \begin{tabularx}{\linewidth}{l l X}
@@ -362,11 +434,21 @@ t2 <- inversa(function(t) 1.01^t, 0, 200)        # o mesmo, pela inversa
 t2(2)
 @
 
-A primeira linha mostra $e=2{,}718282$ e confirma que o \code{log} desfaz o \code{exp}:
-\code{log(exp(1))} dá 1. A segunda dá 6 (o expoente de $10^6$) e 3 (porque $2^3=8$). A terceira usa o
-\code{all.equal} (Capítulo 3) para conferir que o logaritmo transforma produto em soma. Por isso
-ele responde ``quanto tempo'' num crescimento exponencial: a 1\% ao mês, um valor é multiplicado
-por $1{,}01^t$ em $t$ meses, e dobra quando $t=\log 2/\log 1{,}01$, ou seja, em 69,66 meses. O
+\precisa{4\baselineskip}
+A saída, linha a linha:
+
+\begin{enumerate}
+\item a 1ª linha mostra $e=2{,}718282$ e confirma que o \code{log} desfaz o \code{exp}:
+  \code{log(exp(1))} dá 1;
+\item a 2ª dá 6 (o expoente de $10^6$) e 3 (porque $2^3=8$);
+\item a 3ª usa o \code{all.equal} (Capítulo 3) para conferir que o logaritmo transforma produto
+  em soma.
+\end{enumerate}
+
+Como o logaritmo de uma potência é o expoente vezes o logaritmo da base ($\log x^t=t\log x$), ele
+traz o expoente para fora da conta, e é assim que responde ``quanto tempo'' num crescimento
+exponencial: a 1\% ao mês, um valor é multiplicado por $1{,}01^t$ em $t$ meses, e dobra quando
+$t=\log 2/\log 1{,}01$, ou seja, em 69,66 meses. O
 ajudante \code{t2} faz a mesma pergunta pela \code{inversa}: é a inversa de $t\mapsto1{,}01^t$,
 com a busca de 0 a 200 meses, e \code{t2(2)} chega ao mesmo número.
 
@@ -396,7 +478,7 @@ transformações mais usadas são:
 expressão diferente. Com \code{par(mfrow = c(2, 3))}, a função e as cinco transformações ficam
 lado a lado, em 2 linhas e 3 colunas, cada uma com um título que diz o que mudou.
 
-<<c12_transf, fig.height=3.1, fig.width=7, fig.show="hold", titulo="Transformações de f(x) = √x - 1">>=
+<<c12_transf, fig.height=3.0, out.width="\\linewidth", fig.show="hold", titulo="Transformações de f(x) = √x - 1">>=
 f <- function(x) sqrt(x) - 1
 op <- par(mfrow = c(2, 3), mar = c(3, 3, 2, 1))
 curve(f(x),      0, 4, lwd = 2, col = "#2F5D50", main = "f(x)", ylab = "")
@@ -418,7 +500,20 @@ O deslocamento horizontal é ``ao contrário'': em $f(x-2)$ o gráfico vai para 
 porque o ponto que estava em $x=0$ aparece onde $x-2=0$, isto é, em $x=2$.
 \end{atento}
 
+\begin{resumo}
+\rr{função como argumento}{uma função, sem parênteses, passada para outra}{\code{imagem(quadrado, -2:2)}}
+\rr{função sem nome}{uma \code{function(x) ...} escrita direto na chamada}{\code{imagem(function(x) 2*x + 1,}\newline\code{\ \ 1:4)}}
+\rr{função que devolve função}{o corpo é outra \code{function}, que guarda o que recebeu}{\code{s <- soma\_f(f, g)}}
+\rr{\code{compor}}{função do guia: devolve $g\circ f$, que aplica \code{f} primeiro}{\code{gof <- compor(g, f)}}
+\rr{\code{Reduce} com \code{compor}}{compõe várias funções, postas num \code{c(...)}, que aqui forma uma lista; a última da sequência é a primeira aplicada}{\code{Reduce(compor, c(h, g, f))}}
+\rr{\code{inversa}}{função do guia: a inversa numérica, com o \code{uniroot} buscando em $[a,b]$}{\code{inversa(c2f, -100, 200)}}
+\rr{\code{curve(f, a, b)}}{o \code{curve} com o nome de uma função ou com uma expressão em \code{x}}{\code{curve(1/x, -5, -0.2)}}
+\rr{\code{asp = 1}}{no gráfico, a mesma escala nos dois eixos}{\code{curve(exp(x), -2.5, 1.2,}\newline\code{\ \ asp = 1)}}
+\rr{\code{add = TRUE}}{no \code{curve}, desenha por cima do gráfico aberto}{\code{curve(1/x, 0.2, 5,}\newline\code{\ \ add = TRUE, lwd = 2,}\newline\code{\ \ col = "\#2F5D50")}}
+\end{resumo}
+
 \subsection{Exercícios}
+\nivel{1}
 \begin{desafio}
 Escreva \code{duas\_vezes(f)}, que devolve a função $f(f(x))$, e \code{imagem(f, x)}, que devolve
 as saídas de \code{f} na grade \code{x}, em ordem e sem repetição. Esperado:
@@ -426,12 +521,14 @@ as saídas de \code{f} na grade \code{x}, em ordem e sem repetição. Esperado:
 \code{imagem(function(x) x \%\% 3, 0:10)} dá \code{0 1 2}.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{prod\_f(f, g)} e \code{quoc\_f(f, g)}, que devolvem as funções $f\cdot g$ e $f/g$.
 A do quociente devolve \code{NaN} onde $g(x)=0$ (use \code{ifelse}). Com $f(x)=x^2$ e $g(x)=x-3$,
 em \code{x <- 1:3}, o esperado é \code{-2 -4 0} e \code{-0.5 -4 NaN}.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Escreva \code{comutam(f, g, x)}, que devolve \code{TRUE} se $f\circ g$ e $g\circ f$ (feitas com a
 \code{compor}) dão o mesmo resultado em toda a grade \code{x}, a menos de \code{1e-12}. Teste em
@@ -439,6 +536,7 @@ Escreva \code{comutam(f, g, x)}, que devolve \code{TRUE} se $f\circ g$ e $g\circ
 $2x$ e $x/2$ (\code{TRUE}).
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{dominio\_grade(f, x)}, que devolve os \code{x} em que \code{f(x)} não é \code{NaN}
 nem infinito. Use-a com a \code{compor} em \code{-5:5}: (a) $\sqrt{x+3}$, com a
@@ -446,6 +544,7 @@ nem infinito. Use-a com a \code{compor} em \code{-5:5}: (a) $\sqrt{x+3}$, com a
 (c) $\sqrt{4-x^2}$ (esperado: de $-2$ a 2).
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Monte com \code{Reduce} e \code{compor} um \emph{pipeline} que soma 1, aplica \code{log10} e
 arredonda com 2 casas, nessa ordem. Esperado: \code{c(0, 9, 99, 999)} vira \code{0 1 2 3}, e
@@ -453,6 +552,7 @@ arredonda com 2 casas, nessa ordem. Esperado: \code{c(0, 9, 99, 999)} vira \code
 arredonda'' e mostre o que acontece com o 0.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Com a \code{inversa}, crie a inversa de $f(x)=x^5+x$ em $[-3,3]$. (a) Calcule
 \code{finv(c(-2, 0, 2, 34))} (esperado: \code{-1 0 1 2}). (b) Confira, com uma tolerância, que
@@ -461,6 +561,7 @@ por que \code{finv(300)} daria erro e corrija o intervalo para que funcione (dic
 $f(4)=1028$).
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Desenhe no mesmo gráfico, com \code{asp = 1}, $f(x)=x^3$ em $[-1{,}3;\ 1{,}3]$, a sua inversa
 numérica (feita com a \code{inversa}) em $[-2,2]$ e a reta $y=x$, com legenda. Confira que a
@@ -468,6 +569,7 @@ inversa numérica coincide com \code{raiz(y, 3)} (Capítulo 5) em \code{y <- seq
 a menos de \code{1e-8}.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{transforma(f, h, k)}, que devolve a função $f(x-h)+k$. Com
 \code{par(mfrow = c(1, 2))}, desenhe $x^2$ e \code{transforma(f, 3, -4)} em $[-2,6]$ e, no segundo
@@ -480,6 +582,7 @@ Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultad
 Estes são os últimos desafios do Volume 1; os desafios de revisão do Apêndice A juntam os temas
 dos Capítulos 1 a 8.
 
+\nivel{3}
 \begin{desafio}[\ -- Detetive de funções]
 Escreva \code{ficha(f, x)}, que recebe uma função e uma grade simétrica \code{x} (sem o zero) e
 devolve um texto como \code{"par, nem crescente nem decrescente"}: (a) a simetria é
@@ -493,8 +596,10 @@ aviso sobre o \code{Reduce}) e use \code{sapply(fs, ficha, x = x)}, em que o \co
 grade ao argumento \code{x} da \code{ficha}. Confira cada resposta com o gráfico (cuidado com a $1/x$: a grade
 salta o zero). (e) Desenhe as seis funções com \code{par(mfrow = c(2, 3))}, cada uma com a sua
 ficha como título (\code{main}), e restaure o \code{par}.
+\par\emph{Dica:} a simetria se testa comparando $f(-x)$ com $f(x)$ e com $-f(x)$, e a monotonia, pelo sinal de \code{diff(f(x))}.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Quanto tempo até a meta?]
 Um capital $C$ aplicado a juros compostos de taxa $i$ ao mês vale $C(1+i)^t$ depois de $t$ meses.
 (a) Escreva \code{montante(C, i)}, que devolve a função de $t$. (b) Escreva
@@ -504,8 +609,10 @@ R\$ 1\,500, R\$ 2\,000 e R\$ 3\,000 e confira com $\log(M/C)/\log(1+i)$. (d) Com
 monte a tabela do tempo para dobrar o capital nas taxas $0{,}5\%$, $1\%$, $1{,}5\%$ e $2\%$
 (esperado para 1\%: cerca de 69,66 meses). (e) Desenhe o montante de 0 a 120 meses, com
 \code{abline(h = 2000, lty = 2)} e um ponto no instante em que ele dobra.
+\par\emph{Dica:} \code{montante} e \code{tempo\_para} devolvem funções, por isso a chamada que calcula um valor tem dois pares de parênteses: um cria a função e o outro a usa.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Uma rede neural de brinquedo]
 Uma rede neural é uma composição de camadas. (a) Escreva \code{camada(a, b)}, que devolve a
 função $\mathrm{ReLU}(ax+b)$, com a \code{relu} vetorizada por \code{ifelse}. (b) Com
@@ -515,5 +622,6 @@ função $\mathrm{ReLU}(ax+b)$, com a \code{relu} vetorizada por \code{ifelse}. 
 $x=2$. (d) Desenhe a rede em $[-1,3]$ com \code{curve} e uma linha em $y=0{,}7$. (e) Com
 \code{uniroot}, ache o $x$ entre 1 e 2 em que a rede vale $0{,}7$ (esperado: cerca de 1,576).
 (f) Troque a ordem das camadas no \code{Reduce} e mostre que a rede muda.
+\par\emph{Dica:} a \code{compor(g, f)} aplica primeiro a \code{f}; por isso, no vetor entregue ao \code{Reduce}, a última função é a primeira camada a agir.
 \end{desafio}
 

@@ -60,7 +60,7 @@ def titulo_solto(doc, paginas):
 
 
 def grafico_separado(doc, paginas):
-    """Página termina em código (Fira Mono) e a seguinte começa pelo gráfico (texto pequeno de eixo)."""
+    """Página termina em código (JetBrains Mono) e a seguinte começa pelo gráfico (texto pequeno de eixo)."""
     for i in paginas:
         if i == 0:
             continue
@@ -69,10 +69,14 @@ def grafico_separado(doc, paginas):
         a = linhas_da_pagina(doc[i - 1], teto=772)
         b = linhas_da_pagina(doc[i], teto=772)
         if a and b and "Mono" in a[-1][3] and b[0][4] < 8.5 and "Mono" not in b[0][3] \
+                and not b[0][3].startswith("CM") \
                 and not b[0][2].replace(" ", "").isupper() \
-                and not b[0][2].split("–")[0].replace(" ", "").isupper():
+                and not b[0][2].split("–")[0].replace(" ", "").isupper() \
+                and "(continuação)" not in b[0][2]:
             # a 2ª condição ignora o rótulo de caixa ("DEFINIÇÃO – função", "EXERCÍCIO 6.11 – ..."),
-            # que também é pequeno e não é gráfico
+            # que também é pequeno e não é gráfico; a 3ª ignora fórmulas no topo da página (fontes
+            # matemáticas CM*, como os números de uma fração), que os gráficos nunca usam; a 4ª, o
+            # rótulo da continuação de uma caixa ("O QUE VOCÊ APRENDEU (continuação)")
             yield f"layout: p.{i}->p.{i + 1}: gráfico separado do código que o gera ({b[0][2][:30]!r})"
 
 

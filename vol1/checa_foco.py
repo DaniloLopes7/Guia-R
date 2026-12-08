@@ -13,7 +13,8 @@ Erro quando:
     legítimo da palavra; regra do AGENTS.md §5.1);
   - uma linha de bloco de código passa de 92 caracteres;
   - um bloco com código visível não tem a opção `titulo`, ou usa `eval=FALSE`
-    (regras globais do guia).
+    (regras globais do guia);
+  - um \\msg{} (trecho literal de mensagem de erro do R) aparece fora de uma caixa erro.
 """
 import re
 import sys
@@ -53,6 +54,12 @@ def checa_arquivo(nome, f, exige_codigo):
             problemas.append(f"foco: {nome}:{ln}: bloco {c['label']} usa eval=FALSE")
         if c["include"] and c["echo"] and not c["titulo"]:
             problemas.append(f"foco: {nome}:{ln}: bloco {c['label']} sem a opção titulo")
+    # 5. \msg{} (trecho literal de mensagem de erro do R) só dentro das caixas erro
+    dentro = [(m.start(), m.end()) for m in
+              re.finditer(r"\\begin\{erro\}.*?\\end\{erro\}", f.texto, re.S)]
+    for m in re.finditer(r"\\msg\{", f.texto):
+        if not any(a <= m.start() < b for a, b in dentro):
+            problemas.append(f"foco: {nome}:{linha(f.texto, m.start())}: \\msg{{}} fora de uma caixa erro")
     return problemas
 
 

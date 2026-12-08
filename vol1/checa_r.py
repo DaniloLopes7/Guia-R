@@ -4,7 +4,9 @@
 Uso: python3 checa_r.py [N|A]    (sem argumento = volume todo)
 
 Erro quando:
-  - uma saída traz Error/Erro;
+  - uma saída traz Error/Erro num bloco cujo rótulo não termina em `_erro` (só as caixas
+    "Quando dá erro" mostram erros, com error=TRUE), ou um bloco `_erro` não mostra erro nenhum
+    ou termina no erro, sem código nem saída depois do último erro (a correção);
   - uma saída traz Warning/Aviso num bloco que não está em AVISOS_ESPERADOS;
   - um bloco usa runif/sample (e afins) sem set.seed antes, no mesmo arquivo (capítulo ou respostas).
 Aviso (não conta como problema, é para revisão humana): `==` entre números com casa decimal.
@@ -31,6 +33,8 @@ RE_IGUAL_DEC = re.compile(r"==")
 RE_DEC = re.compile(r"(?<![\w.])\d+\.\d+")
 RE_ERRO = re.compile(r"(?:\\#\\#|##)\s*(?:Error|Erro)\b")
 RE_AVISO = re.compile(r"(?:\\#\\#|##)\s*(?:Warning|Aviso)\b")
+# a mensagem de erro do knitr vem pintada com errorcolor (dentro ou fora do alltt)
+RE_ERRO_KNITR = re.compile(r"\\color\{errorcolor\}")
 # o \def do bloco do knitr vem colado em \begin{knitrout} (o pos_tex.py pode mexer no \cbmodo);
 # o do verbatim de codecard escrito no .Rnw não
 RE_TITULO = re.compile(r"\\def\\cbtitle\{(.*?)\}\\def\\cbmodo\{[^\n]*?\}\s*(?=\\begin\{knitrout\})")
@@ -88,9 +92,22 @@ def main():
             if cap is not None and capitulo_do_arquivo(nome) != cap:
                 continue
             onde = f"{nome}:{linha(f.texto, c['off'])}"
-            for sec in re.findall(r"\\begin\{alltt\}(.*?)\\end\{alltt\}", saida, re.S):
-                if RE_ERRO.search(sec):
-                    problemas.append(f"r: {onde}: bloco {c['label']} tem saída com Error/Erro")
+            secs = re.findall(r"\\begin\{alltt\}(.*?)\\end\{alltt\}", saida, re.S)
+            tem_erro = bool(RE_ERRO_KNITR.search(saida)) or any(RE_ERRO.search(s) for s in secs)
+            if c["label"].endswith("_erro"):
+                if not tem_erro:
+                    problemas.append(f"r: {onde}: bloco {c['label']} (caixa de erro) não mostra erro nenhum")
+                else:
+                    # depois do último erro tem de vir a correção: código ou saída
+                    bloco = saida.split("\\end{knitrout}")[0]
+                    ult = list(RE_ERRO_KNITR.finditer(bloco))
+                    resto = bloco[bloco.find("\n", ult[-1].end()) + 1:] if ult else ""
+                    if ult and not re.search(r"\\hl[a-z]+\{|\\color\{ghOut\}", resto):
+                        problemas.append(f"r: {onde}: bloco {c['label']} (caixa de erro) termina no "
+                                         f"erro: falta a correção executada depois dele")
+            elif tem_erro:
+                problemas.append(f"r: {onde}: bloco {c['label']} tem saída com Error/Erro")
+            for sec in secs:
                 if RE_AVISO.search(sec) and c["label"] not in AVISOS_ESPERADOS:
                     problemas.append(f"r: {onde}: bloco {c['label']} tem saída com Warning/Aviso (não esperado)")
     # sorteios sem set.seed antes, no mesmo arquivo

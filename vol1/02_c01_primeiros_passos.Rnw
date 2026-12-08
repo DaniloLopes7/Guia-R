@@ -95,8 +95,8 @@ Na divisão de 17 por 5, o \textbf{quociente} é 3 e o \textbf{resto} é 2, porq
 R tem um operador para cada um:
 
 \begin{definicao}[\ -- \code{\%/\%} e \code{\%\%}]
-\code{a \%/\% b} dá o \textbf{quociente inteiro} da divisão de \code{a} por \code{b}: quantas vezes
-\code{b} cabe inteiro em \code{a}. \code{a \%\% b} dá o \textbf{resto}: o que sobra depois disso.
+\indfun{divint}{\%/\%}\code{a \%/\% b} dá o \textbf{quociente inteiro} da divisão de \code{a} por \code{b}: quantas vezes
+\code{b} cabe inteiro em \code{a}. \indfun{resto}{\%\%}\code{a \%\% b} dá o \textbf{resto}: o que sobra depois disso.
 Os dois andam juntos: \code{b * (a \%/\% b) + a \%\% b} devolve \code{a}.
 \end{definicao}
 
@@ -118,7 +118,7 @@ muito comuns:
 125 %/% 60       # ... e são 2 horas cheias
 @
 
-O sinal \code{==} pergunta ``é igual?'' e responde \code{TRUE} (verdadeiro) ou \code{FALSE}
+O sinal \code{==} pergunta ``é igual?'' e responde \indfun{TRUE}{TRUE}\code{TRUE} (verdadeiro) ou \indfun{FALSE}{FALSE}\code{FALSE}
 (falso). O R calcula o resto primeiro e só depois compara: em \code{10 \%\% 2 == 0}, ele faz
 \code{10 \%\% 2}, que dá 0, e então pergunta se 0 é igual a 0. As comparações voltam na seção
 ``Comparações e valores lógicos''.
@@ -136,7 +136,7 @@ função \code{mdc}, que calcula o MDC pelo algoritmo de Euclides.
 A raiz quadrada tem função própria; as outras raízes são escritas como potências.
 
 \begin{definicao}[\ -- \code{sqrt} e potência fracionária]
-\code{sqrt(x)} (de \emph{square root}, ``raiz quadrada'') devolve a raiz quadrada de \code{x}.
+\indfun{sqrt}{sqrt}\code{sqrt(x)} (de \emph{square root}, ``raiz quadrada'') devolve a raiz quadrada de \code{x}.
 Para a raiz de índice $n$, escreva \code{x\^{}(1/n)}, com o expoente entre parênteses: a raiz
 cúbica de 27 é \code{27\^{}(1/3)}.
 \end{definicao}
@@ -155,16 +155,16 @@ e o R calcula $27^1/3=9$, como mostra a terceira saída. Já \code{2\^{}0.5} dá
 raiz quadrada de 2 tem infinitas casas, e o R mostra as primeiras.
 
 \begin{observacao}
-\code{NaN} significa \emph{Not a Number} (``não é um número''): o resultado não existe nos reais.
+\indfun{NaN}{NaN}\code{NaN} significa \emph{Not a Number} (``não é um número''): o resultado não existe nos reais.
 Antes dele, o R mostra um \textbf{aviso}, a linha
 \code{\#\# Warning in sqrt(-4): NaNs produzidos}. Um aviso não interrompe a execução: os comandos
 seguintes continuam rodando. Já um \textbf{erro} (\emph{Error}) para tudo.
 \end{observacao}
 
 \begin{definicao}[\ -- \code{exp} e \code{log}]
-\code{exp(x)} calcula $e^x$, em que $e\approx2{,}718282$. \code{log(x)} é o logaritmo natural
+\indfun{exp}{exp}\code{exp(x)} calcula $e^x$, em que $e\approx2{,}718282$. \indfun{log}{log}\code{log(x)} é o logaritmo natural
 de \code{x}: o expoente a que se eleva $e$ para obter \code{x}. Para outra base, use
-\code{log(x, base = b)}; \code{log10(x)} e \code{log2(x)} são atalhos para as bases 10 e 2.
+\code{log(x, base = b)}; \indfun{log10}{log10}\code{log10(x)} e \indfun{log2}{log2}\code{log2(x)} são atalhos para as bases 10 e 2.
 \end{definicao}
 
 <<c1_explog, titulo="Exponencial e logaritmos">>=
@@ -195,14 +195,14 @@ tempo todo:
 \begin{tabularx}{\linewidth}{l X l l}
 \toprule
 \bfseries Função & \bfseries O que faz & \bfseries Exemplo & \bfseries Resultado\\\midrule
-\code{abs(x)} & valor absoluto (módulo): tira o sinal de menos & \code{abs(-7.5)} & \code{7.5}\\
-\code{round(x, n)} & arredonda \code{x} para \code{n} casas decimais; sem \code{n}, para inteiro &
+\indfun{abs}{abs}\code{abs(x)} & valor absoluto (módulo): tira o sinal de menos & \code{abs(-7.5)} & \code{7.5}\\
+\indfun{round}{round}\code{round(x, n)} & arredonda \code{x} para \code{n} casas decimais; sem \code{n}, para inteiro &
   \code{round(3.14159, 2)} & \code{3.14}\\
-\code{ceiling(x)} & arredonda para cima (``teto'') & \code{ceiling(4.1)} & \code{5}\\
-\code{floor(x)} & arredonda para baixo (``piso'') & \code{floor(4.9)} & \code{4}\\
-\code{trunc(x)} & corta as casas decimais & \code{trunc(-4.7)} & \code{-4}\\
-\code{factorial(n)} & fatorial: $n\cdot(n-1)\cdots2\cdot1$ & \code{factorial(5)} & \code{120}\\
-\code{pi} & a constante $\pi$ (não é função: vai sem parênteses) & \code{pi} & \code{3.141593}\\
+\indfun{ceiling}{ceiling}\code{ceiling(x)} & arredonda para cima (``teto'') & \code{ceiling(4.1)} & \code{5}\\
+\indfun{floor}{floor}\code{floor(x)} & arredonda para baixo (``piso'') & \code{floor(4.9)} & \code{4}\\
+\indfun{trunc}{trunc}\code{trunc(x)} & corta as casas decimais & \code{trunc(-4.7)} & \code{-4}\\
+\indfun{factorial}{factorial}\code{factorial(n)} & fatorial: $n\cdot(n-1)\cdots2\cdot1$ & \code{factorial(5)} & \code{120}\\
+\indfun{pi}{pi}\code{pi} & a constante $\pi$ (não é função: vai sem parênteses) & \code{pi} & \code{3.141593}\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -260,9 +260,26 @@ Nomes não podem começar com número nem ter espaços; use \code{\_} para separ
 \code{preco\_final}.
 \end{atento}
 
+\begin{erro}
+Um nome digitado com uma letra diferente é o erro mais comum de quem começa:
+
+<<c1_nome_erro, error=TRUE, titulo="Um nome que o R não conhece">>=
+nota_final <- 8.5
+Nota_final + 1          # N maiúsculo: para o R, é outro nome
+nota_final + 1          # o nome exato, como foi criado
+@
+
+A mensagem \msg{objeto 'Nota\_final' não encontrado} diz que não existe nenhuma variável com
+esse nome. O trecho \msg{Error in eval(expr, envir, enclos)} só indica que o erro aconteceu na
+própria linha digitada (no console do RStudio, a mesma mensagem começa com \msg{Erro:}). A causa é
+o \code{N} maiúsculo: a variável criada foi \code{nota\_final}. Corrigido o nome, a conta dá
+\code{9.5}. Quando aparecer ``não encontrado'', confira letra por letra, inclusive maiúsculas e
+\code{\_}, e se a linha que cria a variável já foi executada.
+\end{erro}
+
 \subsection{Vetores}
 \begin{definicao}[\ -- vetor e \code{c}]
-Um \textbf{vetor} guarda vários valores em sequência. Ele é criado com \code{c()} (de
+Um \textbf{vetor} guarda vários valores em sequência. Ele é criado com \indfun{c}{c}\code{c()} (de
 ``combinar''), que junta os valores separados por vírgula: \code{c(7.5, 6.0, 9.2)}. As operações
 com um vetor agem em \textbf{todos os elementos de uma vez}. Essa propriedade se chama
 \textbf{vetorização}: dizemos que a operação (ou a função) é \textbf{vetorizada} quando aceita um
@@ -284,8 +301,8 @@ segunda nota, 6 mais 1, aparece como \code{7.0}, e não como \code{7}. As duas �
 \code{:} e com \code{seq}:
 
 \begin{definicao}[\ -- \code{:} e \code{seq}]
-\code{a:b} cria os números de \code{a} até \code{b}, de 1 em 1 (de trás para a frente se
-\code{a} for maior que \code{b}). \code{seq(de, até, by = passo)} vai de \code{de} até
+\indfun{doispontos}{:}\code{a:b} cria os números de \code{a} até \code{b}, de 1 em 1 (de trás para a frente se
+\code{a} for maior que \code{b}). \indfun{seq}{seq}\code{seq(de, até, by = passo)} vai de \code{de} até
 \code{até} somando \code{passo} a cada elemento; o passo pode ter casas decimais ou ser
 negativo, e a sequência para antes de passar de \code{até}.
 \end{definicao}
@@ -307,11 +324,11 @@ Há também funções que \textbf{resumem} um vetor num único número, e uma qu
 \begin{tabularx}{\linewidth}{l X l}
 \toprule
 \bfseries Função & \bfseries O que devolve & \bfseries Com as \code{notas}\\\midrule
-\code{length(x)} & quantos elementos \code{x} tem & \code{5}\\
-\code{sum(x)} & a soma dos elementos & \code{35.5}\\
-\code{mean(x)} & a média: a soma dividida pela quantidade & \code{7.1}\\
-\code{max(x)}, \code{min(x)} & o maior e o menor elemento & \code{9.2} e \code{4.8}\\
-\code{sort(x)} & o vetor em ordem crescente & \code{4.8 6.0 7.5 8.0 9.2}\\
+\indfun{length}{length}\code{length(x)} & quantos elementos \code{x} tem & \code{5}\\
+\indfun{sum}{sum}\code{sum(x)} & a soma dos elementos & \code{35.5}\\
+\indfun{mean}{mean}\code{mean(x)} & a média: a soma dividida pela quantidade & \code{7.1}\\
+\indfun{max}{max}\code{max(x)}, \indfun{min}{min}\code{min(x)} & o maior e o menor elemento & \code{9.2} e \code{4.8}\\
+\indfun{sort}{sort}\code{sort(x)} & o vetor em ordem crescente & \code{4.8 6.0 7.5 8.0 9.2}\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -398,8 +415,8 @@ Feitas com um vetor, as comparações devolvem um valor lógico para cada elemen
 perguntas, há dois operadores:
 
 \begin{definicao}[\ -- \code{\&} (E) e \code{|} (OU)]
-\code{p \& q} é \code{TRUE} só quando \code{p} e \code{q} são os dois \code{TRUE}.
-\code{p | q} é \code{TRUE} quando pelo menos um dos dois é \code{TRUE}. O R faz as comparações
+\indfun{e}{\&}\code{p \& q} é \code{TRUE} só quando \code{p} e \code{q} são os dois \code{TRUE}.
+\indfun{ou}{\textbar{}}\code{p | q} é \code{TRUE} quando pelo menos um dos dois é \code{TRUE}. O R faz as comparações
 antes deles, então \code{x >= 6 \& x < 8} pergunta ``\code{x} é pelo menos 6 e menor que 8?''.
 \end{definicao}
 
@@ -428,7 +445,7 @@ um dos erros mais comuns de quem começa.
 \end{atento}
 
 \subsection{Criando as próprias funções}
-Quando um cálculo se repete, vale a pena transformá-lo numa função com \code{function}:
+Quando um cálculo se repete, vale a pena transformá-lo numa função com \indfun{function}{function}\code{function}:
 
 <<c1_function, titulo="Uma função para a média de duas provas">>=
 media_final <- function(p1, p2) {
@@ -479,6 +496,26 @@ divide(17, 5)
 divide(125, 60)                     # 125 minutos: 2 horas e 5 minutos
 @
 
+\begin{exemplo}[\ -- um treino de corrida]
+Num treino, uma corredora deu seis voltas na pista e anotou o tempo de cada uma, em segundos.
+Quanto durou o treino, em minutos e segundos? Qual foi o tempo médio por volta, e em quantas voltas
+ela ficou abaixo de 5 minutos (300 s)?
+
+<<c1_corrida, titulo="Minutos, segundos e contagem num vetor">>=
+voltas <- c(312, 298, 305, 287, 301, 294)    # segundos de cada volta
+tempo_total <- sum(voltas)
+tempo_total
+c(tempo_total %/% 60, tempo_total %% 60)     # minutos cheios e segundos que sobram
+round(mean(voltas) / 60, 1)                  # tempo médio por volta, em minutos
+sum(voltas < 300)                            # quantas voltas abaixo de 5 minutos
+@
+
+O treino durou 1797 segundos: o \code{\%/\%} dá 29 minutos cheios e o \code{\%\%}, os 57
+segundos que sobram, ou seja, 29min57s. O tempo médio, dividido por 60 e arredondado, é de cerca
+de 5 minutos por volta. A comparação \code{voltas < 300} dá um \code{TRUE} para cada volta rápida, e
+o \code{sum} conta 3 delas (298, 287 e 294 segundos).
+\end{exemplo}
+
 \begin{conexao}
 Funções dão nome a uma ideia e permitem reutilizá-la. Em Ciência de Dados, o mesmo cálculo é
 aplicado a milhares de valores, e uma função vetorizada como \code{preco\_final} faz isso numa
@@ -486,13 +523,37 @@ chamada só. No guia, vamos escrever funções para o MDC (Capítulo 4), para te
 primo (Capítulo 7) e para representar funções como $f(x)=2x+1$ e seus gráficos (Capítulo 9).
 \end{conexao}
 
+\begin{resumo}
+\rr{\code{+ - * / \^{}}}{as quatro operações e a potência; os parênteses mudam a ordem}{\code{(2 + 3) * 4}}
+\rr{\code{\%/\%}, \code{\%\%}}{quociente inteiro e resto da divisão}{\code{17 \%/\% 5}, \code{17 \%\% 5}}
+\rr{\code{sqrt}, \code{exp}, \code{log}}{raiz quadrada, $e^x$ e logaritmo (natural ou na base dada)}{\code{log(8, base = 2)}}
+\rr{\code{log10}, \code{log2}}{logaritmo nas bases 10 e 2}{\code{log10(100)}}
+\rr{\code{NaN}}{resultado que não é um número}{\code{sqrt(-4)}}
+\rr{\code{abs}, \code{round}}{valor absoluto; arredonda para \code{n} casas decimais}{\code{round(3.14159, 2)}}
+\rr{\code{ceiling}, \code{floor}, \code{trunc}}{arredondam para cima e para baixo; cortam as casas decimais}{\code{floor(-4.7)}}
+\rr{\code{factorial}, \code{pi}}{fatorial; a constante $\pi$ (sem parênteses)}{\code{factorial(5)}}
+\rr{\code{<-}}{guarda um valor numa variável}{\code{preco <- 49.90}}
+\rr{\code{c}}{junta valores num vetor}{\code{notas <- c(7.5, 6.0, 9.2, 4.8, 8.0)}}
+\rr{\code{:}, \code{seq}}{sequência de 1 em 1 ou com o passo \code{by}}{\code{seq(0, 1, by = 0.25)}}
+\rr{\code{x[i]}, \code{x[-i]}}{elementos pela posição; a posição negativa tira o elemento}{\code{notas[c(1, 3)]}}
+\rr{\code{length}, \code{sum}, \code{mean}}{tamanho, soma e média de um vetor}{\code{mean(notas)}}
+\rr{\code{max}, \code{min}, \code{sort}}{maior e menor valor; põe em ordem (\code{decreasing = TRUE} inverte)}{\code{sort(notas)}}
+\rr{\code{== != < > <= >=}}{comparam posição a posição e dão \code{TRUE} ou \code{FALSE}}{\code{notas >= 7}}
+\rr{\code{TRUE}, \code{FALSE}}{os valores lógicos; numa soma, valem 1 e 0}{\code{sum(notas >= 7)}}
+\rr{\code{\&}, \code{|}}{E e OU entre testes lógicos}{\code{(5 > 3) | (2 > 4)}}
+\rr{\code{function}}{\code{nome <- function(a, b) \{ ... \}} cria uma função; a última linha do corpo é o resultado}{\code{media\_final(7, 8)}}
+\rr{\code{?}}{abre a ajuda de uma função}{\code{?round}}
+\end{resumo}
+
 \subsection{Exercícios}
+\nivel{1}
 \begin{desafio}
 Escreva \code{fahrenheit(celsius)}, que converte graus Celsius em graus Fahrenheit pela fórmula
 $F=9C/5+32$. Chamada com \code{c(-10, 0, 25, 37, 100)}, ela deve devolver
 \code{14.0 32.0 77.0 98.6 212.0}. Por que a função aceita um vetor sem nenhuma mudança?
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{divisivel(n, d)}, que devolve \code{TRUE} quando \code{n} é divisível por \code{d}
 e \code{FALSE} quando não é. Use-a para: (a) testar se 91 é divisível por 7; (b) obter, numa só
@@ -500,6 +561,7 @@ chamada, o teste de divisibilidade por 3 de cada número de 1 a 12; (c) contar q
 1 a 1000 são múltiplos de 7 (esperado: 142).
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 As máximas de uma semana estão em \code{temp <- c(22.5, 25.1, 19.8, 28.3, 26.8, 23.3, 24.7)}.
 Escreva o código que mostra: (a) a amplitude (maior menos menor); (b) a média, com uma casa
@@ -507,6 +569,7 @@ decimal; (c) quantos dias passaram de 25 graus; (d) as três maiores, da maior p
 (e) a do último dia, usando \code{length} em vez de digitar a posição.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Um site mostra os resultados de uma busca em páginas. Escreva duas funções:
 \code{paginas(itens, por\_pagina)}, que devolve quantas páginas são necessárias para mostrar
@@ -516,6 +579,7 @@ resultados, o esperado é 3, 3 e 4 páginas; os resultados de número 1, 20, 21 
 páginas 1, 1, 2 e 3.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Um ano é bissexto quando é divisível por 4 e não é divisível por 100, ou quando é divisível por
 400. Escreva \code{bissexto(ano)} com \code{\%\%}, \code{\&} e \code{|}. (a) Teste-a com
@@ -523,6 +587,7 @@ Um ano é bissexto quando é divisível por 4 e não é divisível por 100, ou q
 bissextos de 1901 a 2000 e os de 2001 a 2100.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Uma compra tem os preços \code{c(12.50, 8.90, 31.00, 4.75)} e as quantidades
 \code{c(2, 5, 1, 12)}, na mesma ordem. Sem fazer contas produto por produto, escreva o código que
@@ -531,6 +596,7 @@ cada produto representa do total, em porcentagem com uma casa decimal; (e) quant
 subtotal acima de R\$ 30,00.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{ultimos(x, k)}, que devolve os \code{k} últimos elementos do vetor \code{x}, na
 ordem original, montando as posições com \code{length} e \code{:}. (a) Esperado:
@@ -539,6 +605,7 @@ ordem original, montando as posições com \code{length} e \code{:}. (a) Esperad
 \code{c(31, 8, 27, 15, 42, 4)}, em ordem crescente.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 A média final é dada por \code{media\_final(p1, p2)}. Escreva \code{nota\_p2(p1, meta = 6)}, que
 devolve a nota que é preciso tirar na segunda prova para a média final ser exatamente
@@ -548,6 +615,7 @@ preciso tirar para chegar à média 7 depois de um 5 na primeira prova? (c) Conf
 de (a) passando as notas encontradas para \code{media\_final}.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{soma\_algarismos(n)}, que devolve a soma dos algarismos de um número de três
 algarismos (de 100 a 999), separando centena, dezena e unidade com \code{\%/\%} e \code{\%\%}.
@@ -559,6 +627,7 @@ algarismos igual a 10? (c) Que fração dos números de 100 a 999 tem soma dos a
 Cada desafio tem várias etapas: escreva e teste uma função de cada vez antes de passar à
 seguinte.
 
+\nivel{3}
 \begin{desafio}[\ -- Um milhão de segundos]
 (a) Escreva \code{tempo(seg)}, que recebe um número de segundos e devolve o vetor
 \code{c(dias, horas, minutos, segundos)}, com as horas de 0 a 23 e os minutos e segundos de 0 a
@@ -567,10 +636,11 @@ seguinte.
 de (a). (c) Uma \emph{playlist} tem quatro faixas: 3 min 45 s, 12 min 8 s, 1 h 2 min 30 s e 21 min 52 s.
 Com uma única chamada de \code{em\_segundos}, guarde as quatro durações em segundos num vetor;
 depois use \code{tempo} para mostrar a duração total e a duração média, arredondada para segundos
-inteiros. Dica: um dia tem 86400 segundos; tire primeiro os dias, depois as horas e por fim os
-minutos, guardando numa variável o que sobra a cada passo.
+inteiros.
+\par\emph{Dica:} um dia tem 86400 segundos; tire com \code{\%/\%} primeiro os dias, depois as horas e os minutos, guardando com \code{\%\%} o que sobra a cada passo.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Cédulas e moedas]
 Um caixa entrega valores inteiros em reais com cédulas de 100, 50, 20, 10, 5 e 2 reais e moedas
 de 1 real, usando sempre a maior cédula possível. (a) Escreva \code{cedulas(valor)}, que devolve
@@ -579,8 +649,10 @@ um vetor com a quantidade de cada peça, da cédula de 100 à moeda de 1. Espera
 multiplicação de vetores e \code{sum}, que as peças somam o valor pedido. (c) Para um pagamento
 de 1999 reais, quantas peças saem e que porcentagem do valor sai em cédulas de 100, com duas casas
 decimais?
+\par\emph{Dica:} para cada cédula, da maior para a menor, \code{\%/\%} diz quantas cabem e \code{\%\%} guarda o que ainda falta entregar.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Boletim da turma]
 As notas das duas provas de uma turma de dez alunos estão nos vetores abaixo; o aluno de número
 $k$ tem as notas \code{p1[k]} e \code{p2[k]}.\par
@@ -593,4 +665,5 @@ aprovado é quem tem nota maior ou igual a \code{corte}. Aplique-a às médias f
 padrão e com corte 7. (c) Quantos alunos se saíram melhor na segunda prova, e qual foi a variação
 média da primeira para a segunda? (d) Mostre as três maiores médias, da maior para a menor, e
 conte os alunos de recuperação (média de 4 até 6, sem incluir o 6).
+\par\emph{Dica:} uma comparação como \code{notas >= corte} dá um vetor lógico; o \code{sum} dele conta os \code{TRUE}, e o \code{mean} dá a fração.
 \end{desafio}

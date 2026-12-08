@@ -101,7 +101,7 @@ para todos os elementos de uma vez, e os três saíram por extenso, com as quatr
 que o \code{0.0001} pede.
 
 \begin{definicao}[\ -- \code{format(x, scientific = ...)}]
-\code{format} transforma o número \code{x} num texto e deixa você escolher a forma: com
+\indfun{format}{format}\code{format} transforma o número \code{x} num texto e deixa você escolher a forma: com
 \code{scientific = TRUE}, sai em notação científica; com \code{scientific = FALSE}, sai por
 extenso. O número guardado não muda; só o texto mostrado.
 \end{definicao}
@@ -142,7 +142,7 @@ c(dec_para_bin(13), dec_para_bin(0), dec_para_bin(255), dec_para_bin(1024))
 @
 
 \begin{definicao}[\ -- \code{rev} e \code{paste(..., collapse = "")}]
-\code{rev(x)} devolve o vetor \code{x} de trás para a frente. \code{paste(x, collapse = "")}
+\indfun{rev}{rev}\code{rev(x)} devolve o vetor \code{x} de trás para a frente. \code{paste(x, collapse = "")}
 cola todos os elementos de \code{x} num único texto, pondo entre eles o que vier em
 \code{collapse} (aqui, nada); com \code{collapse = "-"}, \code{paste(c(1, 1, 0), collapse = "-")}
 daria \code{"1-1-0"}.
@@ -171,7 +171,7 @@ número natural de cada vez e devolve um texto, não um número.
 O caminho de volta já existe pronto no R.
 
 \begin{definicao}[\ -- \code{strtoi(texto, base = b)}]
-\code{strtoi} lê um número escrito como \code{texto} (entre aspas) na base \code{b} e devolve o
+\indfun{strtoi}{strtoi}\code{strtoi} lê um número escrito como \code{texto} (entre aspas) na base \code{b} e devolve o
 valor dele em decimal. A base vai de 2 a 36; acima de 10, as letras fazem o papel dos algarismos
 (\code{A} vale 10, \code{B} vale 11…). A base 8 se chama \textbf{octal}, e a base 16,
 \textbf{hexadecimal}. Um algarismo que não existe na base dá \code{NA}.
@@ -198,6 +198,21 @@ e chega ao mesmo número.
 As bases 8 (octal) e 16 (hexadecimal) agrupam os bits de 3 em 3 ou de 4 em 4; na base 16, os
 algarismos de 10 a 15 são as letras de \code{A} a \code{F}, e \code{"FF"} vale 255, o mesmo que
 \code{"11111111"} em binário.
+
+\begin{erro}
+A \code{dec\_para\_bin} devolve um \textbf{texto}. Tratá-lo como número dá erro:
+
+<<c5_texto_erro, error=TRUE, titulo="Conta com um texto">>=
+dec_para_bin(13) + 1                       # somar 1 ao "1101"?
+strtoi(dec_para_bin(13), base = 2) + 1     # volta a ser número e então soma
+@
+
+A mensagem \msg{argumento não-numérico para operador binário} diz que um dos lados do
+\code{+} não é número. Aqui ``binário'' quer dizer outra coisa: um \textbf{operador binário} é o
+que fica entre dois valores, como \code{+} e \code{*}, e não tem relação com a base 2. A causa é o
+\code{"1101"}, entre aspas na saída da \code{dec\_para\_bin}. A correção é ler o texto como número
+com o \code{strtoi} antes da conta: $13+1$ dá 14.
+\end{erro}
 
 \begin{conexao}
 O computador guarda tudo em bits: 8 bits formam 1 byte, que vai de 0 a $2^8-1=255$. Por isso
@@ -228,8 +243,8 @@ arredondamentos acumulados, e o total \code{0.99999999999999988898} fica um pouc
 isso o \code{==} responde \code{FALSE}.
 
 \begin{definicao}[\ -- \code{.Machine} e o operador \code{\$}]
-\code{.Machine} guarda, sob vários nomes, os limites numéricos do computador em que o R roda. O
-operador \code{\$} pega uma parte pelo nome: \code{.Machine\$double.eps} é a distância entre 1 e o
+\indfun{.Machine}{.Machine}\code{.Machine} guarda, sob vários nomes, os limites numéricos do computador em que o R roda. O
+operador \code{\$} pega uma parte pelo nome: \indfun{cifrao}{\$}\code{.Machine\$double.eps} é a distância entre 1 e o
 próximo número que o \code{double} consegue guardar, e \code{.Machine\$integer.max} é o maior
 inteiro do tipo \code{integer}.
 \end{definicao}
@@ -277,7 +292,7 @@ fracionário e devolve \code{NaN} (``não é um número''), mesmo quando a raiz 
 separar o sinal do tamanho do número.
 
 \begin{definicao}[\ -- \code{sign(x)} e \code{abs(x)}]
-\code{sign(x)} devolve o sinal de \code{x}: $-1$ se for negativo, 0 se for zero e 1 se for
+\indfun{sign}{sign}\code{sign(x)} devolve o sinal de \code{x}: $-1$ se for negativo, 0 se for zero e 1 se for
 positivo. \code{abs(x)} (Capítulo 1) devolve o valor sem o sinal. Para qualquer número,
 \code{sign(x) * abs(x)} é o próprio \code{x}. Os dois são vetorizados.
 \end{definicao}
@@ -298,7 +313,7 @@ raiz(c(27, -27, 32, 16), c(3, 3, 5, 4))   # vetorizada, como o ^
 @
 
 \begin{definicao}[\ -- \code{stop}]
-\code{stop("mensagem")} interrompe a função na hora e mostra a mensagem como erro. Use-o para
+\indfun{stop}{stop}\code{stop("mensagem")} interrompe a função na hora e mostra a mensagem como erro. Use-o para
 recusar entradas inválidas em vez de devolver um resultado sem sentido: \code{raiz(-16, 4)} para
 com o erro \code{raiz de índice par de número negativo}, precedido da chamada que falhou
 (\code{Error in raiz(-16, 4) :}), e o resto da função não roda.
@@ -344,13 +359,48 @@ $\frac{\sqrt[3]9}3$.
 A conferência numérica não substitui a conta, mas pega na hora um sinal trocado ou um índice
 errado: se as duas formas não fossem iguais, \code{all.equal} mostraria a diferença.
 
+\begin{exemplo}[\ -- juros compostos]
+Uma aplicação de R\$ 500 rende 2\% ao mês: a cada mês, o saldo é multiplicado por $1{,}02$,
+então depois de $m$ meses ele vale $500\cdot1{,}02^m$. Quanto ela vale em 6, 12 e 24 meses? Em
+que mês o saldo dobra? E qual taxa mensal equivale a 12\% ao ano?
+
+<<c5_juros, titulo="Potências vetorizadas e a função raiz()">>=
+meses <- c(0, 6, 12, 24)
+round(500 * 1.02^meses, 2)          # o saldo em cada mês
+m <- 0:120
+min(m[500 * 1.02^m >= 1000])        # o primeiro mês com o dobro
+raiz(1.12, 12) - 1                  # taxa mensal equivalente a 12% ao ano
+@
+
+O \code{\^{}} vetorizado calcula os quatro saldos de uma vez: R\$ 500,00, R\$ 563,08,
+R\$ 634,12 e R\$ 804,22. Na segunda conta, o filtro fica com os meses de 0 a 120 em que o
+saldo chega a R\$ 1.000, e o \code{min} pega o primeiro: o 36º mês. Na última, a taxa mensal $i$
+que dá 12\% ao ano satisfaz $(1+i)^{12}=1{,}12$, e a \code{raiz} de índice 12 a encontra:
+$0{,}0095$, ou cerca de $0{,}95\%$ ao mês, menos da metade dos 2\% da aplicação.
+\end{exemplo}
+
+\begin{resumo}
+\rr{\code{\^{}} com vetores}{potência posição a posição}{\code{2\^{}(0:10)}}
+\rr{\code{1e6}, \code{1.7e-27}}{notação científica: o número depois do \code{e} é o expoente de 10}{\code{c(1e6, 6.02e23 / 1e20)}}
+\rr{\code{format}}{escreve o número com ou sem notação científica}{\code{format(2\^{}60, scientific = FALSE)}}
+\rr{\code{rev}, \code{collapse}}{inverte a ordem de um vetor; no \code{paste}, \code{collapse = ""} cola os elementos num texto só}{\code{paste(rev(bits), collapse = "")}}
+\rr{\code{strtoi}}{lê um texto como número escrito na base dada}{\code{strtoi("1101", base = 2)}}
+\rr{\code{.Machine}, \code{\$}}{os limites do computador; o \code{\$} pega um item pelo nome}{\code{.Machine\$double.eps}}
+\rr{\code{sign}}{o sinal do número: \code{-1}, \code{0} ou \code{1}}{\code{sign(-8) * abs(-8)\^{}(1/3)}}
+\rr{\code{stop}}{interrompe a função com uma mensagem de erro}{\code{stop("raiz de índice par de número negativo")}}
+\rr{\code{dec\_para\_bin}}{função do guia: o número escrito em binário, como texto}{\code{dec\_para\_bin(13)}}
+\rr{\code{raiz}}{função do guia: a raiz n-ésima real (índice ímpar aceita negativos)}{\code{raiz(-8, 3)}}
+\end{resumo}
+
 \subsection{Exercícios}
+\nivel{1}
 \begin{desafio}
 (a) Escreva \code{potencias(b, n)}, que devolve $b^0, b^1, \ldots, b^n$ (esperado:
 \code{potencias(3, 4)} dá \code{1 3 9 27 81}). (b) Com ela e um filtro, mostre as potências de 2
 entre 100 e 1000 (esperado: \code{128 256 512}).
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{quase\_igual(x, y)}, que devolve \code{abs(x - y) < 1e-9}, elemento a elemento.
 Use-a para conferir, para \code{a <- seq(0.5, 5, by = 0.5)}: (a) que $(3a)^7=3^7a^7$ (esperado:
@@ -358,6 +408,7 @@ todos \code{TRUE}); (b) que $\frac1{\sqrt n-1}=\frac{\sqrt n+1}{n-1}$ para \code
 (esperado: todos \code{TRUE}).
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{cientifica(x)}, que devolve \code{c(mantissa = , expoente = )} da notação
 científica de \code{x}, com o expoente \code{floor(log10(abs(x)))}. Esperado:
@@ -365,6 +416,8 @@ científica de \code{x}, com o expoente \code{floor(log10(abs(x)))}. Esperado:
 \code{format(x, scientific = TRUE)}.
 \end{desafio}
 
+\precisa{13\baselineskip}% leva o 5.4 para a página dos Desafios, que ficava com meia página em branco
+\nivel{2}
 \begin{desafio}
 (a) Escreva \code{bin\_para\_dec(b)}, que recebe o binário escrito como número, como
 \code{1101}, separa os bits com \code{digitos} (Capítulo 4) e soma as potências de 2 (esperado:
@@ -372,6 +425,7 @@ científica de \code{x}, com o expoente \code{floor(log10(abs(x)))}. Esperado:
 \code{strtoi(dec\_para\_bin(n), base = 2)} devolve \code{n} para todo \code{n} de 0 a 30.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Escreva \code{uns(n)}, que conta os bits iguais a 1 no binário de \code{n} com um \code{while},
 \code{\%\%} e \code{\%/\%}, sem montar o texto (esperado: 3 para 13 e 8 para 255). Com um
@@ -379,6 +433,7 @@ Escreva \code{uns(n)}, que conta os bits iguais a 1 no binário de \code{n} com 
 \code{1 2 4 8 16 32 64}, as potências de 2).
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{soma\_repetida(x, k)}, que soma \code{x} a si mesmo \code{k} vezes com um
 \code{for}. Compare com \code{==}: \code{soma\_repetida(0.1, 10) == 1} e
@@ -386,6 +441,7 @@ Escreva \code{soma\_repetida(x, k)}, que soma \code{x} a si mesmo \code{k} vezes
 resultado com \code{sprintf("\%.20f", ...)} e explique a diferença.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Escreva \code{eh\_potencia(x, n)}, que diz se \code{x} é uma potência $n$-ésima exata de um
 inteiro: arredonde \code{raiz(x, n)} e eleve de volta. Esperado: \code{TRUE} para 64 e 3,
@@ -393,6 +449,7 @@ inteiro: arredonde \code{raiz(x, n)} e eleve de volta. Esperado: \code{TRUE} par
 de 1 a 1000 (esperado: 10 números, de $1=1^3$ a $1000=10^3$).
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 A média geométrica de $n$ números positivos é a raiz $n$-ésima do produto deles. Escreva
 \code{media\_geo(x)}, que para com \code{stop} se algum valor for $\le0$, multiplica os valores
@@ -405,6 +462,7 @@ num \code{for} e usa \code{raiz} (esperado: 4 para \code{c(2, 8)}). Uma aplicaç
 \subsection{Desafios}
 Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
 
+\nivel{3}
 \begin{desafio}[\ -- Qualquer base de 2 a 16]
 Use o vetor de algarismos \code{simbolos <- c(0:9, "A", "B", "C", "D", "E", "F")}: o algarismo de valor
 \code{v} é \code{simbolos[v + 1]}. (a) Escreva \code{dec\_para\_base(n, b)}, que devolve o texto
@@ -413,15 +471,19 @@ base 16 e \code{"3752"} na base 8). (b) Escreva \code{base\_para\_dec(s, b)}, qu
 algarismos separados, como \code{c("7", "E", "A")}, acha o valor de cada um com
 \code{(0:15)[simbolos == s[i]]} e soma as potências de \code{b} (esperado: 2026). (c) Com dois
 \code{for}, confira com \code{strtoi} as 4515 conversões de \code{n} de 0 a 300 nas bases 2 a 16.
+\par\emph{Dica:} adapte a \code{dec\_para\_bin}: o mesmo \code{while} com \code{\%\%} e \code{\%/\%}, trocando o 2 por \code{b} e cada resto pelo símbolo correspondente.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Onde o double perde a conta]
 (a) Com um \code{while}, ache o menor \code{k} em que \code{2\^{}k + 1 == 2\^{}k} (esperado: 53).
 (b) Comece com \code{eps <- 1} e divida por 2 enquanto \code{1 + eps / 2 != 1}; conte as divisões
 e confira que o resultado é \code{.Machine\$double.eps} (esperado: 52 divisões). (c) Mostre com
 \code{sprintf("\%.0f", ...)} os valores de $2^{53}+1$ e $2^{53}+2$ e explique o que aconteceu.
+\par\emph{Dica:} cada item é um \code{while} com um contador que soma 1 por volta; o laço continua enquanto a soma ainda muda o número.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Raiz quadrada por laço]
 (a) Escreva \code{raiz\_newton(a)} para $a>0$: comece com \code{x <- max(1, a)} e troque
 \code{x} por \code{(x + a / x) / 2} enquanto \code{abs(x\^{}2 - a) > 1e-12 * a}; devolva
@@ -430,4 +492,5 @@ $[0;\,\max(1,a)]$ e, enquanto ele for maior que $10^{-12}$, fique com a metade q
 (se o quadrado do ponto médio passa de \code{a}, a raiz está na metade da esquerda). (c) Para
 \code{a} igual a 2, 10 e 1000, escreva numa linha a raiz e os passos de cada método e confira
 as duas raízes com \code{sqrt} (esperado para 2: 5 passos de Newton e 41 da bisseção).
+\par\emph{Dica:} guarde o intervalo da bisseção num vetor de duas posições e troque um dos extremos pelo ponto médio a cada volta; nos dois métodos, um contador dentro do \code{while} dá os passos.
 \end{desafio}

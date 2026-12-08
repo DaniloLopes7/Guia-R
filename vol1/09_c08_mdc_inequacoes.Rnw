@@ -129,7 +129,7 @@ A \code{mdc} e a \code{mmc} recebem dois números. Para um vetor, basta aplicá-
 dos dois primeiros, depois o MDC desse resultado com o terceiro, e assim por diante.
 
 \begin{definicao}[\ -- \code{Reduce}]
-\code{Reduce(f, v)} aplica a função de dois argumentos \code{f} aos dois primeiros elementos de
+\indfun{Reduce}{Reduce}\code{Reduce(f, v)} aplica a função de dois argumentos \code{f} aos dois primeiros elementos de
 \code{v}, depois ao resultado e ao terceiro, e segue até o fim, devolvendo um só valor. Com
 \code{Reduce(mdc, c(48, 60, 84))}, a conta é \code{mdc(mdc(48, 60), 84)}. O argumento
 \code{accumulate = TRUE} faz o \code{Reduce} devolver também os resultados intermediários.
@@ -168,6 +168,21 @@ Com \code{accumulate = TRUE} e \code{1:10}, a posição $k$ da saída é o MMC d
 posição 4 é o MMC de 1, 2, 3 e 4. O \code{[1]} no início da linha diz que ela começa no 1º
 elemento. O último valor, 2520, é o menor número divisível por todos de 1 a 10.
 
+\begin{erro}
+A \code{mmc} recebe dois números. Um vetor inteiro no lugar deles dá erro:
+
+<<c8_mmc_erro, error=TRUE, titulo="Um vetor no lugar de dois números">>=
+mmc(c(12, 18, 30))             # o vetor inteiro vai para o argumento a
+Reduce(mmc, c(12, 18, 30))     # mmc(mmc(12, 18), 30)
+@
+
+A mensagem \msg{argumento "b" ausente, sem padrão} diz que a função precisou do argumento
+\code{b} e ninguém o informou, e que ele não tem valor padrão (como o \code{desconto = 0.10} do
+Capítulo 1). O vetor \code{c(12, 18, 30)} inteiro foi para o \code{a}, e o \code{b} ficou vazio.
+A correção é o \code{Reduce}, que entrega à \code{mmc} dois números de cada vez: o MMC dos três é
+180.
+\end{erro}
+
 \begin{conexao}
 O MMC alinha ciclos: dados medidos a cada 12 e a cada 18 minutos só caem no mesmo instante a cada
 36 minutos, e é nesses instantes que as duas séries podem ser comparadas sem interpolar. O MDC dá
@@ -187,7 +202,7 @@ de uma vez e devolve um vetor lógico do mesmo tamanho.
 \end{definicao}
 
 \begin{definicao}[\ -- \code{range}]
-\code{range(v)} devolve, num vetor de dois números, o menor e o maior valor de \code{v}: o mesmo
+\indfun{range}{range}\code{range(v)} devolve, num vetor de dois números, o menor e o maior valor de \code{v}: o mesmo
 que \code{c(min(v), max(v))}. Por exemplo, \code{range(c(4, 9, 1, 7))} dá \code{1 9}.
 \end{definicao}
 
@@ -232,7 +247,7 @@ consecutivas; onde a sequência pula, começa outro pedaço. Duas funções faze
 
 \begin{definicao}[\ -- \code{which} e \code{diff}]
 \code{which(v)} (Capítulo 7) devolve as posições em que o vetor lógico \code{v} vale \code{TRUE}.
-\code{diff(v)} devolve as diferenças entre vizinhos, \code{v[2] - v[1]}, \code{v[3] - v[2]} etc.:
+\indfun{diff}{diff}\code{diff(v)} devolve as diferenças entre vizinhos, \code{v[2] - v[1]}, \code{v[3] - v[2]} etc.:
 um vetor com um elemento a menos que \code{v}. Por exemplo, \code{diff(c(4, 9, 1, 7))} dá
 \code{5 -8 6}.
 \end{definicao}
@@ -325,15 +340,15 @@ eixo horizontal. Duas funções bastam aqui; o Capítulo 9 apresenta o restante 
 gráficos.
 
 \begin{definicao}[\ -- \code{curve} e \code{abline}]
-\code{curve(expressão, from = a, to = b)} desenha a expressão, escrita com a letra \code{x}, de
+\indfun{curve}{curve}\code{curve(expressão, from = a, to = b)} desenha a expressão, escrita com a letra \code{x}, de
 \code{x = a} até \code{x = b}: \code{from} é a ponta esquerda e \code{to}, a direita. O R calcula a
 expressão em uma centena de pontos e os liga com uma linha.
-\code{abline} acrescenta retas ao gráfico que já está aberto: \code{abline(h = y)} traça uma reta
+\indfun{abline}{abline}\code{abline} acrescenta retas ao gráfico que já está aberto: \code{abline(h = y)} traça uma reta
 horizontal na altura \code{y}, e \code{abline(v = x)}, uma vertical na posição \code{x}. Com um
 vetor, sai uma reta para cada valor.
 \end{definicao}
 
-<<c8_grafico, fig.height=2.5, out.width="0.74\\linewidth", titulo="A solução de f(x) > 0 no gráfico">>=
+<<c8_grafico, fig.height=2.6, titulo="A solução de f(x) > 0 no gráfico">>=
 f <- function(x) x^3 - 4*x
 x <- seq(-3, 3, by = 0.01)
 intervalos(x, f(x) > 0)
@@ -397,7 +412,19 @@ perto dele e pode esconder outros valores atípicos: o Exercício 8.11 (valores 
 escondidos) trata disso.
 \end{conexao}
 
+\begin{resumo}
+\rr{função recursiva}{uma função que chama a si mesma, com um caso de parada}{\code{mdc\_rec(b, a \%\% b)}}
+\rr{\code{mdc\_rec}, \code{mmc}}{funções do guia: o MDC recursivo; o MMC a partir da \code{mdc}}{\code{mmc(12, 18)}}
+\rr{\code{Reduce}}{aplica em cadeia uma função de dois argumentos (\code{accumulate = TRUE} mostra cada passo)}{\code{Reduce(mdc, c(48, 60, 84))}}
+\rr{grade}{testa uma inequação num vetor de valores igualmente espaçados}{\code{x <- seq(-10, 10, by = 0.01)}}
+\rr{\code{range}}{o menor e o maior valor de um vetor}{\code{range(x[ok])}}
+\rr{\code{diff}}{a diferença entre vizinhos; nas posições, um salto maior que 1 separa intervalos}{\code{which(diff(i) > 1)}}
+\rr{\code{curve}}{desenha uma expressão em \code{x} entre \code{from} e \code{to}}{\code{curve(x\^{}3 - 4*x,}\newline\code{\ \ from = -3, to = 3)}}
+\rr{\code{abline}}{acrescenta retas horizontais (\code{h}) ou verticais (\code{v}) ao gráfico}{\code{abline(h = 0)}}
+\end{resumo}
+
 \subsection{Exercícios}
+\nivel{1}
 \begin{desafio}
 8 costureiras fazem 120 camisas em 5 dias, trabalhando 6 h por dia. Escreva
 \code{prazo(costureiras, camisas, horas)}, que usa a \code{regra3\_composta} e devolve os dias
@@ -405,6 +432,7 @@ necessários (esperado: \code{prazo(10, 300, 8)} dá 7,5). Depois, com \code{sap
 número de costureiras, de 4 a 16, que faz 300 camisas em até 6 dias com 8 h por dia (esperado: 13).
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Escreva a função recursiva \code{passos(a, b)}, que devolve quantas divisões o algoritmo de
 Euclides faz: 0 se \code{b} for 0; caso contrário, 1 mais \code{passos(b, a \%\% b)}. Esperado:
@@ -413,12 +441,14 @@ valores de \code{b} de 1 a 100 que exigem mais passos com \code{a = 100} (espera
 \code{58 59 61 62 63 73}).
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{mmc\_ate(n)}, que devolve com \code{Reduce} o menor número divisível por todos os
 inteiros de 1 a \code{n} (esperado: 2520 para 10 e 232792560 para 20). Confira com \code{\%\%} e
 \code{all} que o resultado para 20 é mesmo divisível por todos de 1 a 20.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Reescreva a \code{soma\_frac(a, b, c, d)} do Capítulo 4 para somar $\frac ab+\frac cd$ usando o
 \code{mmc} dos denominadores como denominador comum e devolva o resultado com a
@@ -426,6 +456,7 @@ Reescreva a \code{soma\_frac(a, b, c, d)} do Capítulo 4 para somar $\frac ab+\f
 \code{den = 15}; \code{soma\_frac(1, 4, 3, 4)} dá \code{num = 1} e \code{den = 1}.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Um aplicativo de corrida cobra R\$ 5,00 mais R\$ 2,50 por km; outro, R\$ 9,00 mais R\$ 1,80 por
 km. Numa grade \code{seq(0, 20, by = 0.1)}, ache com \code{range} as distâncias em que o primeiro
@@ -433,6 +464,7 @@ km. Numa grade \code{seq(0, 20, by = 0.1)}, ache com \code{range} as distâncias
 os preços empatam (esperado: cerca de 5,714286 km).
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Com \code{temp <- c(22.5, 25.1, 31.8, 19.4, 27.3, 35.2, 24.0, 28.6, 17.9, 26.4)}, as temperaturas
 de dez dias: (a) liste os dias com temperatura em $[20,30)$ e conte-os (esperado: 6 dias; o
@@ -440,6 +472,7 @@ de dez dias: (a) liste os dias com temperatura em $[20,30)$ e conte-os (esperado
 temperatura fica fora da faixa média $\pm$ um desvio-padrão (esperado: \code{3 4 6 9}).
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Escreva \code{solucao(f, x)}, que devolve, no formato da \code{intervalos}, os
 pedaços da grade \code{x} em que \code{f(x) > 0}, descartando os pontos em que \code{f(x)} é
@@ -448,6 +481,7 @@ dentro da \code{solucao}. Para $\frac{x+1}{x-2}>0$, numa grade de $-5$ a 5 com p
 esperado é \code{"[-5, -1.01]" "[2.01, 5]"}; sem o descarte, o 2 entraria.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Para a inequação $x^2-x-6\ge0$: ache as duas fronteiras com \code{uniroot} (esperado: $-2$ e 3);
 desenhe a curva entre $-4$ e 5 com \code{curve}, o eixo com \code{abline(h = 0)} e as fronteiras
@@ -458,6 +492,7 @@ com \code{abline(v = ...)}; por fim, mostre a solução com \code{cat}, no forma
 \subsection{Desafios}
 Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
 
+\nivel{3}
 \begin{desafio}[\ -- Qualquer inequação polinomial]
 (a) Escreva \code{resolve\_pol(p)}, que recebe os coeficientes de $p(x)$ em ordem crescente de grau
 e devolve a solução de $p(x)>0$ como texto. Passos: as raízes reais com \code{polyroot}
@@ -468,8 +503,10 @@ nesses pontos. Devolva \code{"vazio"} se nenhum pedaço servir. Esperado: \code{
 para $x^2+1$ e \code{"vazio"} para $-x^2-1$. (b) Confira cada caso numa grade
 \code{seq(-10, 10, by = 0.01)}: com \code{which} e \code{diff}, conte em quantos pedaços os pontos
 com $p(x)>0$ se dividem e compare com o número de intervalos devolvidos (esperado: 2, 2, 1 e 0).
+\par\emph{Dica:} um ponto de teste por pedaço basta: o ponto médio entre raízes vizinhas, mais um antes da primeira e outro depois da última; em (b), cada salto maior que 1 no \code{diff} dos índices do \code{which} começa um pedaço novo.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Quadro de horários]
 Três linhas de ônibus saem juntas às 6h00 e partem a cada 12, 18 e 30 minutos até as 22h00. (a)
 Com \code{Reduce} e \code{mmc}, ache de quanto em quanto tempo as três saem juntas e liste esses
@@ -480,8 +517,10 @@ com 2 dígitos, completando com zero à esquerda: 6 vira \code{06}) (esperado:
 par de linhas, quantas vezes as duas saem juntas no dia (esperado: 27, 17 e 11). (c) Confira o
 item (a) por força bruta: com \code{sapply}, teste cada minuto de 0 a 960 e guarde os minutos
 divisíveis pelos três períodos.
+\par\emph{Dica:} conte os minutos a partir das 6h00 (de 0 a 960): o \code{\%/\%} por 60 dá as horas a somar a 6, e o \code{\%\%} 60, os minutos.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Valores atípicos escondidos]
 (a) Escreva \code{atipicos(x, k = 2)}, que, num laço, calcula a média e o desvio-padrão dos
 valores que restam, marca os que têm $|z|>k$, mostra com \code{cat} a volta, a média, o
@@ -491,4 +530,5 @@ marcado; no fim, devolve todos os valores retirados. (b) Teste com
 saem na primeira volta e o 68, que eles escondiam, só na segunda. (c) Compare a média e o
 desvio-padrão de \code{x} antes e depois da limpeza e diga quantos valores uma só volta com
 \code{k = 2} teria deixado passar.
+\par\emph{Dica:} use um \code{while} que para com \code{break} quando nenhum valor é marcado; a cada volta, junte os marcados num vetor e fique só com os outros.
 \end{desafio}

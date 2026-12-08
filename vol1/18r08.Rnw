@@ -79,7 +79,7 @@ Em $x=2$, o quociente é $3/0$, que o R calcula como \code{Inf}; como \code{Inf 
 \code{TRUE}, o ponto entraria sem a condição \code{abs(v) < Inf}.
 
 \resp{8.8}
-<<r08_8, fig.height=2.2, out.width="0.68\\linewidth", titulo="Fronteiras e gráfico da parábola">>=
+<<r08_8, fig.height=2.2, titulo="Fronteiras e gráfico da parábola">>=
 f <- function(x) x^2 - x - 6
 r <- round(c(uniroot(f, c(-4, 0.5))$root, uniroot(f, c(0.5, 5))$root), 4)
 cat("x <=", r[1], "ou x >=", r[2], "\n")

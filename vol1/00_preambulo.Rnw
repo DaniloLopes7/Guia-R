@@ -1,5 +1,5 @@
 \documentclass[11pt,a4paper,oneside]{article}
-\usepackage[a4paper,top=27mm,bottom=27mm,inner=26mm,outer=26mm,headheight=14pt,headsep=10mm,footskip=12mm]{geometry}
+\usepackage[a4paper,top=27mm,bottom=27mm,inner=32mm,outer=32mm,headheight=14pt,headsep=10mm,footskip=12mm]{geometry}
 \usepackage{fontspec}
 \defaultfontfeatures{Ligatures=TeX}
 \setmainfont{NewsreaderText}[Extension=.ttf,Path=fonts/estaticas/,
@@ -16,6 +16,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage[shorthands=off,portuguese]{babel}
 \usepackage{graphicx,xcolor,tikz,array,booktabs,tabularx,xltabular,enumitem,microtype}
+\usepackage{multicol}
 \usepackage[most]{tcolorbox}
 \usetikzlibrary{arrows.meta}
 \usepackage{fancyhdr,lastpage,titlesec,titletoc,etoolbox}
@@ -103,7 +104,7 @@
     \fill[paper] (current page.south west) rectangle (current page.north east);
     \node[anchor=south west,inner sep=0] at ([yshift=-\deslocacapa]current page.south west)
       {\IfFileExists{\arquivocapa}{\includegraphics[width=\paperwidth,height=\paperheight]{\arquivocapa}}{}};
-    \node[anchor=north west,inner sep=0,text width=15.8cm,align=left] at ([xshift=26mm,yshift=-30mm]current page.north west) {%
+    \node[anchor=north west,inner sep=0,text width=14.6cm,align=left] at ([xshift=32mm,yshift=-30mm]current page.north west) {%
       {\grot\bfseries\scriptsize\color{ink3}\addfontfeatures{LetterSpace=16}\MakeUppercase{\nomeparte}}\par\vspace{18pt}
       {\grot\bfseries\footnotesize\color{leaf}\addfontfeatures{LetterSpace=18}\rotcap\ \thesection}\par\vspace{6pt}
       {\display\fontsize{38}{43}\selectfont\esp\color{ink}\raggedright #2\par}\vspace{8pt}
@@ -117,7 +118,10 @@
   \end{tikzpicture}%
   \null\clearpage}
 \newcommand{\rotcap}{CAPÍTULO}   % rótulo das capas; nos apêndices vira APÊNDICE
+% \theHsection: nome das âncoras do hyperref; sem ele, o Exercício A.1 teria a mesma âncora
+% (desafio.1.1) do Exercício 1.1, e os links "enunciado, p." do Apêndice A iriam para o Cap. 1
 \newcommand{\apendices}{\clearpage\setcounter{section}{0}\renewcommand{\thesection}{\Alph{section}}%
+  \renewcommand{\theHsection}{apendice.\Alph{section}}%
   \renewcommand{\rotcap}{APÊNDICE}%
   \renewcommand{\nomeparte}{Apêndices}\phantomsection\addcontentsline{toc}{part}{Apêndices}}
 
@@ -126,14 +130,27 @@
 % ---------------------------------------------------------------------
 \newcommand{\rotulo}[2]{{\grot\bfseries\scriptsize\color{#1}\addfontfeatures{LetterSpace=14}#2}}
 \newcommand{\sufixo}[1]{{\grot\scriptsize\color{ink3}#1}}
+% As caixas ficam 6 mm mais largas que o texto de cada lado (margens de 32 mm, texto de 146 mm):
+% por fora, todas medem os 158 mm de antes e têm as bordas alinhadas, e o que vai dentro delas
+% (código, tabelas, exercícios) mantém a largura de antes. Caixa dentro de caixa e caixa dentro
+% de tcbraster não crescem (\caixalarga vira 0 mm); o próprio raster é que cresce.
+\newcommand{\caixalarga}{6mm}
 \tcbset{caixa/.style={enhanced,arc=1.6mm,boxrule=0pt,frame hidden,
-  left=12pt,right=12pt,top=8pt,bottom=9pt,before skip=12pt,after skip=12pt}}
-\newtcolorbox{definicao}[1][]{caixa,colback=tint,
+  grow to left by=\caixalarga,grow to right by=\caixalarga,
+  left=12pt,right=12pt,top=8pt,bottom=9pt,before skip=12pt,after skip=12pt},
+  every box on layer 2/.append style={code={\renewcommand{\caixalarga}{0mm}}},
+  raster left skip=-6mm,raster right skip=-6mm,
+  raster every box/.append style={code={\renewcommand{\caixalarga}{0mm}}}}
+\newtcolorbox{definicao}[1][]{caixa,colback=tint,borderline west={2.5pt}{0pt}{ink},
   before upper={\rotulo{ink2}{DEFINIÇÃO}\sufixo{#1}\par\vspace{2pt}}}
 \newtcolorbox{exemplo}[1][]{caixa,colback=white,borderline={0.6pt}{0pt}{line},
   before upper={\rotulo{ink2}{EXEMPLO}\sufixo{#1}\par\vspace{2pt}}}
 \newtcolorbox{atento}{caixa,colback=claytint,borderline west={2pt}{0pt}{clay},
   before upper={\rotulo{clay}{ATENÇÃO}\par\vspace{2pt}}}
+% "Quando dá erro": um erro real do R (bloco com rótulo terminado em _erro e error=TRUE), a causa e
+% a correção; fundo branco e filete argila à esquerda, para não se confundir com a ATENÇÃO
+\newtcolorbox{erro}{caixa,colback=white,borderline west={2.5pt}{0pt}{clay},
+  before upper={\rotulo{clay}{QUANDO DÁ ERRO}\par\vspace{2pt}}}
 \newtcolorbox{observacao}{caixa,colback=white,borderline west={2pt}{0pt}{line},
   before upper={\rotulo{ink3}{NOTA}\par\vspace{2pt}}}
 \newtcolorbox{conexao}{caixa,colback=leaftint,
@@ -142,9 +159,56 @@
 \renewcommand{\thedesafio}{\thesection.\arabic{desafio}}
 \newcommand{\iconequadro}{\tikz[baseline=0ex]{\fill[leaf] (0,0) rectangle (0.1,0.1);
   \fill[leaf] (0.13,0.13) rectangle (0.23,0.23);\fill[leaf] (0,0.13) rectangle (0.1,0.23);}}
+% nível de dificuldade (\nivel{1..3}, posto pelo marca_niveis.py antes de cada exercício):
+% três bolinhas, as cheias em verde; e o link para a resposta no Apêndice B
+\newcommand{\nivelatual}{1}
+\newcommand{\nivel}[1]{\renewcommand{\nivelatual}{#1}}
+\newcommand{\bolinha}[1]{\tikz[baseline=-0.6ex]{\ifnum#1>0 \fill[leaf] (0,0) circle (1.55pt);\else
+  \draw[line width=0.5pt,ink3] (0,0) circle (1.3pt);\fi}}
+\newcommand{\pontosnivel}{\bolinha{1}\hspace{1.2pt}\bolinha{\ifnum\nivelatual>1 1\else 0\fi}\hspace{1.2pt}%
+  \bolinha{\ifnum\nivelatual>2 1\else 0\fi}}
+\newcommand{\linkresp}{{\grot\scriptsize\color{ink3}\pontosnivel\enspace\textperiodcentered\enspace
+  \hyperref[resp:\thedesafio]{resposta, p.~\pageref*{resp:\thedesafio}}}}
 \newtcolorbox{desafio}[1][]{caixa,colback=white,borderline={0.8pt}{0pt}{leaf!45},before skip=7pt,after skip=7pt,top=6pt,bottom=7pt,
-  before upper={\refstepcounter{desafio}\iconequadro\enspace\rotulo{leaf}{EXERCÍCIO \thedesafio}%
-    \sufixo{#1}\par\vspace{2pt}}}
+  before upper={\refstepcounter{desafio}\label{ex:\thedesafio}\iconequadro\enspace\rotulo{leaf}{EXERCÍCIO \thedesafio}%
+    \sufixo{#1}\hfill\linkresp\par\vspace{2pt}}}
+% resumo do capítulo ("O QUE VOCÊ APRENDEU"), logo antes dos Exercícios: caixa branca com filete,
+% como a EXEMPLO, e uma tabela recurso · o que faz · exemplo. Cada linha da tabela é uma tabularx
+% própria, com as mesmas larguras de coluna: a caixa (breakable) pode passar para a página seguinte
+% entre duas linhas, mas nunca no meio de uma nem antes da segunda linha (o cabeçalho não fica sozinho
+% ou com uma linha só no pé da página).
+\newlength{\resumoA}\setlength{\resumoA}{28mm}
+\newlength{\resumoC}\setlength{\resumoC}{52mm}
+\newif\ifresumoprimeira
+\newcommand{\resumolinha}[3]{\par\noindent\begin{tabularx}{\linewidth}{@{}
+  >{\raggedright\arraybackslash}p{\resumoA}>{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}p{\resumoC}@{}}#1 & #2 & #3\end{tabularx}\par}
+\newcommand{\resumocab}{\resumolinha{\rotulo{ink3}{RECURSO}}{\rotulo{ink3}{O QUE FAZ}}%
+  {\rotulo{ink3}{EXEMPLO}}\nopagebreak\vspace{3pt}{\color{ink3}\hrule height 0.5pt}\nopagebreak
+  \vspace{3pt}\global\resumoprimeiratrue}
+\makeatletter
+% A última linha também não fica sozinha no topo da página seguinte: cada caixa grava no .aux
+% quantas linhas tem (\resumototal), e a linha de número total-1 recebe o \nopagebreak.
+\newcount\resumon
+\newcount\resumoid
+\newcommand{\resumototal}[2]{\expandafter\gdef\csname resumo@total@#1\endcsname{#2}}
+\newcommand{\resumoultima}{\ifcsname resumo@total@\the\resumoid\endcsname
+  \numexpr\csname resumo@total@\the\resumoid\endcsname-1\relax\else -1\fi}
+\newcommand{\rr}[3]{\ifresumoprimeira\global\resumoprimeirafalse\global\resumon=0\else
+  \nopagebreak\vspace{3pt}{\color{line}\hrule height 0.5pt}%
+  \ifnum\resumon<2 \nopagebreak\else\ifnum\resumon=\resumoultima\nopagebreak\fi\fi
+  \vspace{3pt}\fi
+  \global\advance\resumon by 1\resumolinha{#1}{#2}{#3}}
+% a parte que passa para a página seguinte abre com "O QUE VOCÊ APRENDEU (continuação)", como os
+% blocos de código
+\newtcolorbox{resumo}{caixa,breakable,colback=white,borderline={0.6pt}{0pt}{line},fontupper=\small,
+  title after break={\rotulo{ink2}{O QUE VOCÊ APRENDEU}\ {\grot\scriptsize\color{ink3}(continuação)}},
+  colbacktitle=white,coltitle=ink2,titlerule=0pt,toptitle=8pt,bottomtitle=0pt,
+  lefttitle=12pt,righttitle=12pt,
+  before upper={\global\advance\resumoid by 1\rotulo{ink2}{O QUE VOCÊ APRENDEU}\par\nopagebreak
+    \vspace{4pt}\nopagebreak\resumocab},
+  after upper={\immediate\write\@auxout{\string\resumototal{\the\resumoid}{\the\resumon}}}}
+\makeatother
 % seção de desafios no fim do capítulo: um bloco único que cabe inteiro ou vai para a
 % página seguinte (nunca deixa um desafio sozinho numa página)
 \newsavebox{\caixadesafios}
@@ -157,6 +221,11 @@
 % dentro de nós TikZ o espaço entre palavras encolhe: \esp o fixa (usar depois de \selectfont)
 \newcommand{\esp}{\spaceskip=.24em plus .08em minus .04em\xspaceskip=\spaceskip}
 \newcommand{\code}[1]{\texttt{\textcolor{ink}{#1}}}
+% trecho de uma mensagem de erro do R citado na prosa (caixas "Quando dá erro"): na cor das
+% mensagens de erro dos blocos; não é código, por isso o checa_escopo não o lê
+\newcommand{\msg}[1]{\texttt{\textcolor{cWarn}{#1}}}
+% marca, sem imprimir nada, a primeira vez que um recurso do R aparece (alimenta o Índice de funções)
+\newcommand{\indfun}[2]{\phantomsection\label{fn:#1}}
 \newcommand{\R}{R}
 
 % ---------------------------------------------------------------------
@@ -214,8 +283,17 @@
   toptitle=4pt,bottomtitle=4pt,lefttitle=10pt,righttitle=9pt,
   left=11pt,right=11pt,top=9pt,bottom=9pt,
   coltext=cFg,before skip=10pt,after skip=10pt,
+  grow to left by=\caixalarga,grow to right by=\caixalarga,
   title={\cbcabeca{\cbtitle}},
   title after break={\cbcabeca{\cbtitle\ \textcolor{ink3}{(continuação)}}},#1}
 \renewenvironment{kframe}{\expandafter\codecard\expandafter[\cbmodo]}{\endcodecard}
+% fim de linha dentro dos blocos (o pos_tex.py põe uma das duas em cada linha): no alltt, o \par de
+% cada linha deixa um \penalty\interlinepenalty, que é onde o tcolorbox pode quebrar o bloco;
+% 10000 proíbe a quebra depois da linha (o \nopagebreak não serve: o \penalty0 vinha logo depois).
+% O \interlinepenalty também vale entre as linhas visuais de uma mesma linha do alltt que
+% quebrasse em duas; o que impede isso é o limite de 92 caracteres por linha de código
+% (checa_foco.py) e o hook error do 01_capa.Rnw, que divide as mensagens longas.
+\newcommand{\linhapresa}{\interlinepenalty=10000\relax}
+\newcommand{\linhalivre}{\interlinepenalty=0\relax}
 
 \hypersetup{pdftitle={Linguagem R -- Volume 1: primeiro ciclo},pdfauthor={Danilo Almeida Lopes}}

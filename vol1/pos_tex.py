@@ -1,15 +1,24 @@
 """Pós-processa o livro.tex gerado pelo knitr, antes do XeLaTeX.
 
-Cada bloco de código (kframe) vira um único ambiente alltt em que as primeiras e as últimas
-linhas recebem \\nopagebreak. Assim o bloco pode se dividir entre páginas, mas nunca deixa um
-pedaço com menos de MIN linhas sozinho no pé ou no topo de uma página. Blocos com até
-CURTO linhas ficam indivisíveis.
+Cada bloco de código (kframe) vira um único ambiente alltt em que cada linha termina com
+\\linhapresa (proíbe a quebra de página depois dela) ou \\linhalivre (permite). Assim o bloco
+pode se dividir entre páginas, mas nunca deixa um pedaço com menos de MIN+1 (4) linhas sozinho
+no pé ou no topo de uma página (o checa_layout.py cobra MIN = 3: a linha a mais é folga, e
+mudar para exatamente MIN mexeria na paginação do volume inteiro sem ganho), nunca separa um comando da saída logo abaixo dele e nunca corta ao
+meio uma saída de até SAIDA_CURTA linhas. Blocos com até CURTO linhas ficam indivisíveis.
+
+Por que não \\nopagebreak: no alltt, o fim de cada linha é um \\par seguido de
+\\penalty\\interlinepenalty (0), que é um ponto de quebra legal mesmo depois do \\penalty10000
+do \\nopagebreak; o \\vsplit do tcolorbox quebrava ali. As duas macros (no preâmbulo) mudam o
+próprio \\interlinepenalty da linha: 10000 (presa) ou 0 (livre). As linhas de saída começam com
+\\leavevmode, para a cor não abrir outro ponto de quebra antes delas.
 """
 import re
 import sys
 
 MIN = 3
 CURTO = 6
+SAIDA_CURTA = 5
 
 
 def escapa_verbatim(linha):
@@ -19,35 +28,57 @@ def escapa_verbatim(linha):
 
 def reescreve(corpo):
     linhas = []                       # cada item: uma linha já pronta para o alltt
+    saida = []                        # True se a linha é saída do R (## ...), False se é comando
     modo = None
     for ln in corpo.split("\n"):
         s = ln.strip()
         if s.endswith("\\begin{alltt}"):
             antes = s[: -len("\\begin{alltt}")]
             if antes:
-                linhas.append(antes)
+                linhas.append(antes); saida.append(False)
             modo = "alltt"; continue
         if s == "\\end{alltt}":
             modo = None; continue
         if s.endswith("\\begin{verbatim}"):
             antes = s[: -len("\\begin{verbatim}")]
             if antes:
-                linhas.append(antes)
+                linhas.append(antes); saida.append(True)
             modo = "verb"; continue
         if s == "\\end{verbatim}":
             modo = None; continue
         if modo == "alltt":
-            linhas.append(ln)
+            linhas.append(ln); saida.append(False)
         elif modo == "verb":
-            linhas.append("{\\color{ghOut}" + escapa_verbatim(ln) + "}")
+            # \\leavevmode antes da cor: um \\color no modo vertical deixa um nó (whatsit) entre as
+            # linhas, e a cola logo depois dele vira um ponto de quebra legal (comando no pé da
+            # página e a saída dele no topo da seguinte)
+            linhas.append("\\leavevmode{\\color{ghOut}" + escapa_verbatim(ln) + "}"); saida.append(True)
         elif s:
-            linhas.append(s)          # mensagens e avisos do R (já em LaTeX)
+            linhas.append(s); saida.append(True)   # mensagens e avisos do R (já em LaTeX)
     while linhas and not linhas[-1].strip():
-        linhas.pop()
+        linhas.pop(); saida.pop()
     n = len(linhas)
     if n > CURTO:
+        # presa[i]: não pode quebrar a página entre a linha i e a i+1. As MIN primeiras e as MIN
+        # últimas fronteiras ficam presas: cada pedaço tem pelo menos MIN+1 linhas
+        presa = [False] * n
         for i in list(range(min(MIN, n))) + list(range(max(0, n - MIN - 1), n - 1)):
-            linhas[i] = linhas[i] + "\\nopagebreak"
+            presa[i] = True
+        i = 0
+        while i < n:
+            if not saida[i]:
+                if i + 1 < n and saida[i + 1]:
+                    presa[i] = True               # comando e a saída logo abaixo dele
+                i += 1; continue
+            j = i
+            while j + 1 < n and saida[j + 1]:
+                j += 1
+            if j - i + 1 <= SAIDA_CURTA:          # saída curta (linhas i..j): inteira
+                for k in range(i, j):
+                    presa[k] = True
+            i = j + 1
+        for i in range(n - 1):
+            linhas[i] = linhas[i] + ("\\linhapresa" if presa[i] else "\\linhalivre")
     modo_caixa = "unbreakable" if n <= CURTO else "breakable"
     return modo_caixa, "\\begin{alltt}\n" + "\n".join(linhas) + "\n\\end{alltt}"
 

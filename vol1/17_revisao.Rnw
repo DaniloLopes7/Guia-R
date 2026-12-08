@@ -11,6 +11,7 @@ reescrevê-las; cada uma vem do capítulo em que foi criada: \code{media\_final}
 comentadas estão no Apêndice B.
 
 \subsection*{Conjuntos e números}\phantomsection\addcontentsline{toc}{subsection}{Conjuntos e números}
+\nivel{3}
 \begin{desafio}[\ -- Inscrições em duas oficinas]
 As matrículas das oficinas de Python e de SQL vieram com repetições e falhas de leitura:\par
 \code{py <- c(101, 105, 102, NA, 110, 105, 108, 101, 112)}\par
@@ -21,6 +22,7 @@ em \code{B}, nas duas e em pelo menos uma. Esperado para \code{turmas(py, sq)}: 
 Confira o total pela inclusão--exclusão.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}[\ -- Que número é este?]
 Escreva \code{tipo\_num(x)}, que recebe um valor e devolve \code{"faltando"} para \code{NA},
 \code{"infinito"} para \code{Inf} ou \code{-Inf}, \code{"decimal"} quando há parte fracionária,
@@ -29,6 +31,7 @@ Escreva \code{tipo\_num(x)}, que recebe um valor e devolve \code{"faltando"} par
 "natural" "decimal" "natural" "faltando" "infinito" "decimal"}. A ordem dos testes importa.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}[\ -- De decimal para fração]
 Escreva \code{fracao\_de(x, max\_den = 1000)}, que procura, com \code{den} de 1 a
 \code{max\_den}, o primeiro denominador em que \code{x * den} fica a menos de \code{1e-9} de um
@@ -38,6 +41,7 @@ Esperado: \code{fracao\_de(0.375)} dá 3/8, \code{fracao\_de(1/6)} dá 1/6,
 dá \code{NA}.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Números de Niven em binário]
 Um número é \textbf{de Niven} quando é divisível pela soma dos seus algarismos, como 21
 ($2+1=3$). (a) Com \code{digitos} e \code{sapply}, liste os números de Niven de 1 a 50 (esperado:
@@ -48,6 +52,7 @@ testa se eles se leem igual nos dois sentidos com \code{rev}. Esperado entre os 
 \end{desafio}
 
 \subsection*{Potências, raízes e polinômios}\phantomsection\addcontentsline{toc}{subsection}{Potências, raízes e polinômios}
+\nivel{2}
 \begin{desafio}[\ -- Potência perfeita]
 Escreva \code{potencia\_perfeita(n)}, que devolve \code{c(base = , expoente = )} com o maior
 expoente possível. Use a \code{fatora}, conte o expoente de cada primo com \code{sapply} e tome o
@@ -56,6 +61,7 @@ MDC desses expoentes com \code{Reduce}. Esperado, com \code{paste(..., collapse 
 \code{raiz} do Capítulo 5, com tolerância.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}[\ -- O polinômio das raízes]
 Escreva \code{pol\_de\_raizes(r)}, que multiplica, num \code{for}, os fatores $x-r_i$ (o vetor
 \code{c(-r[i], 1)}) com a \code{mult\_pol} e devolve os coeficientes em ordem crescente de grau.
@@ -64,6 +70,7 @@ Esperado: \code{pol\_de\_raizes(c(1, 2, 3))} dá \code{-6 11 -6 1}. Confira com 
 com a \code{raizes\_2grau} e as de \code{pol\_de\_raizes(c(-1, 0.5, 4))} com \code{polyroot}.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Radical duplo]
 Às vezes $\sqrt{a+2\sqrt b}$ é igual a $\sqrt x+\sqrt y$, com $x+y=a$ e $xy=b$ inteiros.
 Escreva \code{desaninha(a, b)}, que procura, num \code{for} com $x$ de \code{a} até 1, o par
@@ -73,6 +80,7 @@ Escreva \code{desaninha(a, b)}, que procura, num \code{for} com $x$ de \code{a} 
 \end{desafio}
 
 \subsection*{Primos, MDC, MMC e proporções}\phantomsection\addcontentsline{toc}{subsection}{Primos, MDC, MMC e proporções}
+\nivel{2}
 \begin{desafio}[\ -- Primos gêmeos]
 Primos gêmeos são primos que diferem por 2, como 11 e 13. Com \code{eh\_primo} e \code{sapply},
 guarde em \code{P} os primos até 200 (esperado: 46). Com \code{intersect(P, P + 2)}, que traz o
@@ -80,6 +88,7 @@ maior primo de cada par, ache o menor (esperado: 15 pares, de 3 a 197) e confira
 $(5;\,7)$, o número do meio é sempre múltiplo de 6.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- MDC e MMC pela fatoração]
 Escreva \code{mdc\_mmc\_fat(a, b)}, que devolve \code{c(mdc = , mmc = )} a partir da
 \code{fatora}: o MDC multiplica os primos comuns (\code{intersect}) com o menor expoente, e o MMC
@@ -89,6 +98,7 @@ multiplica todos os primos (\code{union}) com o maior. Esperado: 12 e 2520 para
 em laços \code{for}, para que um par sem primos comuns dê MDC igual a 1.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}[\ -- Engrenagens]
 Duas engrenagens acopladas têm \code{dA} e \code{dB} dentes, e a primeira gira a \code{rpmA}
 voltas por minuto. Escreva \code{engrenagens(dA, dB, rpmA)}, que devolve um vetor nomeado com a rotação da segunda
@@ -97,6 +107,7 @@ reencontrarem (\code{voltas\_A} e \code{voltas\_B}, com a \code{mmc} dos dentes)
 (\code{segundos}). Esperado: \code{engrenagens(12, 18, 30)} dá 20, 3, 2 e 6.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}[\ -- Divisão proporcional]
 Escreva \code{divide\_prop(total, pesos, inversa = FALSE)}, que reparte \code{total} em partes
 proporcionais aos \code{pesos} com a \code{regra3\_direta} ou, com \code{inversa = TRUE},
@@ -106,6 +117,7 @@ Esperado: \code{divide\_prop(1200, c(2, 3, 5))} dá \code{240 360 600} e
 partes somam o total.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Frações egípcias]
 Toda fração $\frac{num}{den}$ entre 0 e 1 é uma soma de frações $\frac1k$ diferentes. Escreva
 \code{egipcia(num, den)}, que, num \code{while}, tira a maior $\frac1k$ que cabe
@@ -115,6 +127,7 @@ simplifica com a
 \code{2 3} para 5/6 e \code{3 8 120} para 7/15. Confira que \code{sum(1 / k)} volta a 4/13.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Uma cifra RSA de brinquedo]
 (a) Com \code{p <- 61} e \code{q <- 53}, confira com \code{eh\_primo} que os dois são primos e
 calcule \mbox{\code{n <- p * q}} e \mbox{\code{phi <- (p - 1) * (q - 1)}}. (b) Com um
@@ -127,6 +140,7 @@ volta. Cifre \code{c(82, 79, 83, 65)} com \mbox{\code{potmod(m, e, n)}} e decifr
 \end{desafio}
 
 \subsection*{Inequações no R}\phantomsection\addcontentsline{toc}{subsection}{Inequações no R}
+\nivel{3}
 \begin{desafio}[\ -- Qual plano de dados?]
 Três planos custam \code{A = 30 + 4 * g}, \code{B = 50 + 2 * g} e \code{C = 90} reais por mês,
 com \code{g} em GB. Escreva \code{custo(g)}, que devolve os três preços com nomes. Numa grade
@@ -136,6 +150,7 @@ plano. Esperado: \code{A: de 0 a 10 GB}, \code{B: de 10.5 a 20 GB}, \code{C: de 
 Confira os empates em 10 e em 20 GB.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}[\ -- Sistema de inequações como interseção]
 Resolva o sistema $x^2-5x+6\ge0$ e $x^2-4<0$ como conjuntos. Numa grade \code{(-500:500) / 100},
 guarde em \code{S1} e \code{S2} os pontos que satisfazem cada inequação e tome
@@ -144,6 +159,7 @@ guarde em \code{S1} e \code{S2} os pontos que satisfazem cada inequação e tome
 pedaço só e teste a fronteira $x=2$ direto nas duas inequações.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Positiva para todo x]
 Para quais inteiros \code{k} de $-10$ a 10 a expressão $x^2+kx+4$ é positiva para todo $x$?
 Responda de dois jeitos: (a) com a \code{raizes\_2grau}, guardando os \code{k} em que ela devolve
@@ -152,6 +168,7 @@ um vetor vazio; (b) numa grade \code{(-2000:2000) / 100}, guardando os \code{k} 
 \code{setequal} que os dois jeitos concordam.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Faixa de lucro]
 O lucro de uma fábrica é $L(x)=-x^2+10x-16$ (em mil reais), com $x$ em milhares de unidades.
 Ache as fronteiras de $L(x)>0$ com a \code{raizes\_2grau} (esperado: 2 e 8), os extremos da
@@ -160,6 +177,7 @@ e \code{max}, a produção de lucro máximo (esperado: 5, com lucro 9). Desenhe 
 \code{curve}, o eixo com \code{abline(h = 0)} e as fronteiras com \code{abline(v = ...)}.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}[\ -- Quanto preciso tirar?]
 Escreva \code{p2\_minima(p1, meta = 6)}, que testa a inequação
 \code{media\_final(p1, p2) >= meta} numa grade \code{seq(0, 10, by = 0.1)} de notas \code{p2} e

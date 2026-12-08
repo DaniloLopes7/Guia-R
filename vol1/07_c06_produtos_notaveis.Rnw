@@ -118,6 +118,21 @@ das etapas feitas à parte. A ordem das etapas não muda o resultado. Na chamada
 \code{antes =}, \code{depois =} e \code{inversa =} não são obrigatórios, mas deixam claro qual vetor
 é qual. O Capítulo 8 usa a \code{regra3\_composta} num caso com quatro grandezas.
 
+\begin{erro}
+A \code{regra3\_composta} precisa de um valor de \code{inversa} para cada grandeza. Com um só:
+
+<<c6_composta_erro, error=TRUE, titulo="Um vetor mais curto que os outros">>=
+regra3_composta(6, antes = c(5, 8), depois = c(4, 6), inversa = TRUE)
+regra3_composta(6, antes = c(5, 8), depois = c(4, 6), inversa = c(TRUE, TRUE))
+@
+
+A mensagem \msg{valor ausente onde TRUE/FALSE necessário} diz que o \code{if} recebeu
+\code{NA} no lugar de um \code{TRUE} ou \code{FALSE}. Na segunda volta do \code{for}, a função
+pede \code{inversa[2]}, mas o vetor \code{inversa} só tem uma posição, e uma posição que não
+existe dá \code{NA}. A correção é passar os três vetores com o mesmo tamanho, como pede a
+definição: com \code{c(TRUE, TRUE)}, a resposta volta a ser 10 dias.
+\end{erro}
+
 \subsection{Produtos notáveis conferidos num vetor}
 Um produto notável é uma identidade que vale para todo $x$, como $(x+3)^2=x^2+6x+9$. No R, os dois
 lados podem ser calculados para muitos valores de $x$ de uma vez, num vetor, e comparados com
@@ -245,7 +260,7 @@ os produtos notáveis da seção anterior, agora como vetores de coeficientes: \
 $x^2-16$, e \code{-1 0 0 1} é $x^3-1$.
 
 \begin{definicao}[\ -- \code{outer}]
-\code{outer(x, y)} multiplica cada elemento de \code{x} por cada elemento de \code{y} e devolve
+\indfun{outer}{outer}\code{outer(x, y)} multiplica cada elemento de \code{x} por cada elemento de \code{y} e devolve
 uma \textbf{tabela}: a linha \code{i} e a coluna \code{j} guardam \code{x[i] * y[j]}. Com um
 terceiro argumento, o nome de uma operação entre aspas, como em \code{outer(x, y, "+")}, a
 tabela guarda \code{x[i] + y[j]}. As tabelas (matrizes) são o assunto dos Capítulos 10 e 11; por
@@ -288,6 +303,29 @@ Um bom teste para \code{mult\_pol}: o produto avaliado em \code{x} tem de ser ig
 dos valores, ou seja, \code{avalia\_pol(mult\_pol(p, q), x)} e
 \code{avalia\_pol(p, x) * avalia\_pol(q, x)} dão o mesmo vetor para qualquer \code{x}.
 \end{observacao}
+
+\begin{exemplo}[\ -- custo, receita e lucro]
+Uma oficina gasta $C(q)=500+20q+0{,}5q^2$ reais para produzir $q$ peças e vende cada peça por
+R\$ 80. O lucro é a receita menos o custo. Com os polinômios guardados como vetores de
+coeficientes, quantas peças dão o maior lucro, e com quantas a oficina tem lucro?
+
+<<c6_lucro, titulo="Lucro como vetor de coeficientes">>=
+custo <- c(500, 20, 0.5)            # 500 + 20q + 0,5q^2
+receita <- c(0, 80, 0)              # 80q
+lucro <- receita - custo            # coeficiente a coeficiente
+lucro
+q <- 0:120
+l <- avalia_pol(lucro, q)
+q[l == max(l)]                      # a produção de maior lucro
+max(l)
+c(min(q[l > 0]), max(q[l > 0]))     # menor e maior produção com lucro
+@
+
+Como os dois vetores têm o mesmo tamanho, \code{receita - custo} subtrai grau a grau e dá o
+lucro $-500+60q-0{,}5q^2$. A \code{avalia\_pol} calcula esse polinômio para cada $q$ de 0 a 120,
+e os filtros respondem às perguntas: o lucro máximo, R\$ 1.300, vem com 60 peças, e a oficina tem
+lucro (valor positivo) de 10 a 110 peças.
+\end{exemplo}
 
 \subsection{Fatoração por busca}
 Fatorar o trinômio $x^2+bx+c$ é escrevê-lo como $(x+r)(x+s)$, com $r+s=b$ e $r\cdot s=c$. O
@@ -345,7 +383,7 @@ O \textbf{desvio-padrão} mede o quanto os dados se afastam, em média, da médi
 entre si têm desvio-padrão pequeno; dados espalhados, grande.
 
 \begin{definicao}[\ -- \code{sd}]
-\code{sd(x)} devolve o desvio-padrão dos números do vetor \code{x}. A conta é a raiz de
+\indfun{sd}{sd}\code{sd(x)} devolve o desvio-padrão dos números do vetor \code{x}. A conta é a raiz de
 $\sum(x_i-\bar x)^2/(n-1)$: a soma dos quadrados das distâncias até a média, dividida pelo
 tamanho menos 1. Exemplo: \code{sd(c(2, 4, 6))} dá 2, e \code{sd(c(5, 5, 5))} dá 0, porque
 ninguém se afasta da média.
@@ -379,19 +417,32 @@ aparece na variância: a média de $(x-\bar x)^2$ é igual à média de $x^2$ me
 confirma a última linha do bloco acima.
 \end{conexao}
 
+\begin{resumo}
+\rr{\code{regra3\_direta}, \code{regra3\_inversa}}{funções do guia: o valor procurado numa regra de três direta ou inversa}{\code{regra3\_direta(4, 10, 6)}}
+\rr{\code{regra3\_composta}}{função do guia: regra de três com várias grandezas; \code{inversa} marca as inversas}{\code{regra3\_composta(6, c(5, 8), c(4, 6), c(TRUE, TRUE))}}
+\rr{\code{c(a0, a1, a2)}}{polinômio como vetor de coeficientes, em ordem crescente de grau}{\code{c(-16, 0, 1)}}
+\rr{\code{avalia\_pol}, \code{mult\_pol}}{funções do guia: o valor do polinômio em \code{x}; o produto de dois polinômios}{\code{mult\_pol(c(3, 1), c(3, 1))}}
+\rr{\code{outer}}{tabela com \code{x[i] * y[j]} (ou outra operação, como \code{"+"})}{\code{outer(1:3, 1:2)}}
+\rr{\code{sd}}{desvio-padrão dos números de um vetor}{\code{s <- sd(notas)}}
+\rr{z-score}{padroniza um vetor: média 0 e desvio-padrão 1}{\code{(notas - m) / s}}
+\end{resumo}
+
 \subsection{Exercícios}
+\nivel{1}
 \begin{desafio}
 Uma receita para 4 pessoas usa \code{receita <- c(farinha = 500, ovos = 3, leite = 250)}.
 Escreva \code{escala\_receita(ingredientes, pessoas\_base, pessoas)} com \code{regra3\_direta}.
 Esperado: \code{escala\_receita(receita, 4, 6)} dá 750, 4,5 e 375, com os nomes dos ingredientes.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Uma viagem leva 3 h a 80 km/h. Com \code{regra3\_inversa}, calcule o tempo para as velocidades
 \code{seq(60, 120, by = 20)} (esperado: \code{4.0 3.0 2.4 2.0}) e filtre as velocidades que
 fazem a viagem em até 2,5 h (esperado: \code{100 120}).
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Com \code{regra3\_composta}, escreva \code{dias\_obra(operarios, horas)}, que responde ao exemplo
 da seção (5 operários a 8 h/dia levam 6 dias) para qualquer equipe (esperado:
@@ -400,6 +451,7 @@ h/dia e mostre com \code{cat}, numa linha, as combinações que terminam em até
 9 combinações).
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{maior\_dif(a, b)}, que devolve a maior diferença absoluta entre dois vetores. Com
 \code{x <- seq(-5, 5, by = 0.25)} e \code{y <- 2}, mostre que (a) $(x-y)^3=x^3-3x^2y+3xy^2-y^3$ e
@@ -407,6 +459,7 @@ Escreva \code{maior\_dif(a, b)}, que devolve a maior diferença absoluta entre d
 maior diferença (esperado: 210) e os valores de \code{x} em que coincidem (esperado: $-2$ e 0).
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 O método de Horner avalia um polinômio sem calcular potências: começa com \code{r <- 0} e, do
 coeficiente de maior grau para o de menor, troca \code{r} por \code{r * x + p[k]}. Escreva
@@ -415,15 +468,18 @@ coeficiente de maior grau para o de menor, troca \code{r} por \code{r * x + p[k]
 (esperado: \code{1 2 3}).
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Escreva \code{soma\_pol(p, q)}, que soma dois polinômios de tamanhos diferentes: complete o
 menor com zeros (\code{numeric(...)}) e, com um \code{while}, retire os zeros do fim, deixando ao
 menos um coeficiente. Esperado: \code{soma\_pol(c(1, 2, 3), c(4, -2))} dá \code{5 0 3},
 \code{soma\_pol(c(1, 1, 1), c(0, 0, -1))} dá \code{1 1} e \code{soma\_pol(c(2, 1), c(-2, -1))}
-dá \code{0}. Dica: \code{r[-length(r)]} é o vetor \code{r} sem o último elemento (o índice negativo do
+dá \code{0}.
+\par\emph{Dica:} \code{r[-length(r)]} é o vetor \code{r} sem o último elemento (o índice negativo do
 Capítulo 1).
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Colocar em evidência é achar o maior fator comum dos termos: o MDC dos coeficientes e a menor
 potência de $x$ presente. Escreva \code{evidencia(p)}, que devolve \code{c(mdc = , grau = )}:
@@ -432,6 +488,7 @@ um \code{while} acha o primeiro coeficiente diferente de zero e um \code{for} ac
 $6x^3-9x^2=3x^2(2x-3)$, e \code{evidencia(c(0, 4, 8, 0, 12))} dá 4 e 1.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Escreva \code{padroniza(x)}, que devolve os z-scores de \code{x}. Ana tirou 7,5 na turma A,
 \code{c(5, 6.5, 7.5, 6, 4.5, 8, 5.5, 7)}, e Bruno tirou 8 na turma B,
@@ -444,6 +501,7 @@ própria turma? (Esperado: $z\approx1{,}02$ para Ana e $z\approx-0{,}31$ para Br
 \subsection{Desafios}
 Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
 
+\nivel{3}
 \begin{desafio}[\ -- Polinômio por extenso]
 Escreva \code{pol\_texto(p)}, que devolve o polinômio como texto, do maior grau para o menor.
 Pule os coeficientes nulos, escreva \code{x} em vez de \code{1x} e \code{-x} em vez de \code{-1x},
@@ -452,8 +510,10 @@ use \code{x} para o grau 1 e \code{x\^{}k} para os outros, e separe os termos co
 \code{c(2, -3, 1)}, \code{"4x\^{}3 - x"} para \code{c(0, -1, 0, 4)}, \code{"-5"} para \code{-5}
 e \code{"0"} para \code{c(0, 0)}. Por fim, mostre \code{pol\_texto(mult\_pol(c(-1, 1), c(1, 1, 1)))}
 (esperado: \code{"x\^{}3 - 1"}).
+\par\emph{Dica:} percorra os coeficientes com um \code{for} que vai de \code{length(p)} até 1 e trate à parte o sinal e o valor absoluto (\code{abs}) de cada um.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Binômio e triângulo de Pascal]
 (a) Escreva \code{binomio(a, n)}, que expande $(x+a)^n$ multiplicando \code{c(a, 1)} $n$ vezes com
 \code{mult\_pol}, a partir de \code{1} (esperado: \code{binomio(2, 5)} dá
@@ -464,8 +524,10 @@ Pascal com um \code{for}: comece com \code{linha <- 1} e troque-a por
 \code{pascal(n)} para $n$ de 1 a 10 e que \code{binomio(2, 5)} é \code{pascal(5) * 2\^{}(5:0)}.
 (d) Confira com \code{all.equal} que \code{avalia\_pol(binomio(2, 5), x)} é $(x+2)^5$ para
 \code{x <- seq(-3, 1, by = 0.25)}.
+\par\emph{Dica:} nas duas funções, um \code{for} sobre \code{seq\_len(n)} atualiza a mesma variável a cada volta; com \code{n = 0}, ele não dá nenhuma volta e fica o valor inicial.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Fatorador de trinômios]
 (a) Escreva \code{raizes\_inteiras(p, q)}, que devolve, em ordem crescente, as raízes inteiras de
 $x^2+px+q$ ou \code{numeric(0)} se o trinômio não fatora nos inteiros: com $q=0$, as raízes são
@@ -476,4 +538,5 @@ trinômio (use \code{stop} se não zerarem) e devolve o texto da fatoração, co
 Exercício 6.9 em cada fator (esperado: \code{"(x + 5)(x - 3)"} para $(2, -15)$), ou
 \code{"não fatora nos inteiros"}. (c) Conte quantos trinômios com \code{p} e \code{q} de $-10$ a 10
 fatoram nos inteiros (esperado: 76 dos 441).
+\par\emph{Dica:} em (c), use dois \code{for}, um dentro do outro, e some 1 ao contador sempre que o \code{length} das raízes inteiras for maior que 0.
 \end{desafio}

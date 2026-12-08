@@ -7,4 +7,5 @@
   {\grot\bfseries\fontsize{14.5}{18}\selectfont\color{ink}Apêndice #1 \textperiodcentered\ #2}\par
   {\color{line}\rule{\linewidth}{0.6pt}}\par\vspace{2pt}}
 \newcommand{\resp}[2][5]{\par\precisa{#1\baselineskip}\vspace{4pt}%
-  {\grot\bfseries\fontsize{11}{14}\selectfont\color{leaf}Exercício #2}\par\nopagebreak\vspace{1pt}\nopagebreak}
+  \noindent{\phantomsection\label{resp:#2}\grot\bfseries\fontsize{11}{14}\selectfont\color{leaf}Exercício #2}\hfill
+  {\grot\scriptsize\color{ink3}\hyperref[ex:#2]{enunciado, p.~\pageref*{ex:#2}}}\par\nopagebreak\vspace{1pt}\nopagebreak}

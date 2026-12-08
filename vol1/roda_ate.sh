@@ -1,6 +1,8 @@
 #!/bin/bash
 # Roda no R, numa sessão só, os blocos dos capítulos 1..N e depois os das respostas 1..N
-# (a mesma ordem do build). Para no primeiro erro, dizendo arquivo e bloco.
+# (a mesma ordem do build). Para no primeiro erro, dizendo arquivo e bloco. Nos blocos cujo
+# rótulo termina em _erro (caixas "Quando dá erro"), o erro é esperado: eles falham só se não
+# derem erro nenhum ou se a última linha (a correção) também der erro.
 # Uso: ./roda_ate.sh N       (N de 1 a 12; "A" = capítulos 1 a 12, revisão e respostas do Apêndice A)
 cd "$(dirname "$0")"
 export LANG=pt_BR.UTF-8 LC_ALL=pt_BR.UTF-8 LC_NUMERIC=C
@@ -42,13 +44,31 @@ cat > "$tmp/roda.R" <<'RSCRIPT'
       if (inicio[i] + 1 > fim[i] || !nzchar(trimws(codigo))) next
       n_blocos <- n_blocos + 1
       sink(nullfile())
-      res <- tryCatch({
+      if (grepl("_erro$", rotulo)) {
+        # bloco "Quando dá erro" (error=TRUE no knitr): o erro é esperado e o bloco continua
+        # depois dele; o bloco falha se nenhuma linha der erro
+        # e a última expressão (a correção) tem de rodar sem erro
+        n_erros <- 0
+        ok <- TRUE
         for (expr in parse(text = codigo, keep.source = FALSE)) {
-          r <- withVisible(eval(expr, envir = env_guia))
-          if (r$visible) print(r$value)
+          ok <- tryCatch({
+            r <- withVisible(eval(expr, envir = env_guia))
+            if (r$visible) print(r$value)
+            TRUE
+          }, error = function(err) FALSE)
+          if (!ok) n_erros <- n_erros + 1
         }
-        NULL
-      }, error = function(err) conditionMessage(err))
+        res <- if (n_erros == 0) "o bloco _erro não deu erro nenhum" else
+          if (!ok) "o bloco _erro termina com erro: a correção também falha" else NULL
+      } else {
+        res <- tryCatch({
+          for (expr in parse(text = codigo, keep.source = FALSE)) {
+            r <- withVisible(eval(expr, envir = env_guia))
+            if (r$visible) print(r$value)
+          }
+          NULL
+        }, error = function(err) conditionMessage(err))
+      }
       sink()
       if (!is.null(res)) {
         cat(sprintf("roda_ate: ERRO em %s, bloco '%s': %s\n", arq, rotulo, res))

@@ -3,7 +3,8 @@
 # Sai com status diferente de 0 se houver qualquer problema (a ortografia é só informativa:
 # ela sempre lista fragmentos de hifenização e nomes próprios; revise a lista à mão).
 # Uso: ./verifica.sh [N|A]    (o build é sempre do volume todo; N limita os checadores a um capítulo)
-# O volume1.tex, o .pdf e o .log são apagados antes do build: se o knit (ou o XeLaTeX) falhar,
+# O volume1.tex, o .pdf, o .log, o .aux, o .toc e o .out são apagados antes do build (build a
+# frio, como o de quem compila do zip): se o knit (ou o XeLaTeX) falhar,
 # eles não são regerados e o build conta como falha, em vez de os verificadores lerem o PDF velho;
 # um .tex sem o \end{document} (knit interrompido no meio) também conta como falha.
 cd "$(dirname "$0")"
@@ -12,11 +13,14 @@ falhas=0
 resumo=()
 
 echo "=== build.sh"
-rm -f volume1.tex volume1.pdf volume1.log
-./build.sh
+rm -f volume1.tex volume1.pdf volume1.log volume1.aux volume1.toc volume1.out
+saida_build=$(./build.sh 2>&1); echo "$saida_build"
 erros=$(grep -c '^!' volume1.log 2>/dev/null); erros=${erros:-0}
 overfull=$(grep -c 'Overfull' volume1.log 2>/dev/null); overfull=${overfull:-0}
 n=$((erros + overfull))
+# o build.sh avisa quando o .aux não estabiliza: links de página e índice podem estar errados
+aux_instavel=0
+echo "$saida_build" | grep -q "aux não estabilizou" && aux_instavel=1 && n=$((n + 1))
 falta=""
 [ -s volume1.tex ] || falta+=" volume1.tex"
 [ -s volume1.pdf ] || falta+=" volume1.pdf"
@@ -30,7 +34,7 @@ if [ -n "$falta" ]; then
   printf '%s\n' "${resumo[@]}"
   echo "RESULTADO: build falhou; os verificadores não rodaram"; exit 1
 fi
-resumo+=("build: $erros erros, $overfull Overfull")
+resumo+=("build: $erros erros, $overfull Overfull$([ "$aux_instavel" -eq 1 ] && echo ', .aux NÃO estabilizou')")
 [ "$n" -gt 0 ] && falhas=$((falhas + 1))
 
 roda() {  # roda <nome> <comando...>: mostra a saída e guarda a última linha no resumo

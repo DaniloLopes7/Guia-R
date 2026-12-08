@@ -275,7 +275,7 @@ Sem raiz real, a parábola, que abre para cima, nunca toca o eixo. Em $k=\pm4$ h
 onde a expressão vale 0, e por isso esses valores ficam de fora.
 
 \resp{A.17}
-<<rA_17, fig.height=2.4, out.width="0.68\\linewidth", titulo="Faixa de lucro">>=
+<<rA_17, fig.height=2.2, titulo="Faixa de lucro">>=
 L <- function(x) -x^2 + 10*x - 16
 r <- raizes_2grau(-1, 10, -16)
 r

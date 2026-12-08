@@ -28,10 +28,10 @@ o código precisa saber decidir o que fazer.
 
 \subsubsection{Decisões com if e else}
 \begin{definicao}[\ -- \code{if} e \code{else}]
-O \code{if} faz o R escolher entre dois caminhos. A forma geral é
+O \indfun{if}{if}\code{if} faz o R escolher entre dois caminhos. A forma geral é
 \code{if (condição) \{ bloco 1 \} else \{ bloco 2 \}}: a \code{condição} é uma comparação, como
 \code{n > 0}; se ela der \code{TRUE}, roda o bloco 1; se der \code{FALSE}, roda o bloco 2. A
-condição tem de ser um \textbf{único} \code{TRUE} ou \code{FALSE}, nunca um vetor. O \code{else}
+condição tem de ser um \textbf{único} \code{TRUE} ou \code{FALSE}, nunca um vetor. O \indfun{else}{else}\code{else}
 é opcional: sem ele, quando a condição dá \code{FALSE}, nada acontece.
 \end{definicao}
 
@@ -91,7 +91,7 @@ Um \textbf{laço} repete um bloco de código várias vezes; cada repetição se 
 verdadeira.
 
 \begin{definicao}[\ -- \code{while}]
-\code{while (condição) \{ corpo \}} testa a condição; se ela der \code{TRUE}, roda o corpo e
+\indfun{while}{while}\code{while (condição) \{ corpo \}} testa a condição; se ela der \code{TRUE}, roda o corpo e
 volta a testar. O laço termina na primeira vez em que a condição dá \code{FALSE}. Como no
 \code{if}, a condição tem de ser um único \code{TRUE} ou \code{FALSE}.
 \end{definicao}
@@ -116,7 +116,7 @@ fecha; por isso a última saída, \code{n}, é 0. O laço deu três voltas, uma 
 Para escrever o que acontece em cada volta, o bloco usou o \code{cat}.
 
 \begin{definicao}[\ -- \code{cat}]
-\code{cat(a, b, ...)} escreve na tela os valores recebidos, um depois do outro, separados por um
+\indfun{cat}{cat}\code{cat(a, b, ...)} escreve na tela os valores recebidos, um depois do outro, separados por um
 espaço. Diferente da saída comum, não aparece o \code{[1]}, e os textos saem sem aspas. Ele não
 muda de linha sozinho: o texto especial \code{"\textbackslash n"} é a quebra de linha. O
 argumento \code{sep}, o mesmo do \code{paste} (Capítulo 2), troca o separador: com
@@ -182,7 +182,7 @@ Sem o \code{if}, \code{digitos(0)} seria vazio, porque o \code{while} nem começ
 já dá \code{FALSE}). O \code{if} trata esse caso antes, com o \code{return}.
 
 \begin{definicao}[\ -- \code{return}]
-\code{return(valor)} encerra a função na hora e devolve \code{valor}; as linhas seguintes não
+\indfun{return}{return}\code{return(valor)} encerra a função na hora e devolve \code{valor}; as linhas seguintes não
 rodam. Sem \code{return}, a função devolve o valor da última linha, como no Capítulo 1. Ele é
 útil para sair cedo num caso especial, como o 0 da \code{digitos}.
 \end{definicao}
@@ -216,7 +216,7 @@ A função \code{coprimos} recebe um par de números de cada vez. Para saber qua
 são coprimos com 12, testamos um por um com um laço \code{for}.
 
 \begin{definicao}[\ -- \code{for}]
-\code{for (var in vetor) \{ corpo \}} roda o corpo uma vez para cada elemento do \code{vetor}. Na
+\indfun{for}{for}\code{for (var in vetor) \{ corpo \}} roda o corpo uma vez para cada elemento do \code{vetor}. Na
 primeira volta, a variável \code{var} vale o primeiro elemento; na segunda, o segundo; e assim
 até o último. O número de voltas é o tamanho do vetor, conhecido antes de o laço começar.
 \end{definicao}
@@ -225,7 +225,7 @@ Para guardar um resultado por volta, o laço precisa de um vetor pronto, com uma
 volta. É o que fazem \code{numeric} e \code{logical}.
 
 \begin{definicao}[\ -- \code{numeric} e \code{logical}]
-\code{numeric(n)} cria um vetor com \code{n} zeros, e \code{logical(n)}, um vetor com \code{n}
+\indfun{numeric}{numeric}\code{numeric(n)} cria um vetor com \code{n} zeros, e \indfun{logical}{logical}\code{logical(n)}, um vetor com \code{n}
 valores \code{FALSE}; com \code{n = 0}, o vetor sai vazio. Para trocar o valor de uma posição,
 use o índice à esquerda da seta: \code{x[k] <- valor} grava \code{valor} na posição \code{k}.
 \end{definicao}
@@ -287,8 +287,8 @@ número) e \code{for} quando se percorre um vetor conhecido. Para percorrer as p
 vetor ou repetir um passo \code{n} vezes, o R tem duas funções próprias.
 
 \begin{definicao}[\ -- \code{seq\_along} e \code{seq\_len}]
-\code{seq\_along(x)} devolve as posições do vetor \code{x}: \code{1, 2, ..., length(x)}.
-\code{seq\_len(n)} devolve \code{1, 2, ..., n}, para repetir algo \code{n} vezes. Com
+\indfun{seq_along}{seq\_along}\code{seq\_along(x)} devolve as posições do vetor \code{x}: \code{1, 2, ..., length(x)}.
+\indfun{seq_len}{seq\_len}\code{seq\_len(n)} devolve \code{1, 2, ..., n}, para repetir algo \code{n} vezes. Com
 \code{x} vazio ou \code{n} igual a 0, as duas dão um vetor vazio, e o \code{for} não dá volta.
 \end{definicao}
 
@@ -333,6 +333,21 @@ for (i in 2:4) for (j in 1:(i - 1)) cat(i, j, "\n")   # j vai de 1 até i - 1
 A primeira saída tem $2\times3=6$ linhas: para cada \code{i}, o \code{j} passa por 1, 2 e 3.
 No segundo laço, cada \code{for} fica numa linha, sem chaves (o corpo é um só comando), e o
 \code{j} vai só até \code{i - 1}: saem só os pares com \code{j} menor que \code{i}.
+
+\begin{erro}
+A função \code{paridade}, do começo do capítulo, testa um número de cada vez. Com um vetor:
+
+<<c4_if_erro, error=TRUE, titulo="Um vetor na condição do if">>=
+paridade(c(10, 7, -3))         # três números de uma vez
+for (k in c(10, 7, -3)) cat(k, "é", paridade(k), "\n")   # um número por volta
+@
+
+A mensagem \msg{the condition has length > 1} (``a condição tem comprimento maior que 1'') diz
+que o \code{if} recebeu vários \code{TRUE} e \code{FALSE}: \code{c(10, 7, -3) \%\% 2 == 0} dá
+\code{TRUE FALSE FALSE}, e o \code{if} só aceita um. A correção é dar um número por vez ao
+\code{if}: o \code{for} chama a \code{paridade} para cada elemento, e saem as três respostas. O
+mesmo erro aparece no \code{while}.
+\end{erro}
 
 \subsection{As operações com os inteiros}
 Com inteiros negativos, a soma e o produto seguem a regra dos sinais. Na divisão com resto, o R
@@ -395,13 +410,19 @@ coprimos <- function(a, b) mdc(a, b) == 1   # substitui a versão com divisores(
 c(coprimos(12, 35), coprimos(1000003, 999999))
 @
 
-O \code{abs} (Capítulo 1) tira o sinal, e por isso \code{mdc(-12, 18)} dá 6. Se \code{b} já
-começa em 0, o laço não roda e a função devolve \code{a}: o MDC de 7 e 0 é 7. Criar de novo uma
-função com um nome que já existe substitui a versão antiga: daqui em diante, \code{coprimos} usa
-a \code{mdc}. Repare que a nova \code{coprimos} não tem chaves: quando o corpo de uma função é
-uma conta só, as chaves podem sair, como no \code{if} e no \code{for} de uma linha. A função
-devolve o valor dessa conta. No último par, ela faz quatro divisões, onde a antiga montaria um vetor de um milhão
-de números.
+\precisa{4\baselineskip}
+Quatro detalhes do bloco:
+
+\begin{itemize}
+\item o \code{abs} (Capítulo 1) tira o sinal, e por isso \code{mdc(-12, 18)} dá 6;
+\item se \code{b} já começa em 0, o laço não roda e a função devolve \code{a}: o MDC de 7 e 0 é 7;
+\item criar de novo uma função com um nome que já existe substitui a versão antiga: daqui em
+  diante, a \code{coprimos} usa a \code{mdc}. No último par, a nova \code{coprimos} faz quatro divisões, onde a antiga
+  montaria um vetor de um milhão de números;
+\item a nova \code{coprimos} não tem chaves: quando o corpo de uma função é uma conta só, as
+  chaves podem sair, como no \code{if} e no \code{for} de uma linha, e a função devolve o valor
+  dessa conta.
+\end{itemize}
 
 \begin{atento}
 A \code{mdc} trabalha com um par de cada vez: o \code{while (b != 0)} precisa de um único
@@ -510,6 +531,27 @@ A soma $\frac16+\frac13$ dá $\frac9{18}$, reduzida a $\frac12$. Os quatro núme
 separados: se você passasse \code{f["num"]} como argumento, o resultado ganharia nomes
 duplicados, como \code{num.num}.
 
+\begin{exemplo}[\ -- acertos em três provas]
+Uma aluna acertou 18 de 24 questões numa prova, 12 de 20 na segunda e 28 de 40 na terceira.
+Que fração irredutível das questões ela acertou em cada prova, e qual é a porcentagem?
+
+<<c4_acertos, titulo="Frações de acertos com simplifica() num for">>=
+acertos  <- c(18, 12, 28)
+questoes <- c(24, 20, 40)
+for (i in seq_along(acertos)) {
+  fr <- simplifica(acertos[i], questoes[i])
+  cat(paste0("prova ", i, ": ", fr["num"], "/", fr["den"], " = ",
+             porcentagem(acertos[i], questoes[i]), "%\n"))
+}
+@
+
+O \code{for} percorre as posições com \code{seq\_along}, e em cada volta a \code{simplifica}
+reduz a fração daquela prova e a \code{porcentagem} (da seção ``Razões e porcentagens'') dá o
+valor com uma casa. Saem $\frac34$ (75\%), $\frac35$ (60\%) e $\frac7{10}$ (70\%). O
+\code{paste0} (Capítulo 2) cola os pedaços sem espaço entre eles, com só o valor de
+\code{fr["num"]} e \code{fr["den"]}, sem os nomes do vetor; o \code{cat} escreve o texto pronto.
+\end{exemplo}
+
 \subsection{Representação decimal e dízimas}
 Na divisão longa de \code{num} por \code{den}, cada passo multiplica o resto por 10, anota o
 quociente por \code{den} como o próximo algarismo e guarda o novo resto. Um laço \code{for} gera
@@ -568,7 +610,23 @@ Em $\frac16$, os restos são 1 e 4, e o 4 volta: o período começa no segundo a
 tamanho $2-2+1=1$ ($0{,}1666\ldots$). Os parênteses em \code{(r * 10) \%\% den} são necessários:
 sem eles, o R calcularia \code{r * (10 \%\% den)}.
 
+\begin{resumo}
+\rr{\code{if}, \code{else}}{roda um bloco só se a condição (um único \code{TRUE} ou \code{FALSE}) for verdadeira; \code{else} cobre o outro caso, e \code{else if} encadeia mais casos}{\code{s <- if (n \%\% 2 == 0) "par" else "ímpar"}}
+\rr{\code{while}}{repete o corpo enquanto a condição der \code{TRUE}}{\code{while (b != 0) \{}\newline\code{\ \ r <- a \%\% b; a <- b;}\newline\code{\ \ b <- r \}}}
+\rr{\code{for}}{repete o corpo uma vez para cada valor de um vetor; um \code{for} pode ir dentro de outro}{\code{for (k in 1:100)}\newline\code{\ \ total <- total + k}}
+\rr{\code{cat}}{escreve valores na tela, sem \code{[1]} nem aspas; \code{"\textbackslash n"} muda de linha}{\code{cat("A soma de 3 e 4 é",}\newline\code{\ \ \ \ 3 + 4, "\textbackslash n")}}
+\rr{\code{return}}{encerra a função e devolve o valor na hora}{\code{return(0)}}
+\rr{\code{numeric}, \code{logical}}{vetor de zeros ou de \code{FALSE} com o tamanho dado}{\code{numeric(3)}}
+\rr{\code{seq\_along}, \code{seq\_len}}{as posições de um vetor; os números de 1 a \code{n} (vazios quando não há o que percorrer)}{\code{seq\_along(x)}}
+\rr{\code{c(nome = valor)}}{vetor nomeado: o nome serve de índice}{\code{f["den"]}}
+\rr{função de uma linha}{corpo com uma conta só, sem chaves (como no \code{if} e no \code{for} de uma linha)}{\code{function(a, b)}\newline\code{\ \ mdc(a, b) == 1}}
+\rr{\code{mdc}}{função do guia: o MDC pelo algoritmo de Euclides}{\code{mdc(252, 198)}}
+\rr{\code{digitos}}{função do guia: o vetor com os algarismos de \code{n}}{\code{digitos(2538)}}
+\rr{\code{simplifica}}{função do guia: a fração irredutível, num vetor nomeado}{\code{simplifica(6, -8)}}
+\end{resumo}
+
 \subsection{Exercícios}
+\nivel{2}
 \begin{desafio}
 Escreva \code{descreve\_inteiro(n)}, que devolve \code{"zero"} para 0 e, nos outros casos, um
 texto como \code{"par negativo"} ou \code{"ímpar positivo"}, usando \code{if}, \code{else} e
@@ -576,12 +634,14 @@ texto como \code{"par negativo"} ou \code{"ímpar positivo"}, usando \code{if}, 
 \code{c(-7, 0, 12, 5)}, como \code{-7 é ímpar negativo}.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{soma\_digitos(n)} usando \code{digitos} (esperado: \code{soma\_digitos(9875)} dá
 29). Com um \code{for} e \code{logical(100)}, filtre de \code{1:100} os números cuja soma dos
 algarismos é 10 (esperado: \code{19 28 37 46 55 64 73 82 91}).
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Um número é \textbf{palíndromo} quando se lê igual nos dois sentidos, como 12321. Escreva
 \code{eh\_palindromo(n)}, que compara \code{d <- digitos(n)} com \code{d[length(d):1]} (esperado:
@@ -590,6 +650,7 @@ algarismos (esperado: 90).
 \end{desafio}
 
 \precisa{10\baselineskip}
+\nivel{2}
 \begin{desafio}
 A \textbf{raiz digital} de \code{n} sai somando os algarismos até sobrar um só:
 $9875\to29\to11\to2$. (a) Escreva \code{raiz\_digital(n)} com \code{while} e \code{soma\_digitos},
@@ -597,12 +658,14 @@ devolvendo \code{c(raiz = , passos = )} (esperado: raiz 2 e passos 3 para 9875).
 \code{for} sobre \code{1:200}, confira que a raiz é sempre \code{1 + (n - 1) \%\% 9}.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{coprimos\_ate(n)}, que devolve os números de 1 a \code{n} coprimos com \code{n},
 usando \code{mdc} e um \code{for} (esperado: \code{coprimos\_ate(10)} dá \code{1 3 7 9}). Quantos
 são para \code{n = 36}? (esperado: 12).
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 (a) Escreva \code{mdc\_varios(v)}, o MDC de todos os elementos de \code{v}: comece com
 \code{m <- v[1]} e, num \code{for} com \code{seq\_along}, troque \code{m} por \code{mdc(m, v[i])}
@@ -611,6 +674,7 @@ pedaços iguais, do maior tamanho possível, sem sobras: ache o tamanho e o tota
 (esperado: 42\,cm e 10 pedaços).
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 No estilo de \code{soma\_frac}, escreva \code{mult\_frac(a, b, c, d)} e \code{div\_frac(a, b, c, d)}
 com \code{simplifica}. Esperado: \code{mult\_frac(43, 12, 9, 28)} dá $\frac{129}{112}$ e
@@ -618,6 +682,7 @@ com \code{simplifica}. Esperado: \code{mult\_frac(43, 12, 9, 28)} dá $\frac{129
 dá $\frac{280}{117}$.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 (a) Com \code{periodo} e um \code{for}, liste os denominadores de 2 a 30 em que $\frac1{\text{den}}$
 é dízima finita (esperado: \code{2 4 5 8 10 16 20 25}). (b) Escreva \code{frac\_decimal(x, casas)},
@@ -631,6 +696,7 @@ $\frac{2217}{100}$.
 \subsection{Desafios}
 Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
 
+\nivel{3}
 \begin{desafio}[\ -- Dízima com período]
 Escreva \code{decimal\_texto(num, den)}, com \code{num} $\ge0$ e \code{den} $>0$, que devolve a
 forma decimal como texto, com vírgula e o período entre parênteses. (a) Separe a parte inteira.
@@ -638,8 +704,10 @@ forma decimal como texto, com vírgula e o período entre parênteses. (a) Separ
 (c) Se ele se repetiu, ache em que algarismo o período começa. (d) Monte o texto com
 \code{paste0} num \code{for}. Esperado: 1/7 dá \code{"0,(142857)"}, 1/6 dá \code{"0,1(6)"}, 70/49
 dá \code{"1,(428571)"}, 9/20 dá \code{"0,45"} e 6/2 dá \code{"3"}.
+\par\emph{Dica:} guarde os restos num vetor que cresce com \code{c}; o teste \code{\%in\%} diz se o resto atual já apareceu, e a posição dele no vetor marca o início do período.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Dígito verificador]
 Um sistema inventado de códigos de 6 algarismos (100000 a 999999) acrescenta um dígito
 verificador (DV): multiplique os algarismos pelos pesos 7, 6, 5, 4, 3 e 2, some e calcule
@@ -649,8 +717,10 @@ $v=11-(\text{soma}\bmod 11)$; o DV é $v$, ou 0 se $v\ge10$. (a) Escreva \code{d
 3141594, troque cada algarismo por cada um dos outros 9 valores e conte quantos dos 63 códigos
 errados a \code{valida} aceita (esperado: 0). (d) Conte quantas das 6 trocas de dois algarismos
 vizinhos são detectadas (esperado: 6).
+\par\emph{Dica:} multiplique o vetor de algarismos pelo vetor de pesos e some com \code{sum}; em (c) e (d), trabalhe numa cópia do código e mude só as posições testadas.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Euclides em tabela]
 (a) Escreva \code{mdc\_tabela(a, b)}, que mostra cada divisão numa linha, como
 \code{1071 =   462 x   2 +   147}, com
@@ -663,4 +733,5 @@ para 1071 e 462: MDC 21 em 3 passos). (b) Com o argumento \code{mostra = TRUE}, 
 opcional. Com dois \code{for}, um dentro do outro, e \code{mostra = FALSE}, ache o maior número de passos entre os
 pares com $1\le b<a\le50$ e escreva os pares que o atingem (esperado: 7 passos, a começar por
 34 e 21).
+\par\emph{Dica:} parta do \code{while} da \code{mdc} e acrescente um contador de passos; o \code{cat} da tabela vai dentro do laço, antes da troca de \code{a} e \code{b}.
 \end{desafio}

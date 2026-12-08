@@ -22,7 +22,7 @@ typeof(1:3)                        # o operador : também gera inteiros
 @
 
 \begin{definicao}[\ -- \code{typeof} e o sufixo \code{L}]
-\code{typeof(x)} devolve, como texto, o tipo em que o R guarda \code{x}: \code{"double"} ou
+\indfun{typeof}{typeof}\code{typeof(x)} devolve, como texto, o tipo em que o R guarda \code{x}: \code{"double"} ou
 \code{"integer"}. O nome double vem de \emph{double precision} (dupla precisão): é o tipo que
 guarda casas decimais. Todo número digitado do jeito comum, como \code{5} ou \code{2.75}, é double.
 Para criar um integer, escreva a letra \code{L} colada ao número, sem espaço: \code{5L}. O
@@ -57,11 +57,11 @@ tabela resume o que cada função pergunta:
 \end{center}
 
 \begin{definicao}[\ -- \code{class}, \code{is.numeric} e \code{is.integer}]
-\code{class(x)} devolve a \textbf{classe} de \code{x}: o rótulo que o R usa para decidir o que
+\indfun{class}{class}\code{class(x)} devolve a \textbf{classe} de \code{x}: o rótulo que o R usa para decidir o que
 fazer com o valor (como mostrá-lo, que contas aceitar). Todo número comum (double) tem a classe
 \code{"numeric"}, e os inteiros, a classe \code{"integer"}. As funções que começam com \code{is.} fazem uma pergunta e
-respondem \code{TRUE} ou \code{FALSE}: \code{is.numeric(x)} dá \code{TRUE} para os dois tipos, e
-\code{is.integer(x)}, só para o tipo \code{integer}.
+respondem \code{TRUE} ou \code{FALSE}: \indfun{is.numeric}{is.numeric}\code{is.numeric(x)} dá \code{TRUE} para os dois tipos, e
+\indfun{is.integer}{is.integer}\code{is.integer(x)}, só para o tipo \code{integer}.
 \end{definicao}
 
 A diferença entre \code{class} e \code{typeof} confunde no começo. O \code{typeof} responde
@@ -104,7 +104,7 @@ elementos com \code{TRUE}, que são \code{7 -4 3}; somando a condição \code{x 
 naturais \code{7 3}.
 
 \begin{definicao}[\ -- \code{as.integer}]
-\code{as.integer(x)} converte \code{x} para o tipo \code{integer}. Se \code{x} tem parte
+\indfun{as.integer}{as.integer}\code{as.integer(x)} converte \code{x} para o tipo \code{integer}. Se \code{x} tem parte
 decimal, ela é cortada em direção ao zero, como em \code{trunc}: 3,9 vira 3 e $-3{,}9$ vira $-3$.
 As funções que começam com \code{as.} \textbf{convertem} um valor; as que começam com \code{is.}
 só \textbf{perguntam}.
@@ -118,6 +118,24 @@ Outra armadilha: o R não distingue racionais de irracionais. Um double guarda s
 algarismos significativos (os dígitos contados a partir do primeiro que não é zero), então
 \code{sqrt(3)} e \code{pi} viram decimais finitos, que são aproximações.
 \end{atento}
+
+\begin{erro}
+Um vetor guarda um tipo só. Basta um valor entre aspas para todos virarem texto:
+
+<<c3_tipo_erro, error=TRUE, titulo="Um texto no meio dos números">>=
+idades <- c(15, 16, "17")      # o 17 foi digitado entre aspas
+sum(idades)
+typeof(idades)
+sum(as.integer(idades))        # converte os textos em números e soma
+@
+
+A mensagem \msg{'type' inválido (character) do argumento} diz que o \code{sum} recebeu um
+vetor do tipo \code{"character"} (texto), que ele não sabe somar. A causa está na primeira linha:
+com o \code{"17"} entre aspas, o R transformou os três valores em texto, como confirma o
+\code{typeof}. A correção é tirar as aspas ou converter o vetor com \code{as.integer}, que lê
+\code{"15"}, \code{"16"} e \code{"17"} como números; aí a soma dá 48. Sempre que uma conta
+reclamar do tipo, olhe o \code{typeof} dos dados.
+\end{erro}
 
 \subsection{Intervalos e testes de pertinência}
 O intervalo $[a,b]$ reúne os reais $x$ com $a\le x\le b$; o parêntese exclui o extremo, e
@@ -166,7 +184,7 @@ no_fechado(c(-50, 3, 1000), -Inf, 3)   # o intervalo (-Inf, 3]
 @
 
 \begin{definicao}[\ -- \code{Inf} e \code{-Inf}]
-\code{Inf} (de \emph{infinity}, infinito) é maior que qualquer número, e \code{-Inf} é menor que
+\indfun{Inf}{Inf}\code{Inf} (de \emph{infinity}, infinito) é maior que qualquer número, e \code{-Inf} é menor que
 qualquer número. Eles se escrevem sem aspas e aparecem como resultado de contas como
 \code{1 / 0} ou de números grandes demais para um double (o maior fica perto de
 $1{,}8\times10^{308}$). Num teste de intervalo, \code{-Inf} e \code{Inf} fazem o papel de
@@ -228,8 +246,8 @@ sum(is.na(idades))                # quantos valores faltam
 \end{center}
 
 \begin{definicao}[\ -- \code{NA} e \code{is.na}]
-\code{NA} marca um dado que falta: escreve-se assim, em maiúsculas e sem aspas. A função
-\code{is.na(x)} pergunta, para cada elemento de \code{x}, se ele falta: dá \code{TRUE} tanto para
+\indfun{NA}{NA}\code{NA} marca um dado que falta: escreve-se assim, em maiúsculas e sem aspas. A função
+\indfun{is.na}{is.na}\code{is.na(x)} pergunta, para cada elemento de \code{x}, se ele falta: dá \code{TRUE} tanto para
 \code{NA} quanto para \code{NaN}, e \code{FALSE} para os números (inclusive \code{Inf}). A função
 que separa \code{NaN} de \code{NA} aparece no Capítulo 9.
 \end{definicao}
@@ -288,7 +306,7 @@ print(pi, digits = 10)           # 10 algarismos significativos
 @
 
 \begin{definicao}[\ -- \code{print(x, digits = k)}]
-\code{print(x)} mostra \code{x} no console. Quando você digita só o nome de uma variável, o R
+\indfun{print}{print}\code{print(x)} mostra \code{x} no console. Quando você digita só o nome de uma variável, o R
 chama o \code{print} sozinho, e por padrão mostra 7 algarismos significativos. O argumento
 \code{digits} muda essa quantidade: \code{digits = k} pede \code{k} algarismos significativos.
 Algarismos significativos são os dígitos contados a partir do primeiro que não é zero, antes e
@@ -307,13 +325,13 @@ print(0.1 + 0.2, digits = 17)    # o valor guardado não é exatamente 0.3
 all.equal(0.1 + 0.2, 0.3)        # compara com tolerância: TRUE
 @
 
-Com 17 algarismos aparece o erro em \code{0.1 + 0.2}: o valor guardado é
+Com 17 algarismos aparece o erro: \code{0.1 + 0.2} vale
 \code{0.30000000000000004}, e por isso o \code{==} dá \code{FALSE}. A diferença
 \code{5.551115e-17} está em notação científica: o \code{e-17} quer dizer ``vezes $10^{-17}$'', e
 o número vale $5{,}55\times10^{-17}$ (a notação volta no Capítulo 5).
 
 \begin{definicao}[\ -- \code{all.equal(a, b)}]
-\code{all.equal(a, b)} compara dois números (ou dois vetores completos) e dá \code{TRUE} quando a
+\indfun{all.equal}{all.equal}\code{all.equal(a, b)} compara dois números (ou dois vetores completos) e dá \code{TRUE} quando a
 diferença entre eles é desprezível: menor que cerca de $1{,}5\times10^{-8}$ em relação ao
 tamanho dos números. Serve para conferir se uma conta chegou ao resultado esperado.
 \end{definicao}
@@ -357,7 +375,7 @@ sprintf("%.3f", pi)
 @
 
 \begin{definicao}[\ -- \code{sprintf(modelo, valor)}]
-\code{sprintf} monta um texto a partir de um \code{modelo} entre aspas. Dentro do modelo, o
+\indfun{sprintf}{sprintf}\code{sprintf} monta um texto a partir de um \code{modelo} entre aspas. Dentro do modelo, o
 \code{\%} abre um \textbf{marcador}, que é trocado pelo \code{valor}. Em \code{\%.2f}, o
 \code{.2} pede 2 casas decimais e o \code{f} diz que o valor é um número decimal; \code{\%.3f}
 pede 3 casas, e assim por diante. O resto do modelo é copiado como está. O resultado é um texto,
@@ -389,19 +407,34 @@ nunca com \code{==}, e guarde dinheiro em centavos inteiros sempre que contas ex
 necessárias; na hora de mostrar, divida por 100 e use \code{sprintf("\%.2f", ...)}.
 \end{conexao}
 
+\begin{resumo}
+\rr{\code{typeof}}{o tipo guardado: \code{"double"}, \code{"integer"} (sufixo \code{L}), \code{"logical"}\ldots}{\code{typeof(5L)}}
+\rr{\code{class}}{a classe do valor (\code{"numeric"} para os doubles)}{\code{class(5)}}
+\rr{\code{is.numeric}, \code{is.integer}}{testam se o valor é numérico e se é do tipo integer}{\code{is.integer(5L)}}
+\rr{\code{as.integer}}{converte para integer, cortando a parte decimal}{\code{as.integer(c(3.9, -3.9))}}
+\rr{\code{Inf}, \code{-Inf}}{infinito: maior (ou menor) que qualquer número}{\code{Inf > 10\^{}300}}
+\rr{\code{NA}, \code{is.na}}{valor que falta; o teste que o encontra}{\code{sum(is.na(idades))}}
+\rr{\code{print}, \code{digits}}{mostra \code{k} algarismos significativos}{\code{print(pi, digits = 3)}}
+\rr{\code{all.equal}}{compara números reais com tolerância}{\code{all.equal(0.1 + 0.2, 0.3)}}
+\rr{\code{sprintf}}{monta um texto com casas fixas (\code{\%.2f}, \code{\%5.2f}) ou inteiros (\code{\%d}, \code{\%02d})}{\code{sprintf("\%.3f", pi)}}
+\end{resumo}
+
 \subsection{Exercícios}
+\nivel{1}
 \begin{desafio}
 Escreva \code{descreve(x)}, que devolve um texto com o tipo e a classe de \code{x}, como
 \code{"double / numeric"}, usando \code{paste}. Aplique-a a \code{5}, \code{5L}, \code{1:3},
 \code{7L / 2L}, \code{7L \%/\% 2L} e \code{c(2L, 3.5)} e diga quais resultados são inteiros.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Com \code{v <- c(3.7, -3.7, 2.5, -0.2, 8)}: (a) mostre \code{as.integer(v)} e \code{floor(v)};
 (b) filtre os elementos de \code{v} em que os dois resultados diferem (esperado: $-3{,}7$ e
 $-0{,}2$) e explique por quê; (c) mostre o tipo de cada um dos dois resultados.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{eh\_inteiro(x)}, que devolve \code{TRUE} para cada valor de \code{x} sem parte
 decimal. Com \code{medidas <- c(2, 2.5, -3, 0, 7.1, 10, -0.5)}, mostre: (a) o resultado de
@@ -409,6 +442,7 @@ decimal. Com \code{medidas <- c(2, 2.5, -3, 0, 7.1, 10, -0.5)}, mostre: (a) o re
 $\mathbb{N}$ (esperado: 3); (d) o resultado de \code{is.integer(medidas)}, explicando a diferença.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{no\_aberto(x, a, b)}, para $(a,b)$, e \code{no\_semi(x, a, b)}, para $[a,b)$. Com
 \code{x <- c(0, 2, 3.5, 5, 7)}, mostre os elementos de \code{x} em $[2,5]$ (use a
@@ -416,6 +450,7 @@ Escreva \code{no\_aberto(x, a, b)}, para $(a,b)$, e \code{no\_semi(x, a, b)}, pa
 \code{2 3.5}.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 As temperaturas de uma semana foram
 \code{temp <- c(17.5, 22, 26, 31.2, 18, 15.8, 24.9, 27)}, e a faixa de conforto é $[18,26]$.
@@ -424,6 +459,7 @@ As temperaturas de uma semana foram
 intervalo $(26,+\infty)$ usando \code{Inf} (esperado: 2).
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Seja \code{r <- c(8 / 4, 5 / 0, -3 / 0, 0 / 0, NA, 0 / 7)}. (a) Mostre \code{r} e o seu tipo.
 (b) Mostre \code{is.na(r)} e diga quais posições dão \code{TRUE}. (c) Conte os infinitos com
@@ -431,6 +467,7 @@ Seja \code{r <- c(8 / 4, 5 / 0, -3 / 0, 0 / 0, NA, 0 / 7)}. (a) Mostre \code{r} 
 números comuns, nem faltantes nem infinitos (esperado: \code{2 0}).
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 As vendas diárias de uma loja foram \code{vendas <- c(120, NA, 95, 130, NA, 88, 140)}, com dois dias
 sem registro. Mostre: (a) que \code{mean(vendas)} dá \code{NA}, e por quê; (b) quantos dias estão
@@ -438,6 +475,7 @@ sem registro e que porcentagem isso representa, com uma casa decimal; (c) a méd
 registro; (d) os valores dos dias com vendas acima de 100, sem nenhum \code{NA} na resposta.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Escreva \code{iguais\_tol(a, b, tol)}, que devolve \code{TRUE} quando a distância entre \code{a} e
 \code{b} é menor que \code{tol}. Com \code{a <- c(0.1 * 3, 1 - 0.9, sqrt(2)\^{}2)} e
@@ -451,16 +489,19 @@ Escreva \code{iguais\_tol(a, b, tol)}, que devolve \code{TRUE} quando a distânc
 \subsection{Desafios}
 Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
 
+\nivel{3}
 \begin{desafio}[\ -- Raio-X de um vetor]
 Escreva \code{raio\_x(x, a, b)}, que devolve o vetor com: o total de valores; quantos faltam
 (\code{NA} ou \code{NaN}); quantos são infinitos; e, só entre os valores finitos, quantos são
-negativos, quantos são inteiros no valor e quantos estão em $[a,b]$, nessa ordem. Dica: monte
-antes o vetor lógico \code{finito}. (a) Aplique-a a
+negativos, quantos são inteiros no valor e quantos estão em $[a,b]$, nessa ordem. Monte
+antes o vetor lógico \code{finito}, que marca os valores que não são faltantes nem infinitos. (a) Aplique-a a
 \code{dados <- c(3, -2.5, NA, 7, Inf, 0, NaN, 4.5, -Inf, 10, -1)} com $[0,5]$ (esperado:
 \code{11 2 2 2 5 3}). (b) Confira que o total (posição 1) é a soma dos faltantes (posição 2), dos
 infinitos (posição 3) e dos finitos, contados à parte com o mesmo teste do vetor \code{finito}. (c) Aplique-a a \code{1:10} com $[2,4]$.
+\par\emph{Dica:} faça um teste para cada tipo de valor problemático, o faltante e o infinito, e combine os dois num só vetor lógico.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Controle de qualidade]
 Parafusos de 10 mm são medidos por um sensor que às vezes falha:\par
 \code{med <- c(10.02, 9.71, 10.35, NA, 9.98, 10.6, 9.4, 10.18, NA, 9.85, 10.21)}\par
@@ -469,15 +510,17 @@ $[9{,}5;\,9{,}8)\cup(10{,}2;\,10{,}5]$ e é \emph{refugo} fora de $[9{,}5;\,10{,
 leituras que falharam e guarde as válidas. (b) Com dois testes de intervalo e um vetor de
 rótulos, classifique cada leitura válida. (c) Conte as peças de cada classe e confira que a soma
 dá o número de leituras válidas. (d) Que porcentagem das peças medidas foi aprovada?
+\par\emph{Dica:} filtre as válidas com \code{!is.na} e pense em como a soma dos dois testes lógicos, que dá 0, 1 ou 2 em cada posição, pode escolher o rótulo.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Caixa do mercado]
 Os preços de uma compra, em reais, são \code{precos <- c(0.10, 0.20, 1.15, 2.30)}. (a) Mostre que
 \code{sum(precos) == 3.75} dá \code{FALSE}, exiba a soma com 17 algarismos e confira o total com
 \code{all.equal}. (b) Converta os preços para centavos com
-\code{centavos <- as.integer(precos * 100)} e filtre os preços que viraram um valor errado (dica: compare \code{centavos} com
-\code{round(precos * 100)}). (c) Corrija a conversão com \code{round} antes do
+\code{centavos <- as.integer(precos * 100)} e filtre os preços que viraram um valor errado. (c) Corrija a conversão com \code{round} antes do
 \code{as.integer}, mostre o tipo do resultado e confira o total com \code{==} em centavos.
 (d) O cliente paga com 5 reais: calcule o troco em centavos e mostre-o como
 \code{"R\$ 1.25"} com \code{sprintf("R\$ \%.2f", valor)}, com \code{valor} em reais.
+\par\emph{Dica:} em (b), o valor certo em centavos é o arredondado com \code{round}.
 \end{desafio}

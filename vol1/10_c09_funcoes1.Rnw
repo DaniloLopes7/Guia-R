@@ -37,14 +37,21 @@ entradas: $f(-1)=8$, $f(0)=3$ e assim por diante. Como \code{f(x)} é um vetor, 
 um vetor lógico, e o filtro \code{x[f(x) < 0]} (Capítulo 2) guarda os $x$ em que $f$ é negativa:
 1,5, 2 e 2,5.
 
-A \code{eh\_funcao} é o teste da reta vertical em código. O \code{unique(x)} (Capítulo 2) lista
-cada valor de \code{x} uma vez só; para cada um deles, chamado \code{k}, o \code{y[x == k]} pega
-os \code{y} que aparecem com esse \code{k}, e \code{length(unique(...)) == 1} confere que há um só.
-O \code{sapply} (Capítulo 7) repete esse teste para cada \code{k}, e o \code{all} exige
-\code{TRUE} em todos. Na primeira chamada, com os pontos de $f$, a resposta é \code{TRUE}: cada
-$x$ tem um só $y$. Na circunferência, o $x=0$ vem com $y=1$ e com $y=-1$; por isso a resposta
-é \code{FALSE}: ela não é gráfico de uma função de $x$. Se dois pontos de uma ``reta'' têm o mesmo
-$x$, ela é vertical e também não é função.
+A \code{eh\_funcao} é o teste da reta vertical em código, em quatro passos:
+
+\begin{enumerate}
+\item o \code{unique(x)} (Capítulo 2) lista cada valor de \code{x} uma vez só;
+\item para cada um deles, chamado \code{k}, o \code{y[x == k]} pega os \code{y} que aparecem com
+  esse \code{k};
+\item o \code{length(unique(...)) == 1} confere que há um só;
+\item o \code{sapply} (Capítulo 7) repete esse teste para cada \code{k}, e o \code{all} exige
+  \code{TRUE} em todos.
+\end{enumerate}
+
+Na primeira chamada, com os pontos de $f$, a resposta é \code{TRUE}: cada $x$ tem um só $y$. Na
+circunferência, o $x=0$ vem com $y=1$ e com $y=-1$; por isso a resposta é \code{FALSE}: ela não é
+gráfico de uma função de $x$. Se dois pontos de uma ``reta'' têm o mesmo $x$, ela é vertical e
+também não é função.
 
 \subsection{Domínio: NaN, Inf e is.nan}
 O domínio é o conjunto dos $x$ em que a expressão faz sentido: raiz de índice par pede radicando
@@ -53,10 +60,10 @@ dá \code{Inf} e a raiz de negativo dá \code{NaN} com o aviso ``NaNs produzidos
 Uma função pode trocar os valores proibidos por \code{NaN} antes da conta, com \code{ifelse}.
 
 \begin{definicao}[\ -- \code{ifelse} e \code{is.nan}]
-\code{ifelse(teste, sim, nao)} escolhe valores posição por posição: \code{teste} é um vetor
+\indfun{ifelse}{ifelse}\code{ifelse(teste, sim, nao)} escolhe valores posição por posição: \code{teste} é um vetor
 lógico; onde ele dá \code{TRUE}, o resultado pega o valor de \code{sim} naquela posição, e onde dá
 \code{FALSE}, o de \code{nao}. Se \code{sim} ou \code{nao} for um valor só, ele é repetido para
-todas as posições. \code{is.nan(x)} dá \code{TRUE} só para \code{NaN}; \code{is.na(x)} dá
+todas as posições. \indfun{is.nan}{is.nan}\code{is.nan(x)} dá \code{TRUE} só para \code{NaN}; \code{is.na(x)} dá
 \code{TRUE} para \code{NaN} e para \code{NA} (Capítulo 3).
 \end{definicao}
 
@@ -89,10 +96,15 @@ is.nan(c(NA, NaN, 1))
 
 O \code{sqrt(NaN)} devolve \code{NaN} sem aviso: por isso a troca é feita \emph{dentro} do
 \code{sqrt}, e \code{r(-2)} sai \code{NaN} sem mensagem nenhuma. A \code{no\_dominio} recebe uma
-função e uma grade e devolve um vetor lógico: \code{!is.nan(v)} descarta os \code{NaN} (o
-\code{!} inverte, Capítulo 2), e \code{abs(v) < Inf} descarta \code{Inf} e \code{-Inf}, porque
-o \code{abs} os transforma em \code{Inf}, que não é menor que \code{Inf}. Em
-$g(x)=1/\sqrt{x^2-1}$, os pontos $x=\pm1$ dão $1/0$, ou seja, \code{Inf}, e os de $-0{,}5$ a
+função e uma grade e devolve um vetor lógico, com dois testes:
+
+\begin{itemize}
+\item \code{!is.nan(v)} descarta os \code{NaN} (o \code{!} inverte, Capítulo 2);
+\item \code{abs(v) < Inf} descarta \code{Inf} e \code{-Inf}, porque o \code{abs} os transforma em
+  \code{Inf}, que não é menor que \code{Inf}.
+\end{itemize}
+
+Em $g(x)=1/\sqrt{x^2-1}$, os pontos $x=\pm1$ dão $1/0$, ou seja, \code{Inf}, e os de $-0{,}5$ a
 $0{,}5$ dão \code{NaN}; sobram $-2$, $-1{,}5$, $1{,}5$ e 2, e a grade mostra
 $D=(-\infty,-1)\cup(1,+\infty)$. As duas últimas linhas comparam os testes: o \code{NA} é
 \code{TRUE} no \code{is.na}, mas \code{FALSE} no \code{is.nan}.
@@ -180,7 +192,7 @@ O gráfico de $f(x)=ax^2+bx+c$ ($a\neq0$) é uma parábola; o vértice, em $x_v=
 de mínimo se $a>0$ e de máximo se $a<0$. O R acha esse ponto sem fórmula nenhuma.
 
 \begin{definicao}[\ -- \code{optimize}]
-\code{optimize(f, c(a, b))} procura o ponto mais baixo da função \code{f} no intervalo $[a,b]$.
+\indfun{optimize}{optimize}\code{optimize(f, c(a, b))} procura o ponto mais baixo da função \code{f} no intervalo $[a,b]$.
 Ela devolve um resultado com duas partes, lidas com \code{\$} (como em
 \code{.Machine\$double.eps}, Capítulo 5): \code{\$minimum} é o $x$ do mínimo e
 \code{\$objective} é o valor $f(x)$ nesse ponto. Com \code{maximum = TRUE}, ela procura o ponto
@@ -228,11 +240,11 @@ Um gráfico no R é feito em camadas, como desenhos em folhas transparentes empi
 abre a figura, e os seguintes desenham por cima dela, sem apagar o que já estava lá.
 
 \begin{definicao}[\ -- \code{plot}, \code{lines} e \code{points}]
-\code{plot(x, y)} abre um gráfico novo e marca os pontos $(x_i;\,y_i)$: \code{x} e \code{y} são
-vetores do mesmo tamanho. \code{lines(x, y)} liga pontos com segmentos e \code{points(x, y)}
+\indfun{plot}{plot}\code{plot(x, y)} abre um gráfico novo e marca os pontos $(x_i;\,y_i)$: \code{x} e \code{y} são
+vetores do mesmo tamanho. \indfun{lines}{lines}\code{lines(x, y)} liga pontos com segmentos e \indfun{points}{points}\code{points(x, y)}
 marca pontos, os dois \emph{por cima} do gráfico que já está aberto. O \code{abline}
 (Capítulo 8) também desenha por cima: \code{h =} dá uma reta horizontal e \code{v =}, uma
-vertical. \code{text(x, y, "rótulo")} escreve um texto na posição $(x;\,y)$.
+vertical. \indfun{text}{text}\code{text(x, y, "rótulo")} escreve um texto na posição $(x;\,y)$.
 \end{definicao}
 
 \precisa{20\baselineskip}
@@ -263,7 +275,7 @@ no guia:
 \end{tabularx}
 \end{center}
 
-<<c9_plot, fig.height=2.3, out.width="0.72\\linewidth", titulo="Dispersão, reta e rótulo">>=
+<<c9_plot, fig.height=2.2, titulo="Dispersão, reta e rótulo">>=
 horas <- 1:8                                     # horas de estudo
 nota  <- c(3.0, 4.2, 4.8, 6.1, 6.5, 7.4, 8.3, 8.9)
 plot(horas, nota, pch = 19, col = "#2F5D50", ylim = c(0, 10),
@@ -274,28 +286,54 @@ abline(h = 6, col = "gray60")
 text(2, 6.5, "nota mínima", col = "gray40", cex = 0.8)
 @
 
-Leia o bloco camada por camada. O \code{plot} abre o gráfico com os 8 pontos, em círculos cheios
-(\code{pch = 19}) verde-escuros, com o eixo $y$ indo de 0 a 10 e os três títulos. O código
-\code{"\#2F5D50"} dá a cor pela mistura de vermelho, verde e azul, dois símbolos de 0 a 9 e de A a
-F para cada um (de 00 a FF); um nome como \code{"gray60"} (um cinza) também serve. O
-\code{lines} desenha, tracejada
-e mais grossa, a reta que passa pelo primeiro e pelo último ponto, criada com a \code{reta} da
-seção anterior. O \code{abline(h = 6)} marca a nota 6, e o \code{text} escreve ``nota mínima''
-um pouco acima dela, em letra menor (\code{cex = 0.8}).
+\precisa{4\baselineskip}
+Leia o bloco camada por camada:
+
+\begin{enumerate}
+\item o \code{plot} abre o gráfico com os 8 pontos, em círculos cheios (\code{pch = 19})
+  verde-escuros, com o eixo $y$ indo de 0 a 10 e os três títulos. O código \code{"\#2F5D50"} dá a
+  cor pela mistura de vermelho, verde e azul, dois símbolos de 0 a 9 e de A a F para cada um (de
+  00 a FF); um nome como \code{"gray60"} (um cinza) também serve;
+\item o \code{lines} desenha, tracejada e mais grossa, a reta que passa pelo primeiro e pelo último
+  ponto, criada com a \code{reta} da seção anterior;
+\item o \code{abline(h = 6)} marca a nota 6;
+\item o \code{text} escreve ``nota mínima'' um pouco acima da linha da nota 6, em letra
+  menor
+  (\code{cex = 0.8}).
+\end{enumerate}
+
+\begin{erro}
+O \code{plot(x, y)} liga cada \code{x} ao \code{y} da mesma posição; se faltar um valor, não há
+par para todos:
+
+<<c9_plot_erro, error=TRUE, fig.height=2.2, out.width="0.6\\linewidth", titulo="Vetores de tamanhos diferentes no plot">>=
+dias <- 1:7
+vendas <- c(12, 15, 11, 18, 20, 16)          # faltou o valor de um dia
+plot(dias, vendas)
+c(length(dias), length(vendas))
+vendas <- c(12, 15, 11, 18, 20, 16, 22)
+plot(dias, vendas, pch = 19, xlab = "Dia", ylab = "Vendas")
+@
+
+A mensagem \msg{comprimentos de 'x' e 'y' diferem} diz que os dois vetores não têm o mesmo
+tamanho. O \msg{xy.coords} que aparece no começo é a função interna do \code{plot} que monta os
+pares. Os \code{length} mostram 7 dias e 6 vendas. A correção é completar o vetor que ficou
+curto; com os 7 valores, o gráfico sai.
+\end{erro}
 
 Para desenhar uma função, calcule-a numa grade fina e use \code{plot} com \code{type = "l"}: os
 pontos ficam tão próximos que os segmentos parecem uma curva. Em seguida, \code{points} marca os
 pontos especiais e \code{legend} identifica cada camada.
 
 \begin{definicao}[\ -- \code{legend}]
-\code{legend(posição, legend = textos, ...)} desenha a caixa que diz o que é cada camada. A
+\indfun{legend}{legend}\code{legend(posição, legend = textos, ...)} desenha a caixa que diz o que é cada camada. A
 posição é uma palavra como \code{"top"}, \code{"topleft"}, \code{"topright"} ou
 \code{"bottomright"}; \code{legend} recebe um texto por camada; e \code{col}, \code{lwd},
 \code{lty} e \code{pch} recebem vetores na mesma ordem dos textos, para a legenda repetir o
 estilo de cada camada.
 \end{definicao}
 
-<<c9_curvas, fig.height=2.4, out.width="0.72\\linewidth", titulo="Parábola, reta, raízes e vértice">>=
+<<c9_curvas, fig.height=2.6, titulo="Parábola, reta, raízes e vértice">>=
 f <- function(x) x^2 - 4*x + 3
 g <- reta(0, -4, 2, 0)                           # a reta y = 2x - 4
 x <- seq(-0.5, 4.5, by = 0.05)
@@ -322,6 +360,25 @@ No \code{abline}, \code{a} e \code{b} têm papéis trocados em relação ao \cod
 a inclinação. Confira sempre qual letra é qual.
 \end{atento}
 
+\begin{exemplo}[\ -- o preço que dá a maior receita]
+Uma cantina vende $200-20p$ salgados por dia quando o preço é $p$ reais: quanto mais caro, menos
+vende. A receita é o preço vezes a quantidade vendida. Qual preço dá a maior receita?
+
+<<c9_cantina, fig.height=2.2, out.width="0.7\\linewidth", titulo="Receita máxima com optimize e o gráfico">>=
+receita_dia <- function(p) p * (200 - 20 * p)
+o <- optimize(receita_dia, c(0, 10), maximum = TRUE)
+round(c(preco = o$maximum, receita = o$objective), 2)
+curve(receita_dia, 0, 10, lwd = 2, col = "#2F5D50", xlab = "Preço (R$)",
+      ylab = "Receita (R$)")
+points(o$maximum, o$objective, pch = 19, col = "#A4512B")
+@
+
+O \code{optimize} com \code{maximum = TRUE} procura o ponto mais alto da receita entre 0 e 10
+reais: o preço de R\$ 5 dá a receita máxima, R\$ 500 por dia (o \code{round} limpa a resposta
+aproximada). O gráfico mostra a parábola da receita, que sobe até esse preço e depois cai, e o
+\code{points} marca o máximo.
+\end{exemplo}
+
 \subsection{Vários gráficos lado a lado e arquivos}
 O \code{curve} (Capítulo 8) é o atalho para desenhar uma função: \code{curve(expr, from, to)}
 calcula a expressão em \code{x} numa grade entre \code{from} e \code{to} e liga os pontos, como
@@ -329,14 +386,14 @@ um \code{plot(type = "l")}. Ele aceita os mesmos argumentos da tabela (\code{col
 \code{main}\dots) e também o nome de uma função pronta: \code{curve(f, -1, 5)}.
 
 \begin{definicao}[\ -- \code{par}]
-\code{par} muda as configurações dos \emph{próximos} gráficos. \code{mfrow = c(linhas, colunas)}
+\indfun{par}{par}\code{par} muda as configurações dos \emph{próximos} gráficos. \code{mfrow = c(linhas, colunas)}
 divide a figura numa grade de gráficos, preenchida linha por linha, e
 \code{mar = c(baixo, esquerda, cima, direita)} ajusta as margens, medidas em linhas de texto (o
 padrão é \code{c(5.1, 4.1, 4.1, 2.1)}). O molde é sempre o mesmo:
 \code{op <- par(...)}, os gráficos, e \code{par(op)} no fim.
 \end{definicao}
 
-<<c9_mfrow, fig.height=2.1, fig.show="hold", titulo="Três funções lado a lado">>=
+<<c9_mfrow, fig.height=2.6, out.width="\\linewidth", fig.show="hold", titulo="Três funções lado a lado">>=
 op <- par(mfrow = c(1, 3), mar = c(4, 4, 2, 1))   # op guarda os valores antigos
 curve(sqrt(x), 0, 9, lwd = 2, col = "#2F5D50", main = "raiz")
 curve(abs(x - 2), -1, 5, lwd = 2, col = "#2F5D50", main = "|x - 2|")
@@ -352,8 +409,8 @@ configurações que trocou, com os valores \emph{antigos}; guardadas em \code{op
 parênteses e sem \code{x}: o \code{curve} a calcula sozinho na grade de $-1$ a 5.
 
 \begin{definicao}[\ -- \code{png} e \code{dev.off}]
-\code{png("nome.png", width = , height = )} cria um arquivo de imagem, com largura e altura em
-pixels, e manda para ele os próximos gráficos, em vez da tela. \code{dev.off()} fecha o arquivo
+\indfun{png}{png}\code{png("nome.png", width = , height = )} cria um arquivo de imagem, com largura e altura em
+pixels, e manda para ele os próximos gráficos, em vez da tela. \indfun{dev.off}{dev.off}\code{dev.off()} fecha o arquivo
 e grava a imagem. Entre os dois, use os comandos de gráfico de sempre.
 \end{definicao}
 
@@ -374,7 +431,20 @@ Sem o \code{dev.off()}, o arquivo fica vazio ou incompleto. No RStudio, também 
 pelo botão \emph{Export} do painel \emph{Plots}.
 \end{atento}
 
+\begin{resumo}
+\rr{função vetorizada}{feita só de contas posição a posição, calcula um vetor inteiro de uma vez}{\code{f(c(-1, 0, 1, 2, 3))}}
+\rr{\code{ifelse}}{escolhe, posição a posição, entre dois valores}{\code{ifelse(v >= 0, v, NaN)}}
+\rr{\code{is.nan}}{marca os \code{NaN} (o \code{NA} não conta)}{\code{is.nan(c(NA, NaN, 1))}}
+\rr{\code{optimize}}{o mínimo (ou o máximo, com \code{maximum = TRUE}) de uma função num intervalo}{\code{optimize(f, c(-10, 10))}}
+\rr{\code{plot}}{abre um gráfico de pontos (com \code{type = "l"}, de linha)}{\code{plot(x, f(x), type = "l")}}
+\rr{\code{lines}, \code{points}}{acrescentam linhas e pontos ao gráfico aberto}{\code{lines(x, g(x), lwd = 2,}\newline\code{\ \ col = "\#4A7896", lty = 2)}}
+\rr{\code{text}, \code{legend}}{escrevem um texto numa posição; montam a legenda}{\code{text(2, 6.5, "nota mínima",}\newline\code{\ \ col = "gray40", cex = 0.8)}}
+\rr{\code{par}}{configura os gráficos, como \code{mfrow} para vários lado a lado}{\code{op <- par(mfrow = c(1, 3),}\newline\code{\ \ mar = c(4, 4, 2, 1))}}
+\rr{\code{png}, \code{dev.off}}{abrem um arquivo de imagem; fecham e gravam o arquivo}{\code{png("parabola.png",}\newline\code{\ \ width = 800, height = 500)}\newline\code{dev.off()}}
+\end{resumo}
+
 \subsection{Exercícios}
+\nivel{1}
 \begin{desafio}
 Escreva \code{eh\_crescente(f, x)}, que devolve \code{TRUE} se os valores de \code{f} numa grade
 \code{x} (em ordem crescente) só aumentam (use \code{diff} e \code{all}). Esperado: \code{TRUE}
@@ -382,6 +452,7 @@ para $3x-6$ e \code{FALSE} para $-2x+1$ em \code{seq(-5, 5, by = 0.1)}; para $x^
 \code{seq(0, 5, by = 0.1)} e \code{FALSE} em \code{seq(-5, 5, by = 0.1)}.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Escreva $g(x)=\sqrt x/(x-5)$ como uma função do R que não mostra aviso (troque a entrada proibida
 por \code{NaN}). Na grade \code{-2:8}: (a) guarde os valores de \code{g}; (b) com
@@ -389,12 +460,14 @@ por \code{NaN}). Na grade \code{-2:8}: (a) guarde os valores de \code{g}; (b) co
 (c) liste os $x$ do domínio (esperado: \code{0 1 2 3 4 6 7 8}).
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{mae(real, prev)}, o erro absoluto médio, e \code{pior(real, prev)}, a posição do
 maior erro absoluto (use \code{which}). Com \code{real <- c(52, 48, 61, 55, 70, 66)} e
 \code{prev <- c(50, 50, 58, 57, 62, 65)}, o esperado é 3 e 5.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{limita(x, lo, hi)}, vetorizada com \code{ifelse}, que troca os valores abaixo de
 \code{lo} por \code{lo} e os acima de \code{hi} por \code{hi}. Esperado:
@@ -402,6 +475,7 @@ Escreva \code{limita(x, lo, hi)}, vetorizada com \code{ifelse}, que troca os val
 entre $-1$ e 2 com \code{plot(..., type = "l")}.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Escreva \code{afim2(p, q)}, que recebe dois pontos como vetores \code{c(x, y)} e devolve
 \code{c(a = , b = )}. Se os dois pontos tiverem o mesmo $x$, mostre com \code{cat} a mensagem
@@ -410,6 +484,7 @@ Escreva \code{afim2(p, q)}, que recebe dois pontos como vetores \code{c(x, y)} e
 mostra a mensagem.
 \end{desafio}
 
+\nivel{1}
 \begin{desafio}
 Escreva \code{vertice(a, b, c)}, que devolve \code{c(xv = , yv = )} usando \code{optimize} no
 intervalo \code{c(-1000, 1000)}, com \code{maximum = a < 0}, e arredonda com 4 casas. Esperado:
@@ -417,6 +492,7 @@ intervalo \code{c(-1000, 1000)}, com \code{maximum = a < 0}, e arredonda com 4 c
 Confira cada caso com $x_v=-b/(2a)$.
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Desenhe no mesmo gráfico $x$, $x^2$ e $\sqrt x$ em $[0,2]$ (uma grade e \code{plot} com
 \code{lines}), com uma legenda, e marque com \code{points} os pontos em que as três se encontram.
@@ -424,6 +500,7 @@ Ache esses pontos pelo código: na grade \code{seq(0, 2, by = 0.01)}, os $x$ em 
 \code{abs(x - x\^{}2) < 1e-9} (esperado: \code{0 1}).
 \end{desafio}
 
+\nivel{2}
 \begin{desafio}
 Com \code{op <- par(mfrow = c(1, 2))}, desenhe lado a lado a reta que passa por $(0;\,-4)$ e
 $(2;\,0)$, criada com a \code{reta}, e a parábola $x^2-4x+3$, ambas em $[-1,5]$. Marque com
@@ -435,6 +512,7 @@ $(2;\,0)$, criada com a \code{reta}, e a parábola $x^2-4x+3$, ambas em $[-1,5]$
 \subsection{Desafios}
 Cada desafio tem várias etapas: resolva uma de cada vez e confira cada resultado antes de seguir.
 
+\nivel{3}
 \begin{desafio}[\ -- Retrato de uma parábola]
 Escreva \code{desenha\_parabola(a, b, c)}, que: (a) acha o vértice com \code{optimize}
 (\code{maximum = a < 0}) e as raízes com a \code{raizes\_2grau}; (b) desenha a parábola numa
@@ -443,8 +521,10 @@ grade de $x_v-4$ a $x_v+4$, com \code{plot(type = "l")}; (c) marca o vértice e 
 vértice com \code{text}; (d) põe uma legenda com ``vértice'', ``raízes'' e ``eixo''
 e, no título (\code{main}), a quantidade de raízes reais; (e) devolve, com \code{invisible} (Capítulo 7),
 \code{c(xv = , yv = )}. Teste lado a lado com $(1,-4,3)$ e $(-1,2,-5)$ (esta não tem raiz real).
+\par\emph{Dica:} escreva primeiro o \code{plot} e o vértice, teste, e acrescente os outros elementos um a um; na legenda, \code{NA} em \code{pch} ou em \code{lty} quer dizer ``sem símbolo'' ou ``sem linha''.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- A melhor reta por força bruta]
 Com \code{set.seed(42); x <- 1:10; y <- round(2*x + 1 + runif(10, -1.5, 1.5), 2)}: (a) monte
 todos os pares $(a;\,b)$ com \code{a} em \code{seq(0, 4, by = 0.01)} e \code{b} em
@@ -454,8 +534,10 @@ nos pares); (c) ache o par de menor soma com \code{which} (esperado: $a=1{,}91$,
 soma 4,7996); (d) compare com a soma da reta que passa pelo primeiro e pelo último ponto
 (\code{reta}); (e) desenhe os pontos e as duas retas, com legenda. Em \code{abline}, \code{a} é o
 valor em $x=0$ e \code{b} a inclinação: \code{abline(a = 1.90, b = 1.91)}.
+\par\emph{Dica:} os dois vetores do \code{rep} precisam ter o mesmo tamanho, \code{length(a) * length(b)}, para que cada posição seja um par; comece a soma com 0 e some o erro de um ponto por volta.
 \end{desafio}
 
+\nivel{3}
 \begin{desafio}[\ -- Conta de água por faixas]
 Uma companhia cobra R\$ 15,00 fixos mais R\$ 4,00 por m$^3$ até 10\,m$^3$, R\$ 6,50 por m$^3$
 entre 10 e 20\,m$^3$ e R\$ 9,00 por m$^3$ acima de 20\,m$^3$ (cada faixa só sobre o que passa do
@@ -466,4 +548,5 @@ consumo que custa R\$ 150,00 (esperado: cerca de 23,33\,m$^3$). (d) Uma tarifa p
 R\$ 15,00 mais R\$ 5,50 por m$^3$: desenhe-a no mesmo gráfico, com legenda, e ache com
 \code{uniroot} o consumo a partir do qual ela fica mais barata (esperado: cerca de
 21,43\,m$^3$).
+\par\emph{Dica:} encadeie dois \code{ifelse}, um dentro do outro; nos dois \code{uniroot}, procure o zero de uma diferença (no das tarifas, num intervalo sem o 0, onde elas também empatam).
 \end{desafio}
