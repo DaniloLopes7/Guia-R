@@ -343,6 +343,7 @@ a diferença. Por isso ele serve para conferir um resultado, mas não para filtr
 \code{\&} e \code{|}. Nesses casos, use \code{abs(a - b) < tol}, como em \code{quase\_igual}.
 \end{atento}
 
+\precisa{19\baselineskip}
 \subsubsection{Mostrando um número com casas fixas: sprintf}
 O \code{digits} do \code{print} conta algarismos significativos. Para valores em dinheiro, o
 natural é fixar as casas decimais, e quem faz isso é o \code{sprintf}:

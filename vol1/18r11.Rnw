@@ -127,7 +127,7 @@ O vetor \code{cod} tem 6 números: a mensagem de 5 letras foi completada com um 
 blocos de 2. O \code{\%\% n} de fora faz \code{falta} valer 0 quando o tamanho já é múltiplo de
 \code{n} (sem ele, \code{n - 0} daria um bloco inteiro de zeros a mais).
 
-\precisa{24\baselineskip}\resp{11.10}
+\resp{11.10}
 <<r11_10, fig.show="hide", titulo="O tempo amanhã">>=
 P <- matrix(c(0.7, 0.2, 0.1,  0.3, 0.4, 0.3,  0.2, 0.3, 0.5), nrow = 3, byrow = TRUE)
 c(P %*% rep(1, 3))                    # cada linha soma 1

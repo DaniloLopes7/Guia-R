@@ -295,6 +295,7 @@ e se lê ``$y$ em função de $x$''. O \code{lm} monta sozinho a coluna de 1. A 
 $b_0$, o valor da reta em $x=0$, e \code{x} é a inclinação $b_1$.
 \end{definicao}
 
+\precisa{17\baselineskip}
 <<c11_lm, titulo="O que o lm devolve">>=
 modelo <- lm(y ~ x)          # ajusta e guarda o modelo
 modelo

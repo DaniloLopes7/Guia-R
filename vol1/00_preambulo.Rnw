@@ -10,7 +10,9 @@
   UprightFont=*-Light,ItalicFont=*-LightItalic,BoldFont=*-Regular,Numbers=Lining]
 \newfontfamily\grot{HankenGrotesk}[Extension=.ttf,Path=fonts/estaticas/,
   UprightFont=*-Regular,BoldFont=*-SemiBold,ItalicFont=*-Italic]
-\setmonofont{FiraMono}[Extension=.otf,Path=fonts/estaticas/,UprightFont=*-Regular,BoldFont=*-Bold,Scale=0.9,Ligatures=TeXOff]
+\setmonofont{JetBrainsMono}[Extension=.ttf,Path=fonts/estaticas/,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,Scale=0.88,Ligatures=TeXOff,Contextuals=NoAlternate]
+% nos blocos de código, o peso médio da mesma fonte: mais legível em corpo pequeno
+\newfontfamily\monomedio{JetBrainsMono}[Extension=.ttf,Path=fonts/estaticas/,UprightFont=*-Medium,BoldFont=*-Bold,ItalicFont=*-Italic,Scale=0.88,Ligatures=TeXOff,Contextuals=NoAlternate]
 \usepackage{amsmath,amssymb}
 \usepackage[shorthands=off,portuguese]{babel}
 \usepackage{graphicx,xcolor,tikz,array,booktabs,tabularx,xltabular,enumitem,microtype}
@@ -168,10 +170,12 @@
   {\contentslabel[\grot\small\color{ink3}\thecontentslabel]{2.6em}}{}{\hfill\grot\small\color{ink2}\contentspage}
 
 % ---------------------------------------------------------------------
-% Blocos de código ("Papel"): fundo de papel, filete fino, rótulo como o das
+% Blocos de código ("Limpo"): fundo cinza-quente, filete fino, cabeçalho um tom acima; rótulo como o das
 % outras caixas e cores de sintaxe tiradas da paleta do guia (tinta, argila e verde para a saída).
 % ---------------------------------------------------------------------
-\definecolor{cBg}{HTML}{F6F5F1}
+\definecolor{cBg}{HTML}{E9E8E3}
+\definecolor{cHead}{HTML}{DFDDD7}
+\definecolor{cRule}{HTML}{CFCDC5}
 \definecolor{cFg}{HTML}{141414}
 \definecolor{cKw}{HTML}{141414}
 \definecolor{cFn}{HTML}{141414}
@@ -179,7 +183,7 @@
 \definecolor{cOpt}{HTML}{3A3A36}
 \definecolor{cNum}{HTML}{8C3E1C}
 \definecolor{cStr}{HTML}{8C3E1C}
-\definecolor{cCom}{HTML}{3F3F3A}
+\definecolor{cCom}{HTML}{4A4A45}
 \definecolor{cOut}{HTML}{2F5D50}
 \definecolor{cWarn}{HTML}{8C3E1C}
 
@@ -198,15 +202,15 @@
 \colorlet{warningcolor}{cWarn}
 \colorlet{errorcolor}{cWarn}
 \AtBeginEnvironment{verbatim}{\color{cOut}}
-\AtBeginEnvironment{kframe}{\setlength{\parskip}{0pt}\setlength{\topsep}{1pt}\setlength{\partopsep}{0pt}\setlength{\parsep}{0pt}}
+\AtBeginEnvironment{kframe}{\let\ttfamily\monomedio\setlength{\parskip}{0pt}\setlength{\topsep}{1pt}\setlength{\partopsep}{0pt}\setlength{\parsep}{0pt}}
 \providecommand{\cbtitle}{Código R}
 \providecommand{\cbmodo}{breakable}
 
 \newcommand{\cbcabeca}[1]{\raisebox{-0.5ex}{\includegraphics[height=1.45em]{rlogo.pdf}}\hspace{7pt}%
   {\grot\small\color{ink}#1}}
 \newtcolorbox{codecard}[1][]{enhanced,
-  colback=cBg,colframe=line,boxrule=0.6pt,arc=1.6mm,
-  colbacktitle=cBg,coltitle=ink2,titlerule=0.6pt,titlerule style=line,
+  colback=cBg,boxrule=0.4pt,colframe=cRule,arc=1.6mm,
+  colbacktitle=cHead,coltitle=ink2,titlerule=0.4pt,titlerule style=cRule,
   toptitle=4pt,bottomtitle=4pt,lefttitle=10pt,righttitle=9pt,
   left=11pt,right=11pt,top=9pt,bottom=9pt,
   coltext=cFg,before skip=10pt,after skip=10pt,

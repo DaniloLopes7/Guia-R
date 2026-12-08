@@ -246,7 +246,7 @@ custo(20)
 O \code{diff} de \code{melhor} só é diferente de zero onde o plano troca. Em 10 GB, A e B custam
 R\$~70,00; em 20 GB, B e C custam R\$~90,00.
 
-\resp{A.15}
+\precisa{30\baselineskip}\resp{A.15}
 <<rA_15, titulo="Sistema de inequações como interseção">>=
 x <- (-500:500) / 100                  # passo 0,01 sem erro de arredondamento
 S1 <- x[x^2 - 5*x + 6 >= 0]
